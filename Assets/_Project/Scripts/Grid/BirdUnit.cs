@@ -1,0 +1,703 @@
+using System.Collections;
+using AvianBastion.Combat;
+using AvianBastion.Core;
+using AvianBastion.Data;
+using TMPro;
+using UnityEngine;
+
+namespace AvianBastion.Grid
+{
+    /// <summary>
+    /// Runtime instance of a bird placed inside a NestSlot on the bastion grid.
+    /// Automatically fires projectiles upward when a targetable enemy enters its column.
+    /// </summary>
+    [RequireComponent(typeof(Collider2D))]
+    public class BirdUnit : MonoBehaviour
+    {
+        private const int DefaultBaseSortingOrder = 10;
+
+        [Header("Visual References")]
+        [SerializeField] private SpriteRenderer iconRenderer;
+        [SerializeField] private Canvas labelCanvas;
+        [SerializeField] private TextMeshProUGUI levelText;
+        [SerializeField] private TextMeshProUGUI nameText;
+
+        [Header("Combat")]
+        [SerializeField] private Projectile projectilePrefab;
+        [SerializeField] private float projectileSpeed = 9.5f;
+        [SerializeField] private float muzzleOffsetY = 0.35f;
+
+        private BirdDataSO _data;
+        private int _level = 1;
+        private NestSlot _currentSlot;
+        private Vector3 _homeScale = Vector3.one;
+        private Coroutine _popRoutine;
+
+        private WaveManager _waveManager;
+        private SacredTree _sacredTree;
+        private RogueliteModifierManager _modifierManager;
+        private Transform _projectilesRoot;
+        private float _fireCooldown;
+        private bool _isDragging;
+        private int _solarShotCounter;
+        private int _frostShotCounter;
+        private int _totalShotCounter;
+        private float _stunRemainingTime;
+        private float _freezeRemainingTime;
+        private float _sporeDebuffRemainingTime;
+        private float _sporeSpeedMultiplier = 1f;
+        private Transform _stunStarsRoot;
+        private SpriteRenderer _freezeOverlayRenderer;
+        private static Sprite _sharedStarSprite;
+        private static Sprite _sharedIceBlockSprite;
+
+        // 6-frame procedural animation state (Idle loop, Attack anticipation/lunge/recoil, Merge spin+glow)
+        private const float AttackAnimDuration = 0.24f;
+        private const float MergeAnimDuration = 0.44f;
+        private float _animSeed;
+        private float _attackAnimTimer;
+        private float _mergeAnimTimer;
+        private Vector3 _iconBaseLocalPos = Vector3.zero;
+        private Vector3 _iconBaseLocalScale = new Vector3(0.94f, 0.94f, 1f);
+        private bool _capturedIconBase;
+
+        public BirdDataSO Data => _data;
+        public int Level => _level;
+        public NestSlot CurrentSlot => _currentSlot;
+        public Vector3 HomeScale => _homeScale;
+        public bool IsDragging => _isDragging;
+        public bool IsStunned => _stunRemainingTime > 0f;
+        public bool IsFrozen => _freezeRemainingTime > 0f;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticStarCache()
+        {
+            _sharedStarSprite = null;
+            _sharedIceBlockSprite = null;
+        }
+
+        public void ConfigureVisualReferences(
+            SpriteRenderer icon,
+            Canvas worldLabelCanvas,
+            TextMeshProUGUI levelLabel,
+            TextMeshProUGUI nameLabel)
+        {
+            iconRenderer = icon;
+            labelCanvas = worldLabelCanvas;
+            levelText = levelLabel;
+            nameText = nameLabel;
+            if (nameText != null)
+            {
+                nameText.text = string.Empty;
+                nameText.gameObject.SetActive(false);
+            }
+        }
+
+        public void ConfigureCombatReferences(Projectile projPrefab, float speed = 9.5f)
+        {
+            projectilePrefab = projPrefab;
+            projectileSpeed = Mathf.Max(1f, speed);
+        }
+
+        public void BindCombatSystems(WaveManager waveManager, SacredTree sacredTree, Transform projectilesContainer)
+        {
+            _waveManager = waveManager;
+            _sacredTree = sacredTree;
+            _projectilesRoot = projectilesContainer;
+        }
+
+        public void SetDragging(bool dragging)
+        {
+            _isDragging = dragging;
+        }
+
+        public void Initialize(BirdDataSO birdData, int startLevel, NestSlot slot, float visualScale = 1f)
+        {
+            _data = birdData;
+            _level = Mathf.Max(1, startLevel);
+            _homeScale = Vector3.one * Mathf.Max(0.1f, visualScale);
+            transform.localScale = _homeScale;
+            _animSeed = Random.Range(0f, 12f);
+
+            if (iconRenderer != null && !_capturedIconBase)
+            {
+                _iconBaseLocalPos = iconRenderer.transform.localPosition;
+                _iconBaseLocalScale = iconRenderer.transform.localScale;
+                _capturedIconBase = true;
+            }
+
+            RefreshVisuals();
+            SetSortingOrder(DefaultBaseSortingOrder);
+
+            if (slot != null)
+            {
+                slot.AssignBird(this, snapToSlot: true);
+            }
+
+            _fireCooldown = 0.25f;
+            _solarShotCounter = 0;
+            _frostShotCounter = 0;
+            _totalShotCounter = 0;
+            _stunRemainingTime = 0f;
+            _freezeRemainingTime = 0f;
+            _sporeDebuffRemainingTime = 0f;
+            _sporeSpeedMultiplier = 1f;
+            if (_stunStarsRoot != null) _stunStarsRoot.gameObject.SetActive(false);
+            if (_freezeOverlayRenderer != null) _freezeOverlayRenderer.gameObject.SetActive(false);
+            PlayPopAnimation();
+        }
+
+        public void ApplyStun(float duration)
+        {
+            if (duration <= 0f) return;
+            _stunRemainingTime = Mathf.Max(_stunRemainingTime, duration);
+            EnsureStunStarsVisual();
+            if (_stunStarsRoot != null)
+            {
+                _stunStarsRoot.gameObject.SetActive(true);
+            }
+        }
+
+        public void ApplyFreeze(float duration)
+        {
+            if (duration <= 0f) return;
+            _freezeRemainingTime = Mathf.Max(_freezeRemainingTime, duration);
+            EnsureFreezeOverlayVisual();
+            if (_freezeOverlayRenderer != null)
+            {
+                _freezeOverlayRenderer.gameObject.SetActive(true);
+            }
+        }
+
+        public void BreakFreezeByDrag()
+        {
+            if (_freezeRemainingTime <= 0f) return;
+            _freezeRemainingTime = 0f;
+            if (_freezeOverlayRenderer != null) _freezeOverlayRenderer.gameObject.SetActive(false);
+            if (iconRenderer != null) iconRenderer.color = Color.white;
+            CombatVFX.SpawnIceBurst(transform.position);
+        }
+
+        public void ApplyAttackSpeedDebuff(float speedMultiplier, float duration)
+        {
+            if (duration <= 0f) return;
+            _sporeSpeedMultiplier = Mathf.Min(_sporeSpeedMultiplier, Mathf.Clamp(speedMultiplier, 0.35f, 1f));
+            _sporeDebuffRemainingTime = Mathf.Max(_sporeDebuffRemainingTime, duration);
+        }
+
+        private void Update()
+        {
+            UpdateStatusEffects();
+            UpdateFlightAnimation();
+
+            if (_isDragging || IsStunned || IsFrozen || _data == null || _currentSlot == null || projectilePrefab == null)
+            {
+                return;
+            }
+
+            if (_sacredTree == null)
+            {
+                _sacredTree = FindAnyObjectByType<SacredTree>();
+            }
+
+            if (_sacredTree != null && _sacredTree.IsDefeated)
+            {
+                return;
+            }
+
+            if (_fireCooldown > 0f)
+            {
+                _fireCooldown -= Time.deltaTime;
+                return;
+            }
+
+            if (_waveManager == null)
+            {
+                _waveManager = FindAnyObjectByType<WaveManager>();
+            }
+
+            if (_waveManager == null)
+            {
+                return;
+            }
+
+            if (!_waveManager.HasTargetableEnemyInColumn(_currentSlot.Column, _data.AttackTags, transform.position.y))
+            {
+                return;
+            }
+
+            if (_modifierManager == null)
+            {
+                _modifierManager = FindAnyObjectByType<RogueliteModifierManager>();
+            }
+
+            float speedMultiplier = (_modifierManager != null ? _modifierManager.GetAttackSpeedMultiplier(_data) : 1f) * _sporeSpeedMultiplier;
+            FireProjectile();
+            _fireCooldown = 1f / Mathf.Max(0.1f, _data.AttackSpeed * speedMultiplier);
+        }
+
+        private void UpdateFlightAnimation()
+        {
+            if (iconRenderer == null)
+            {
+                return;
+            }
+
+            if (!_capturedIconBase)
+            {
+                _iconBaseLocalPos = iconRenderer.transform.localPosition;
+                _iconBaseLocalScale = iconRenderer.transform.localScale;
+                _capturedIconBase = true;
+            }
+
+            // 1. Base 6-frame Idle loop (breathing + wing-flap + tail-wag), or dizzy stun / frozen stillness
+            AnimPose6 finalPose = AnimPose6.Identity;
+            if (!IsFrozen)
+            {
+                float t = Time.time + _animSeed;
+                if (IsStunned)
+                {
+                    finalPose = ProceduralAnimationController.EvaluateLoop(AnimClip6Id.BirdStunned, t / 0.55f, out _);
+                }
+                else
+                {
+                    float idleCycle = (_data != null && _data.Element == BirdElement.Lightning) ? 1.05f : 1.32f;
+                    finalPose = ProceduralAnimationController.EvaluateLoop(AnimClip6Id.BirdIdle, t / idleCycle, out _);
+                }
+            }
+
+            // 2. 6-frame Attack anticipation -> lunge -> recoil overlay
+            if (_attackAnimTimer > 0f)
+            {
+                _attackAnimTimer = Mathf.Max(0f, _attackAnimTimer - Time.unscaledDeltaTime);
+                float progress = 1f - (_attackAnimTimer / AttackAnimDuration);
+                AnimPose6 attackPose = ProceduralAnimationController.EvaluateOneShot(AnimClip6Id.BirdAttack, progress, out _);
+                finalPose = AnimPose6.Combine(finalPose, attackPose);
+            }
+
+            // 3. 6-frame Merge 360-degree spin & glow leap (overrides idle while active)
+            if (_mergeAnimTimer > 0f)
+            {
+                _mergeAnimTimer = Mathf.Max(0f, _mergeAnimTimer - Time.unscaledDeltaTime);
+                float progress = 1f - (_mergeAnimTimer / MergeAnimDuration);
+                finalPose = ProceduralAnimationController.EvaluateOneShot(AnimClip6Id.BirdMerge, progress, out _);
+            }
+
+            iconRenderer.transform.localPosition = _iconBaseLocalPos + finalPose.PositionOffset;
+            iconRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, _isDragging ? 0f : finalPose.RotationZ);
+            iconRenderer.transform.localScale = new Vector3(
+                _iconBaseLocalScale.x * finalPose.ScaleMultiplier.x,
+                _iconBaseLocalScale.y * finalPose.ScaleMultiplier.y,
+                _iconBaseLocalScale.z);
+
+            // Subtle golden glow flash during 6-frame Merge spin leap
+            if (_mergeAnimTimer > 0f && finalPose.GlowIntensity > 0.05f)
+            {
+                iconRenderer.color = Color.Lerp(Color.white, new Color(1.00f, 0.96f, 0.62f, 1f), finalPose.GlowIntensity * 0.85f);
+            }
+        }
+
+        private void FireProjectile()
+        {
+            _totalShotCounter++;
+            float dmgMultiplier = _modifierManager != null ? _modifierManager.GetDamageMultiplier(_data) : 1f;
+            bool isCrit = _modifierManager != null && _modifierManager.CritChance > 0f && Random.value < _modifierManager.CritChance;
+            if (isCrit)
+            {
+                dmgMultiplier *= _modifierManager.CritDamageMultiplier;
+            }
+
+            int extraBounces = _modifierManager != null ? _modifierManager.ExtraChainBounceCount : 0;
+            bool applyKnockback = _modifierManager != null && _modifierManager.HasKnockbackStrike && (_totalShotCounter % 4 == 0);
+            bool triggerMultishot = _modifierManager != null && _modifierManager.MultishotChance > 0f && Random.value < _modifierManager.MultishotChance;
+
+            Vector3 spawnPos = transform.position + new Vector3(0f, muzzleOffsetY, 0f);
+
+            // Solar Crane: piercing lane-wide golden light beam + every 5th shot Critical Explosion
+            if (_data.Element == BirdElement.Solar || (_data.AttackTags & BirdAttackTag.SolarBeamCrit) != 0)
+            {
+                FireSolarBeam(spawnPos, dmgMultiplier * (triggerMultishot ? 1.55f : 1f), isCrit, applyKnockback);
+                _attackAnimTimer = AttackAnimDuration;
+                return;
+            }
+
+            // Kar Baykuşu (and Frost Hybrids): every 4th shot spawns the SINGLE central FrostPatch (x=0, y=1.15, r=1.45f, 3.5s) if none is active!
+            bool dropFrostPatch = false;
+            float frostRadius = 1.45f;
+            float frostDuration = 3.5f;
+            if (_data.Element == BirdElement.Ice || (_data.Element == BirdElement.Hybrid && (_data.AttackTags & BirdAttackTag.PiercingSlow) != 0))
+            {
+                _frostShotCounter++;
+                if (_frostShotCounter % 4 == 0 && !CombatVFX.HasActiveFrostPatch)
+                {
+                    dropFrostPatch = true;
+                    frostRadius = 1.45f + (_level - 1) * 0.18f;
+                    frostDuration = 3.5f + (_level - 1) * 0.45f;
+                }
+            }
+
+            if (triggerMultishot)
+            {
+                Vector3 leftPos = spawnPos + new Vector3(-0.17f, 0f, 0f);
+                Vector3 rightPos = spawnPos + new Vector3(0.17f, 0f, 0f);
+                Projectile p1 = Instantiate(projectilePrefab, leftPos, Quaternion.identity, _projectilesRoot);
+                p1.Initialize(new ProjectileSpec(_data, _level, dmgMultiplier, isCrit, extraBounces, applyKnockback, dropFrostPatch, frostRadius, frostDuration), projectileSpeed);
+                Projectile p2 = Instantiate(projectilePrefab, rightPos, Quaternion.identity, _projectilesRoot);
+                p2.Initialize(new ProjectileSpec(_data, _level, dmgMultiplier, isCrit, extraBounces, applyKnockback), projectileSpeed);
+            }
+            else
+            {
+                Projectile proj = Instantiate(projectilePrefab, spawnPos, Quaternion.identity, _projectilesRoot);
+                proj.Initialize(new ProjectileSpec(_data, _level, dmgMultiplier, isCrit, extraBounces, applyKnockback, dropFrostPatch, frostRadius, frostDuration), projectileSpeed);
+            }
+
+            _attackAnimTimer = AttackAnimDuration;
+        }
+
+        private void FireSolarBeam(Vector3 spawnPos, float dmgMultiplier, bool critCardTriggered = false, bool applyKnockback = false)
+        {
+            _solarShotCounter++;
+            bool isFifthFlash = (_solarShotCounter % 5) == 0;
+            bool isCrit = isFifthFlash || critCardTriggered;
+
+            float baseDmg = _data.GetDamageForLevel(_level) * Mathf.Max(0.1f, dmgMultiplier);
+            float finalDamage = isFifthFlash ? baseDmg * 2.25f : baseDmg;
+
+            CombatVFX.SpawnSolarBeam(spawnPos, topY: 4.85f, isCrit: isCrit);
+            SoundManager.PlaySolarBeam(isCrit);
+
+            if (isCrit)
+            {
+                FloatingCombatText.SpawnCritical(spawnPos + Vector3.up * 0.55f, "CRIT!");
+                if (isFifthFlash)
+                {
+                    CameraShaker.TriggerShake(0.12f, 0.06f);
+                }
+            }
+
+            int laneCol = _currentSlot.Column;
+            System.Collections.Generic.List<EnemyBase> snapshot = new System.Collections.Generic.List<EnemyBase>(EnemyBase.ActiveEnemies);
+            for (int i = 0; i < snapshot.Count; i++)
+            {
+                EnemyBase enemy = snapshot[i];
+                if (enemy == null || !enemy.IsAlive) continue;
+                if (enemy.LaneColumn != laneCol) continue;
+                if (enemy.transform.position.y <= transform.position.y) continue;
+                if (!enemy.CanBeHitBy(_data.AttackTags)) continue;
+
+                Vector3 hitPos = enemy.transform.position;
+                enemy.TakeDamage(finalDamage, _data.Element, _data.AttackTags);
+                if (applyKnockback && enemy != null && enemy.IsAlive)
+                {
+                    enemy.ApplyStrongKnockback(0.55f);
+                }
+
+                if (isCrit)
+                {
+                    CombatVFX.SpawnSolarCritFlash(hitPos);
+                }
+                else
+                {
+                    CombatVFX.SpawnSolarImpact(hitPos);
+                }
+            }
+        }
+
+        private void UpdateStatusEffects()
+        {
+            if (_freezeRemainingTime > 0f)
+            {
+                _freezeRemainingTime -= Time.deltaTime;
+                if (_freezeRemainingTime <= 0f)
+                {
+                    _freezeRemainingTime = 0f;
+                    if (_freezeOverlayRenderer != null) _freezeOverlayRenderer.gameObject.SetActive(false);
+                }
+            }
+
+            if (_sporeDebuffRemainingTime > 0f)
+            {
+                _sporeDebuffRemainingTime -= Time.deltaTime;
+                if (_sporeDebuffRemainingTime <= 0f)
+                {
+                    _sporeDebuffRemainingTime = 0f;
+                    _sporeSpeedMultiplier = 1f;
+                }
+            }
+
+            if (_stunRemainingTime > 0f)
+            {
+                _stunRemainingTime -= Time.deltaTime;
+                if (_stunStarsRoot != null)
+                {
+                    _stunStarsRoot.gameObject.SetActive(true);
+                    float angleBase = Time.time * 5.2f;
+                    int count = _stunStarsRoot.childCount;
+                    for (int i = 0; i < count; i++)
+                    {
+                        float a = angleBase + (i * Mathf.PI * 2f / Mathf.Max(1, count));
+                        _stunStarsRoot.GetChild(i).localPosition = new Vector3(Mathf.Cos(a) * 0.36f, Mathf.Sin(a) * 0.13f, 0f);
+                    }
+                }
+
+                if (_stunRemainingTime <= 0f)
+                {
+                    _stunRemainingTime = 0f;
+                    if (_stunStarsRoot != null) _stunStarsRoot.gameObject.SetActive(false);
+                }
+            }
+
+            if (iconRenderer != null)
+            {
+                if (_freezeRemainingTime > 0f) iconRenderer.color = new Color(0.55f, 0.88f, 1.00f, 1f);
+                else if (_stunRemainingTime > 0f) iconRenderer.color = new Color(0.86f, 0.82f, 0.66f, 1f);
+                else if (_sporeDebuffRemainingTime > 0f) iconRenderer.color = new Color(0.76f, 0.94f, 0.62f, 1f);
+                else iconRenderer.color = Color.white;
+            }
+        }
+
+        private void EnsureFreezeOverlayVisual()
+        {
+            if (_freezeOverlayRenderer != null) return;
+
+            GameObject iceObj = new GameObject("FreezeIceBlock");
+            iceObj.transform.SetParent(transform, false);
+            iceObj.transform.localScale = Vector3.one * 1.08f;
+            _freezeOverlayRenderer = iceObj.AddComponent<SpriteRenderer>();
+            _freezeOverlayRenderer.sprite = GetOrCreateIceBlockSprite();
+            _freezeOverlayRenderer.color = new Color(0.68f, 0.95f, 1.00f, 0.62f);
+            _freezeOverlayRenderer.sortingOrder = DefaultBaseSortingOrder + 5;
+        }
+
+        private static Sprite GetOrCreateIceBlockSprite()
+        {
+            if (_sharedIceBlockSprite != null) return _sharedIceBlockSprite;
+
+            const int size = 64;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Color32[] px = new Color32[size * size];
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = Mathf.Abs(x + 0.5f - 32f);
+                    float dy = Mathf.Abs(y + 0.5f - 32f);
+                    float dist = Mathf.Max(dx, dy);
+                    if (dist > 28f)
+                    {
+                        px[y * size + x] = new Color32(0, 0, 0, 0);
+                    }
+                    else if (dist > 24f)
+                    {
+                        px[y * size + x] = new Color32(225, 250, 255, 235);
+                    }
+                    else
+                    {
+                        bool gleam = Mathf.Abs((x - y) - 8) < 4 || Mathf.Abs((x - y) + 12) < 3;
+                        px[y * size + x] = gleam
+                            ? new Color32(235, 252, 255, 195)
+                            : new Color32(115, 220, 255, 145);
+                    }
+                }
+            }
+
+            tex.SetPixels32(px);
+            tex.Apply();
+            _sharedIceBlockSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 64f);
+            return _sharedIceBlockSprite;
+        }
+
+        private void EnsureStunStarsVisual()
+        {
+            if (_stunStarsRoot != null) return;
+
+            GameObject root = new GameObject("StunStarsRoot");
+            root.transform.SetParent(transform, false);
+            root.transform.localPosition = new Vector3(0f, 0.52f, 0f);
+            _stunStarsRoot = root.transform;
+
+            Sprite starSprite = GetOrCreateStarSprite();
+            for (int i = 0; i < 3; i++)
+            {
+                GameObject starObj = new GameObject($"Star_{i}");
+                starObj.transform.SetParent(_stunStarsRoot, false);
+                starObj.transform.localScale = Vector3.one * 0.24f;
+                SpriteRenderer sr = starObj.AddComponent<SpriteRenderer>();
+                sr.sprite = starSprite;
+                sr.color = new Color(1.00f, 0.90f, 0.18f, 1f);
+                sr.sortingOrder = DefaultBaseSortingOrder + 6;
+            }
+        }
+
+        private static Sprite GetOrCreateStarSprite()
+        {
+            if (_sharedStarSprite != null) return _sharedStarSprite;
+
+            const int size = 32;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Color32[] px = new Color32[size * size];
+            Vector2 c = new Vector2(16f, 16f);
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    Vector2 d = new Vector2(x + 0.5f, y + 0.5f) - c;
+                    float dist = d.magnitude;
+                    float angle = Mathf.Atan2(d.y, d.x);
+                    float starR = 9.5f + 4.5f * Mathf.Cos(angle * 5f);
+                    if (dist > starR)
+                    {
+                        px[y * size + x] = new Color32(0, 0, 0, 0);
+                    }
+                    else if (dist > starR - 2.2f)
+                    {
+                        px[y * size + x] = new Color32(20, 12, 6, 255);
+                    }
+                    else
+                    {
+                        px[y * size + x] = new Color32(255, 232, 64, 255);
+                    }
+                }
+            }
+
+            tex.SetPixels32(px);
+            tex.Apply();
+            _sharedStarSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 32f);
+            return _sharedStarSprite;
+        }
+
+        public void AttachToSlot(NestSlot slot, bool snapPosition = true)
+        {
+            _currentSlot = slot;
+            if (snapPosition && _currentSlot != null)
+            {
+                SnapToSlot();
+            }
+        }
+
+        public void DetachFromSlot()
+        {
+            _currentSlot = null;
+        }
+
+        public void SnapToSlot()
+        {
+            if (_currentSlot == null)
+            {
+                return;
+            }
+
+            Vector3 slotPos = _currentSlot.transform.position;
+            transform.position = new Vector3(slotPos.x, slotPos.y, 0f);
+            transform.localScale = _homeScale;
+        }
+
+        public void SetHomeScale(float visualScale)
+        {
+            _homeScale = Vector3.one * Mathf.Max(0.1f, visualScale);
+            transform.localScale = _homeScale;
+        }
+
+        public void UpgradeTo(BirdDataSO newData, int newLevel)
+        {
+            _data = newData;
+            _level = Mathf.Max(1, newLevel);
+            RefreshVisuals();
+            SnapToSlot();
+            _mergeAnimTimer = MergeAnimDuration;
+            PlayPopAnimation(1.24f);
+        }
+
+        public void SetSortingOrder(int baseOrder)
+        {
+            if (iconRenderer != null)
+            {
+                iconRenderer.sortingOrder = baseOrder;
+            }
+
+            if (labelCanvas != null)
+            {
+                labelCanvas.sortingOrder = baseOrder + 2;
+            }
+        }
+
+        public void ResetSortingOrder()
+        {
+            SetSortingOrder(DefaultBaseSortingOrder);
+        }
+
+        public void RefreshVisuals()
+        {
+            if (_data == null)
+            {
+                return;
+            }
+
+            gameObject.name = $"Bird_{_data.BirdName}_Lv{_level}";
+
+            if (iconRenderer != null)
+            {
+                iconRenderer.sprite = _data.Sprite;
+                iconRenderer.color = Color.white;
+            }
+
+            if (levelText != null)
+            {
+                levelText.gameObject.SetActive(true);
+                levelText.text = $"Lv.{_level}";
+            }
+
+            if (nameText != null)
+            {
+                nameText.text = string.Empty;
+                nameText.gameObject.SetActive(false);
+            }
+        }
+
+        public void PlayPopAnimation(float peakMultiplier = 1.2f)
+        {
+            if (!gameObject.activeInHierarchy)
+            {
+                return;
+            }
+
+            if (_popRoutine != null)
+            {
+                StopCoroutine(_popRoutine);
+            }
+
+            _popRoutine = StartCoroutine(PopRoutine(peakMultiplier));
+        }
+
+        private IEnumerator PopRoutine(float peakMultiplier)
+        {
+            const float upDuration = 0.08f;
+            const float downDuration = 0.12f;
+
+            Vector3 peakScale = _homeScale * peakMultiplier;
+            float elapsed = 0f;
+
+            while (elapsed < upDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / upDuration);
+                transform.localScale = Vector3.Lerp(_homeScale, peakScale, t);
+                yield return null;
+            }
+
+            elapsed = 0f;
+            while (elapsed < downDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / downDuration);
+                transform.localScale = Vector3.Lerp(peakScale, _homeScale, t);
+                yield return null;
+            }
+
+            transform.localScale = _homeScale;
+            _popRoutine = null;
+        }
+    }
+}

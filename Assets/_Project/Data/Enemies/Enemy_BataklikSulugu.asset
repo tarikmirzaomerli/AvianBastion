@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 690b65e49cd4f0742b91ac9797f523cc, type: 3}
+  m_Name: Enemy_BataklikSulugu
+  m_EditorClassIdentifier: Assembly-CSharp::AvianBastion.Data.EnemyDataSO
+  enemyId: enemy_bataklik_sulugu
+  enemyName: "Batakl\u0131k S\xFCl\xFC\u011F\xFC"
+  archetype: 4
+  isBoss: 0
+  maxHp: 90
+  moveSpeed: 0.81
+  baseDamage: 12
+  killEnergyReward: 6
+  xpReward: 8
+  isFlying: 0
+  isArmored: 0
+  armorDamageReduction: 0
+  armorShatterHitsRequired: 0
+  magicShieldHits: 0
+  elementalResistance: 0
+  sprite: {fileID: 21300000, guid: 3b91e1df3ae85b24cadd39c6d6530249, type: 3}
+  visualScale: {x: 1, y: 1, z: 1}

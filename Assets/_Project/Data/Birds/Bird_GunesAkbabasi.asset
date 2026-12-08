@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df2b934c1e22ade49b771e8dc9615128, type: 3}
+  m_Name: Bird_GunesAkbabasi
+  m_EditorClassIdentifier: Assembly-CSharp::AvianBastion.Data.BirdDataSO
+  birdId: hybrid_gunes_akbabasi
+  birdName: "G\xFCne\u015F Akbabas\u0131"
+  description: "Toprak + I\u015F\u0131k: Z\u0131rh par\xE7alayan kavurucu g\xFCne\u015F s\xFCtunu."
+  element: 4
+  attackTags: 72
+  baseDamage: 32
+  attackSpeed: 1.05
+  projectileColor: {r: 1, g: 0.78, b: 0.22, a: 1}
+  accentColor: {r: 0.92, g: 0.64, b: 0.18, a: 1}
+  sprite: {fileID: 21300000, guid: eef02f927cbe23f4b874115735d510a7, type: 3}

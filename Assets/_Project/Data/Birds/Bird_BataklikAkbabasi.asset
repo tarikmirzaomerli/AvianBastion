@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df2b934c1e22ade49b771e8dc9615128, type: 3}
+  m_Name: Bird_BataklikAkbabasi
+  m_EditorClassIdentifier: Assembly-CSharp::AvianBastion.Data.BirdDataSO
+  birdId: hybrid_bataklik_akbabasi
+  birdName: "Batakl\u0131k Akbabas\u0131"
+  description: "Toprak + Zehir: Z\u0131rhlar\u0131 par\xE7alayan asitli kaya par\xE7alar\u0131 f\u0131rlat\u0131r!"
+  element: 4
+  attackTags: 40
+  baseDamage: 26
+  attackSpeed: 1.35
+  projectileColor: {r: 0.46, g: 0.78, b: 0.26, a: 1}
+  accentColor: {r: 0.42, g: 0.66, b: 0.24, a: 1}
+  sprite: {fileID: 21300000, guid: 83033620686157a449e74f21b1a3f8cb, type: 3}

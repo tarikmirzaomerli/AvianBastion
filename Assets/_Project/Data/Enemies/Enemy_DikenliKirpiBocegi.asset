@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 690b65e49cd4f0742b91ac9797f523cc, type: 3}
+  m_Name: Enemy_DikenliKirpiBocegi
+  m_EditorClassIdentifier: Assembly-CSharp::AvianBastion.Data.EnemyDataSO
+  enemyId: enemy_dikenli_kirpi
+  enemyName: "Dikenli Kirpi B\xF6ce\u011Fi"
+  archetype: 6
+  isBoss: 0
+  maxHp: 115
+  moveSpeed: 0.77
+  baseDamage: 14
+  killEnergyReward: 7
+  xpReward: 10
+  isFlying: 0
+  isArmored: 0
+  armorDamageReduction: 0
+  armorShatterHitsRequired: 0
+  magicShieldHits: 0
+  elementalResistance: 0
+  sprite: {fileID: 21300000, guid: d11e5a191d56a5b48a822ff407ac2808, type: 3}
+  visualScale: {x: 1.02, y: 1.02, z: 1}

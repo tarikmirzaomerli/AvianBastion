@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ad04708b8c391340b622e64858a9f2a, type: 3}
+  m_Name: Recipe_Ice_Solar
+  m_EditorClassIdentifier: Assembly-CSharp::AvianBastion.Data.RecipeDataSO
+  birdA: {fileID: 11400000, guid: 71d11f61a1155e54c92b0a4033569c78, type: 2}
+  birdB: {fileID: 11400000, guid: acfeb322681082140ad1955f22edaac0, type: 2}
+  resultBird: {fileID: 11400000, guid: 676fe3ca8a4a88841bce447bb4e1576c, type: 2}

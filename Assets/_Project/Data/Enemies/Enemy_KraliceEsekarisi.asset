@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 690b65e49cd4f0742b91ac9797f523cc, type: 3}
+  m_Name: Enemy_KraliceEsekarisi
+  m_EditorClassIdentifier: Assembly-CSharp::AvianBastion.Data.EnemyDataSO
+  enemyId: boss_kralice_esekarisi
+  enemyName: "K\u0131z\u0131l Krali\xE7e E\u015Fekar\u0131s\u0131"
+  archetype: 5
+  isBoss: 1
+  maxHp: 660
+  moveSpeed: 0.49
+  baseDamage: 40
+  killEnergyReward: 25
+  xpReward: 60
+  isFlying: 1
+  isArmored: 0
+  armorDamageReduction: 0
+  armorShatterHitsRequired: 0
+  magicShieldHits: 6
+  elementalResistance: 0
+  sprite: {fileID: 21300000, guid: 5c4d1f4c13a426e45a282729932fb231, type: 3}
+  visualScale: {x: 1.55, y: 1.55, z: 1}

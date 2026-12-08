@@ -1,0 +1,157 @@
+<div align="center">
+
+# 🦉 Avian Bastion
+
+**Hand-Drawn 2D Roguelite Merge Tower Defense • El Çizimi 2D Roguelite Birleştirme & Kule Savunma**
+
+[![Unity](https://img.shields.io/badge/Unity-6%20(6000.6.5f1)-000000?style=for-the-badge&logo=unity&logoColor=white)](https://unity.com/)
+[![Language](https://img.shields.io/badge/C%23-Scripting-239120?style=for-the-badge&logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
+[![UI](https://img.shields.io/badge/TextMeshPro-Dynamic%20SDFAA-FF9900?style=for-the-badge)](https://docs.unity3d.com/Packages/com.unity.textmeshpro@latest)
+[![Art Style](https://img.shields.io/badge/Art-2D%20Indie%20Doodle-8B4513?style=for-the-badge)](#visual-gallery--görsel-galeri)
+[![Orientation](https://img.shields.io/badge/Target-9%3A16%20Portrait-3B82F6?style=for-the-badge)](#getting-started--kurulum)
+
+<p>
+  <img src="Docs/Media/UI_HubSanctuaryBG.png" alt="Avian Bastion - Sacred Tree & Aviary Hub" width="320" />
+</p>
+
+[🇬🇧 English](#-overview) • [🇹🇷 Türkçe](#-genel-bakış) • [🖼️ Gallery](#-visual-gallery--görsel-galeri) • [🏗️ Architecture](#️-architecture--mimari) • [🚀 Getting Started](#-getting-started--kurulum)
+
+</div>
+
+---
+
+## 🇬🇧 Overview
+
+**Avian Bastion** is a vertical **9:16 portrait 2D Roguelite Merge Tower Defense** game built in **Unity 6 (`6000.6.5f1`)** with a warm, hand-drawn **Indie Doodle / Comic Ink & Parchment** aesthetic. Defend the **Sacred Tree (Kutsal Ağaç)** by hatching elemental birds onto a tactical nest grid, dragging them in **0.1× tactical slow-motion** to level up or fuse into **elemental hybrid evolutions**, drafting roguelite level-up cards mid-battle, and expanding your permanent sanctuary defenses across a **30-stage, 3-biome campaign**.
+
+### Key Gameplay Features
+
+- **Dynamic Grid Merge & Elemental Hybrid System (`3×3` → `4×4`):**
+  - **6 Base Elemental Birds:** Fire (*Kızılgerdan*), Ice (*Kar Baykuşu*), Lightning (*Şimşek İspinozu*), Earth (*Kaya Ağaçkakanı*), Venom (*Zehirli Sinekkuşu*), and Solar (*Güneş Turnası*).
+  - **15 Dual-Element Hybrid Recipes:** Drag two identical birds to upgrade levels (`Lv.1 → Lv.2 → Lv.3+`) or combine two different elements to forge powerful hybrids (*Plazma Şahini*, *Magma Akbabası*, *Fırtına Kartalı*, *Zehirli Şahin*, *Yıldız Şahini*, *Buhar Anka*, and more).
+- **0.1× Tactical Slow-Motion Positioning:** Dragging a bird triggers smooth tactical bullet-time (`Time.timeScale = 0.1f`) while highlighting valid moves, level-ups, and hybrid fusions across the nest grid.
+- **Pre-Match 2-Bird Tactical Squad Loadout:** Choose up to **2 unlocked base birds** in the Sacred Aviary Hub before battle to tailor your hatch pool and guarantee your favorite elemental hybrid synergy.
+- **30-Stage, 3-Biome Campaign & Stage Replay:**
+  - Progress through **Kadim Orman (Ancient Forest, Stages 1–10)**, **Sisli Bataklık (Misty Swamp, Stages 11–20)**, and **Kristal Zirve (Crystal Peak, Stages 21–30)** on the scrollable **Forest Road Map**, with full replay support for every cleared stage (`stage <= MaxUnlockedStage`).
+- **13 Distinct Enemies & 4 Stage Bosses:**
+  - Armored shells requiring Earth armor-shatter, flying units requiring Anti-Air Lightning chains, splitting leeches, stun-spiking porcupines, spore debuffers, and 4 multi-mechanic shielded bosses (*Kadim Orman Golemi*, *Kızıl Kraliçe Eşekarısı*, *Buzul Ejderhası*, *Kadim Spor Lordu*).
+- **7 Permanent Meta-Progression Upgrades & Physical Base Defenses:**
+  - Spend earned **Amber (Kehribar)** in the Sacred Tree Hub on **4 physical battlefield structures** (**Auto-Beehive**, **Thorn Root Barricade**, **Amber Crystal Spire**, **Wind Totem**) plus **Tree Trunk HP**, **Fast Hatch Energy**, and **Era Evolutions** (*Çalı Yuvası → Rünlü Meşe → Gök Tapınağı*).
+- **In-Run Roguelite Level-Ups & Procedural 16-Bit Audio:**
+  - Collect dropped **XP Feathers** to trigger 3-card upgrade drafts (grid expansion, elemental damage, multishot, crit, knockback), accompanied by **23 procedurally synthesized PCM `.wav` sound effects & woodland BGM**.
+
+---
+
+## 🇹🇷 Genel Bakış
+
+**Avian Bastion**, **Unity 6 (`6000.6.5f1`)** ile geliştirilmiş, el çizimi kalın mürekkepli parşömen/ahşap estetiğine sahip dikey **9:16 2D Roguelite Birleştirme & Kule Savunma** oyunudur. **Kutsal Ağaç**'ı korumak için ızgara üzerindeki yuvalardan element kuşları kuluçkalayın, **0.1× taktiksel ağır çekimde** kuşları sürükleyip seviye atlatın veya farklı elementleri birleştirerek **hibrit evrimler** keşfedin, savaş içi roguelite kartlar seçin ve **30 bölümlük, 3 biyomlu** sefer boyunca üssünüzü kalıcı yapılarla güçlendirin.
+
+### Öne Çıkan Oynanış Özellikleri
+
+- **3×3 Izgara Birleştirme & Element Hibrit Sistemi (4×4'e Genişleyebilir):**
+  - **6 Temel Kuş:** *Kızılgerdan* (Ateş), *Kar Baykuşu* (Buz), *Şimşek İspinozu* (Yıldırım), *Kaya Ağaçkakanı* (Toprak), *Zehirli Sinekkuşu* (Zehir) ve *Güneş Turnası* (Işık).
+  - **15 İkili Hibrit Tarifi:** Aynı kuşları birleştirerek seviye atlatın (`Lv.1 → Lv.2 → Lv.3+`) veya farklı elementleri birleştirerek özel hibrit kuşları (*Plazma Şahini*, *Magma Akbabası*, *Fırtına Kartalı*, *Zehirli Şahin*, *Güneş Turnası/Yıldız Şahini*, *Buhar Anka* vb.) üretin.
+- **0.1× Taktiksel Ağır Çekim Konumlandırma:** Kuşu sürüklerken zaman yavaşlar, hedef yuvalar renk kodlu olarak (Boş Yuva / Seviye Atlama / Hibrit Karışım) vurgulanır.
+- **2 Kuşluk Savaş Kadrosu Seçimi (Squad Loadout):** Maça girmeden önce Kuşhane'de açtığınız kuşlardan **en fazla 2 tanesini** aktif kadro olarak seçin ve istediğiniz hibrit sinerjisini garantileyin.
+- **3 Biyomlu 30 Bölümlük Sefer & Tekrar Oynama:** **Kadim Orman (1–10)**, **Sisli Bataklık (11–20)** ve **Kristal Zirve (21–30)** haritalarında ilerleyin; Yol Haritası üzerinden geçilmiş tüm eski bölümleri istediğiniz zaman tekrar oynayın.
+- **13 Düşman Türü & 4 Bölüm Sonu Boss'u:** Zırhlı, uçan, bölünen, sersemleten ve spor yayan düşmanlara karşı stratejik savunma kurun; kalkanlı 4 büyük boss ile savaşın.
+- **Fiziksel & Sesli 7 Kalıcı Üs Geliştirmesi:** Savaşlardan (ve yenilgi teselli ödülünden) kazanılan **Kehribar** ile sahada fiziksel olarak görünen ve ateşleyen **Otomatik Arı Kovanı**, **Dikenli Kök Barikatı**, **Kehribar Kristal Kulesi**, **Rüzgâr Totemi**, ayrıca **Yuva Gövdesi**, **Hızlı Kuluçka** ve **Çağ Atlama** geliştirmelerini açın.
+
+---
+
+## 🖼️ Visual Gallery / Görsel Galeri
+
+### 🗺️ 3 Biomes / 3 Savaş Biyomu
+
+| Kadim Orman (Ancient Forest) | Sisli Bataklık (Misty Swamp) | Kristal Zirve (Crystal Peak) |
+| :---: | :---: | :---: |
+| <img src="Docs/Media/BG_ForestLane.png" alt="Ancient Forest Biome" width="230" /> | <img src="Docs/Media/BG_SwampLane.png" alt="Misty Swamp Biome" width="230" /> | <img src="Docs/Media/BG_SnowMountainLane.png" alt="Crystal Peak Biome" width="230" /> |
+| *Stages 1–10 • Woodland Breach* | *Stages 11–20 • Venomous Marsh* | *Stages 21–30 • Frozen Summit* |
+
+### 🐦 6 Base Elemental Guardians / 6 Temel Element Kuşu
+
+| Kızılgerdan (Fire) | Kar Baykuşu (Ice) | Şimşek İspinozu (Volt) | Kaya Ağaçkakanı (Earth) | Zehirli Sinekkuşu (Venom) | Güneş Turnası (Solar) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| <img src="Docs/Media/Bird_Pyro.png" alt="Pyro Bird" width="110" /> | <img src="Docs/Media/Bird_Frost.png" alt="Frost Bird" width="110" /> | <img src="Docs/Media/Bird_Volt.png" alt="Volt Bird" width="110" /> | <img src="Docs/Media/Bird_Terra.png" alt="Terra Bird" width="110" /> | <img src="Docs/Media/Bird_Venom.png" alt="Venom Bird" width="110" /> | <img src="Docs/Media/Bird_Solar.png" alt="Solar Bird" width="110" /> |
+
+### ✨ Elemental Hybrid Evolutions / Element Hibrit Evrimleri
+
+| Plazma Şahini (Fire + Volt) | Magma Golem / Akbaba (Fire + Earth) | Fırtına Baykuşu / Kartalı (Ice + Volt) | Zehirli Yıldırım (Venom + Volt) | Güneş / Yıldız Turnası (Solar Hybrid) |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="Docs/Media/Hybrid_PlasmaFalcon.png" alt="Hybrid Plasma Falcon" width="135" /> | <img src="Docs/Media/Hybrid_MagmaGolem.png" alt="Hybrid Magma Golem" width="135" /> | <img src="Docs/Media/Hybrid_StormOwl.png" alt="Hybrid Storm Owl" width="135" /> | <img src="Docs/Media/Hybrid_ToxicThunder.png" alt="Hybrid Toxic Thunder" width="135" /> | <img src="Docs/Media/Hybrid_SolarCrane.png" alt="Hybrid Solar Crane" width="135" /> |
+
+### 🏰 Base Defense Structures & Hand-Drawn 9-Slice UI / Üs Savunma Yapıları & Arayüz
+
+| Arı Kovanı (Beehive) | Dikenli Kök Barikatı (Thorn Barricade) | Kehribar Kristal Kulesi (Amber Crystal) | Rüzgâr Totemi (Wind Totem) |
+| :---: | :---: | :---: | :---: |
+| <img src="Docs/Media/Structure_Beehive.png" alt="Beehive Structure" width="145" /> | <img src="Docs/Media/Structure_ThornBarricade.png" alt="Thorn Barricade Structure" width="185" /> | <img src="Docs/Media/Structure_AmberCrystal.png" alt="Amber Crystal Spire" width="145" /> | <img src="Docs/Media/Structure_WindTotem.png" alt="Wind Totem Structure" width="145" /> |
+
+| Parchment Panel (9-Slice `64,64,64,64`) | Wooden Button (9-Slice `48,32,48,32`) |
+| :---: | :---: |
+| <img src="Docs/Media/UI_ParchmentPanel.png" alt="Hand-Drawn Parchment Panel" width="240" /> | <img src="Docs/Media/UI_WoodButton.png" alt="Hand-Drawn Wood Button" width="240" /> |
+
+---
+
+## 🏗️ Architecture / Mimari
+
+Avian Bastion follows a modular, **data-driven Unity C# architecture** designed for maintainability and zero-manual-setup reproducibility:
+
+```text
+Assets/_Project/
+├── Art/
+│   ├── Birds/            # Flood-fill cleaned 512x512 Base & Hybrid bird sprites
+│   ├── Enemies/          # 13 enemy & boss sprites
+│   ├── Environment/      # 3 vertical 1080x1920 biome battlefields
+│   ├── Structures/       # 4 physical Sacred Tree defense structure sprites
+│   ├── UI/               # 9-slice parchment/wood UI & Dynamic Turkish SDFAA TMP Font
+│   └── Raw/              # Raw source artwork processed automatically by RawArtConverter
+├── Audio/                # 23 procedurally generated 16-bit PCM .wav SFX & woodland BGM
+├── Data/
+│   ├── Birds/            # BirdDataSO ScriptableObjects (6 Base + 15 Hybrids)
+│   ├── Enemies/          # EnemyDataSO ScriptableObjects (13 Archetypes & Bosses)
+│   └── Recipes/          # RecipeDataSO ScriptableObjects (Complete C(6,2) Hybrid Matrix)
+├── Prefabs/              # BirdUnit, NestSlot, EnemyBase, Projectile, XPFeather, FloatingCombatText
+├── Scenes/
+│   └── Phase1_Prototype.unity
+└── Scripts/
+    ├── Combat/           # BaseDefenseController, EnemyBase, Projectile, SacredTree, WaveManager, CombatVFX
+    ├── Core/             # StageManager, MetaProgressionManager, ExperienceManager, RogueliteModifierManager, GameEvents, SoundManager
+    ├── Data/             # BirdDataSO, EnemyDataSO, RecipeDataSO, UpgradeCardData, BirdEnums
+    ├── Grid/             # GridManager, BirdUnit, BirdDragHandler, MergeResolver, NestSlot
+    ├── UI/               # MainHubUI, Phase1HUDController, LevelUpUI, StageVictoryUI
+    └── Editor/           # ProjectBuilder, RawArtConverter, UIArtGenerator, AudioGenerator
+```
+
+### Engineering Highlights
+
+- **ScriptableObject-Driven Data Layer:** Every bird (`BirdDataSO`), enemy (`EnemyDataSO`), and hybrid fusion recipe (`RecipeDataSO`) is cleanly decoupled from runtime logic.
+- **Event-Driven Communication (`GameEvents`):** Combat, XP collection, merging, meta-progression, and UI updates communicate through static strongly-typed C# events without tight coupling.
+- **Automated Editor Asset Pipeline:**
+  - `RawArtConverter.cs`: Scans `Assets/_Project/Art/Raw/`, classifies artwork automatically via timestamp, aspect ratio, and color-signature analysis, performs 4-connected BFS Flood-Fill transparency removal & halo de-fringing, and configures exact Sprite PPU & 9-Slice borders.
+  - `UIArtGenerator.cs`: Generates a Dynamic SDFAA `TMP_FontAsset` supporting full Turkish glyphs (`Ç, Ğ, İ, Ö, Ş, Ü`) and thick-ink hand-drawn fallback sprites.
+  - `AudioGenerator.cs`: Synthesizes 23 crisp 16-bit PCM `.wav` SFX & BGM assets in-editor with zero external audio dependencies.
+  - `ProjectBuilder.cs`: Rebuilds all ScriptableObjects, Prefabs, and the complete `Phase1_Prototype.unity` scene in a single click via **`AvianBastion > Build Full Game Loop`**.
+
+---
+
+## 🚀 Getting Started / Kurulum
+
+### Requirements / Gereksinimler
+- **Unity Hub** & **Unity 6 (`6000.6.5f1`)** (2D URP Template)
+
+### Local Setup / Yerel Çalıştırma
+1. **Clone the repository / Depoyu klonlayın:**
+   ```bash
+   git clone https://github.com/tarikmirzaomerli/AvianBastion.git
+   ```
+2. **Open in Unity 6:** Add the cloned project folder in **Unity Hub** and open it with **Unity `6000.6.5f1`**.
+3. **Open the main scene:** Navigate to `Assets/_Project/Scenes/Phase1_Prototype.unity`.
+4. **Set Portrait Aspect Ratio:** In the **Game** view, select **`9:16` Portrait** (or `1080×1920`).
+5. **Press Play ▶** — You start cleanly at **Stage 1, 0 Amber, Kızılgerdan unlocked** in the Sacred Tree Hub.
+6. *(Optional)* **One-Click Full Rebuild:** Run **`AvianBastion > Build Full Game Loop`** from the top Unity menu bar at any time to re-process `Raw/` art, regenerate procedural audio/UI assets, and rebuild/save the scene automatically.
+
+---
+
+<div align="center">
+  <sub>Built with Unity 6 & C# • Crafted for Portfolio Showcase</sub>
+</div>

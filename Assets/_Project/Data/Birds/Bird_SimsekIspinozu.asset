@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df2b934c1e22ade49b771e8dc9615128, type: 3}
+  m_Name: Bird_SimsekIspinozu
+  m_EditorClassIdentifier: Assembly-CSharp::AvianBastion.Data.BirdDataSO
+  birdId: base_simsek_ispinozu
+  birdName: "\u015Eim\u015Fek \u0130spinozu"
+  description: "Hava Savunmas\u0131: U\xE7an hedefleri vurur, \xE7ok h\u0131zl\u0131 ate\u015F eder ve 3 hedefe g\xFC\xE7l\xFC y\u0131ld\u0131r\u0131m sektirir."
+  element: 2
+  attackTags: 4
+  baseDamage: 9.4
+  attackSpeed: 2.16
+  projectileColor: {r: 1, g: 0.9, b: 0.2, a: 1}
+  accentColor: {r: 1, g: 0.84, b: 0.14, a: 1}
+  sprite: {fileID: 21300000, guid: 7cac2c7e0a284874d95dc37be4e4e2b0, type: 3}

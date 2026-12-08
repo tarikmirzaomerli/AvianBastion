@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df2b934c1e22ade49b771e8dc9615128, type: 3}
+  m_Name: Bird_KarBaykusu
+  m_EditorClassIdentifier: Assembly-CSharp::AvianBastion.Data.BirdDataSO
+  birdId: base_kar_baykusu
+  birdName: "Kar Bayku\u015Fu"
+  description: "Delici buz m\u0131zra\u011F\u0131 f\u0131rlat\u0131r; her 4. at\u0131\u015Fta yerde %40 yava\u015Flatan Buz Alan\u0131 b\u0131rak\u0131r."
+  element: 1
+  attackTags: 2
+  baseDamage: 8
+  attackSpeed: 1
+  projectileColor: {r: 0.45, g: 0.88, b: 1, a: 1}
+  accentColor: {r: 0.42, g: 0.85, b: 0.98, a: 1}
+  sprite: {fileID: 21300000, guid: 97d71a0af99ed5442ab0cd635384c23c, type: 3}

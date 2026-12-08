@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df2b934c1e22ade49b771e8dc9615128, type: 3}
+  m_Name: Bird_GunesAnka
+  m_EditorClassIdentifier: Assembly-CSharp::AvianBastion.Data.BirdDataSO
+  birdId: hybrid_gunes_anka
+  birdName: "G\xFCne\u015F Anka"
+  description: "Ate\u015F + I\u015F\u0131k: Patlay\u0131c\u0131 g\xFCne\u015F huzmesiyle \u015Feritteki t\xFCm hedefleri kavurur!"
+  element: 4
+  attackTags: 80
+  baseDamage: 28
+  attackSpeed: 1.25
+  projectileColor: {r: 1, g: 0.68, b: 0.18, a: 1}
+  accentColor: {r: 1, g: 0.52, b: 0.16, a: 1}
+  sprite: {fileID: 21300000, guid: 05623dfc25806ad4ca3ab182bbc6c363, type: 3}

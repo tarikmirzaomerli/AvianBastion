@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ad04708b8c391340b622e64858a9f2a, type: 3}
+  m_Name: Recipe_Fire_Venom
+  m_EditorClassIdentifier: Assembly-CSharp::AvianBastion.Data.RecipeDataSO
+  birdA: {fileID: 11400000, guid: 84ed20679b40a0b4db1a479a6518fdbd, type: 2}
+  birdB: {fileID: 11400000, guid: 6acc7cfa565c5bc43a61ffd07f76c212, type: 2}
+  resultBird: {fileID: 11400000, guid: a979b8ba2efe34a4285c7f178c6d57e8, type: 2}
