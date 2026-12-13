@@ -18,7 +18,7 @@ MonoBehaviour:
   element: 4
   attackTags: 36
   baseDamage: 22
-  attackSpeed: 2.1
+  attackSpeed: 2
   projectileColor: {r: 0.72, g: 0.98, b: 0.22, a: 1}
   accentColor: {r: 0.54, g: 0.92, b: 0.28, a: 1}
   sprite: {fileID: 21300000, guid: 83033620686157a449e74f21b1a3f8cb, type: 3}

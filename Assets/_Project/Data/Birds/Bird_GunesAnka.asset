@@ -17,8 +17,8 @@ MonoBehaviour:
   description: "Ate\u015F + I\u015F\u0131k: Patlay\u0131c\u0131 g\xFCne\u015F huzmesiyle \u015Feritteki t\xFCm hedefleri kavurur!"
   element: 4
   attackTags: 80
-  baseDamage: 28
-  attackSpeed: 1.25
+  baseDamage: 29
+  attackSpeed: 1.32
   projectileColor: {r: 1, g: 0.68, b: 0.18, a: 1}
   accentColor: {r: 1, g: 0.52, b: 0.16, a: 1}
   sprite: {fileID: 21300000, guid: 05623dfc25806ad4ca3ab182bbc6c363, type: 3}

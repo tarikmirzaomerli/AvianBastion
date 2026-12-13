@@ -498,8 +498,10 @@ namespace AvianBastion.Combat
 
         private float CalculateHpMultiplier(int stage, int wave)
         {
-            // Stage HP Scaling (+24%/stage) * Stage-Aware Intra-Wave Curve * Capped Dynamic Squad Power (max 2.85x)
-            float stageMult = 1f + Mathf.Max(0, stage - 1) * 0.24f;
+            // Stage HP Scaling (+24%/stage up to B15, then smoother +19%/stage for B16-B30) * Intra-Wave Curve * Capped Dynamic Power
+            float stageMult = stage <= 15
+                ? (1f + Mathf.Max(0, stage - 1) * 0.24f)
+                : (1f + 14f * 0.24f + (stage - 15) * 0.19f);
             float waveMult = GetIntraWaveHpMultiplier(stage, wave);
             return stageMult * waveMult * CalculateDynamicPowerHpMultiplier();
         }

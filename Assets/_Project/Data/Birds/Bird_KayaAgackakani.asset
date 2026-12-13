@@ -17,8 +17,8 @@ MonoBehaviour:
   description: "Z\u0131rh K\u0131rma: Z\u0131rhl\u0131 b\xF6ceklerin a\u011F\u0131r kabuklar\u0131n\u0131 par\xE7alar."
   element: 3
   attackTags: 8
-  baseDamage: 12.8
-  attackSpeed: 0.85
+  baseDamage: 13.6
+  attackSpeed: 0.92
   projectileColor: {r: 0.76, g: 0.54, b: 0.3, a: 1}
   accentColor: {r: 0.62, g: 0.44, b: 0.26, a: 1}
   sprite: {fileID: 21300000, guid: c77e09a8a2f6e5c41bc8c0b7d8a6c5ec, type: 3}

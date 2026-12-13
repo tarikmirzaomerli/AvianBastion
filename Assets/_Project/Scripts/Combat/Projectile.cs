@@ -156,10 +156,10 @@ namespace AvianBastion.Combat
                 ApplyAoESplash(primaryTarget, impactPos);
             }
 
-            // AntiAirChain Lightning Bounce (Buffed Volt: 3 targets + reduced bounce decay 0.78x!)
+            // AntiAirChain Lightning Bounce (Balanced Volt: 2 base targets + 0.60x chain ratio, scales with ExtraChainBounces)
             if ((_spec.AttackTags & BirdAttackTag.AntiAirChain) != 0)
             {
-                ApplyChainLightning(primaryTarget, impactPos, maxChains: 3 + _spec.ExtraChainBounces, damageRatio: 0.78f);
+                ApplyChainLightning(primaryTarget, impactPos, maxChains: 2 + _spec.ExtraChainBounces, damageRatio: 0.60f);
             }
             else if (_spec.ExtraChainBounces > 0)
             {

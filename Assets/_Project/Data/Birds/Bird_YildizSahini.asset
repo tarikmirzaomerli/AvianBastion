@@ -17,8 +17,8 @@ MonoBehaviour:
   description: "\u015Eim\u015Fek + I\u015F\u0131k: Hava hedeflerini de delen y\u0131ld\u0131z huzmesi."
   element: 4
   attackTags: 68
-  baseDamage: 28
-  attackSpeed: 1.55
+  baseDamage: 26
+  attackSpeed: 1.45
   projectileColor: {r: 1, g: 0.94, b: 0.45, a: 1}
   accentColor: {r: 1, g: 0.88, b: 0.24, a: 1}
   sprite: {fileID: 21300000, guid: eef02f927cbe23f4b874115735d510a7, type: 3}

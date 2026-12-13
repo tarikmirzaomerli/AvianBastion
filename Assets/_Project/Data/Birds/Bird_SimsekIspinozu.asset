@@ -17,8 +17,8 @@ MonoBehaviour:
   description: "Hava Savunmas\u0131: U\xE7an hedefleri vurur, \xE7ok h\u0131zl\u0131 ate\u015F eder ve 3 hedefe g\xFC\xE7l\xFC y\u0131ld\u0131r\u0131m sektirir."
   element: 2
   attackTags: 4
-  baseDamage: 9.4
-  attackSpeed: 2.16
+  baseDamage: 7.8
+  attackSpeed: 1.85
   projectileColor: {r: 1, g: 0.9, b: 0.2, a: 1}
   accentColor: {r: 1, g: 0.84, b: 0.14, a: 1}
   sprite: {fileID: 21300000, guid: 7cac2c7e0a284874d95dc37be4e4e2b0, type: 3}

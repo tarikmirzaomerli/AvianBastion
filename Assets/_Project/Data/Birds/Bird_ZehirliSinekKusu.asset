@@ -17,8 +17,8 @@ MonoBehaviour:
   description: "\xC7ok h\u0131zl\u0131 zehir i\u011Fneleri atar ve saniye ba\u015F\u0131 zehir hasar\u0131 (DoT) verir."
   element: 5
   attackTags: 32
-  baseDamage: 6.4
-  attackSpeed: 2.35
+  baseDamage: 7.4
+  attackSpeed: 2.4
   projectileColor: {r: 0.32, g: 0.96, b: 0.36, a: 1}
   accentColor: {r: 0.24, g: 0.86, b: 0.36, a: 1}
   sprite: {fileID: 21300000, guid: f78d18faaae2974489c2205df8211783, type: 3}

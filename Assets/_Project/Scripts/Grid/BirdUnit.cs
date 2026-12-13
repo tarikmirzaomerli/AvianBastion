@@ -377,6 +377,9 @@ namespace AvianBastion.Grid
 
             int laneCol = _currentSlot.Column;
             System.Collections.Generic.List<EnemyBase> snapshot = new System.Collections.Generic.List<EnemyBase>(EnemyBase.ActiveEnemies);
+            EnemyBase frontHitEnemy = null;
+            float lowestHitY = float.MaxValue;
+
             for (int i = 0; i < snapshot.Count; i++)
             {
                 EnemyBase enemy = snapshot[i];
@@ -386,6 +389,12 @@ namespace AvianBastion.Grid
                 if (!enemy.CanBeHitBy(_data.AttackTags)) continue;
 
                 Vector3 hitPos = enemy.transform.position;
+                if (hitPos.y < lowestHitY)
+                {
+                    lowestHitY = hitPos.y;
+                    frontHitEnemy = enemy;
+                }
+
                 enemy.TakeDamage(finalDamage, _data.Element, _data.AttackTags);
                 if (applyKnockback && enemy != null && enemy.IsAlive)
                 {
@@ -399,6 +408,62 @@ namespace AvianBastion.Grid
                 else
                 {
                     CombatVFX.SpawnSolarImpact(hitPos);
+                }
+            }
+
+            // Hybrid Solar synergies: trigger secondary element effects from the front-most hit point!
+            if (frontHitEnemy != null)
+            {
+                Vector3 anchorPos = frontHitEnemy.transform.position;
+
+                if ((_data.AttackTags & BirdAttackTag.PiercingSlow) != 0)
+                {
+                    _frostShotCounter++;
+                    if (_frostShotCounter % 4 == 0 && !CombatVFX.HasActiveFrostPatch)
+                    {
+                        float patchRadius = 1.45f + (_level - 1) * 0.18f;
+                        float patchDuration = 3.5f + (_level - 1) * 0.45f;
+                        CombatVFX.SpawnFrostPatch(anchorPos, patchRadius, patchDuration);
+                    }
+                }
+
+                if ((_data.AttackTags & BirdAttackTag.AoE) != 0)
+                {
+                    float splashDamage = finalDamage * 0.55f;
+                    float radiusSqr = 1.45f * 1.45f;
+                    for (int i = 0; i < snapshot.Count; i++)
+                    {
+                        EnemyBase other = snapshot[i];
+                        if (other == null || !other.IsAlive || other.LaneColumn == laneCol) continue;
+                        if (((Vector2)other.transform.position - (Vector2)anchorPos).sqrMagnitude <= radiusSqr)
+                        {
+                            other.TakeDamage(splashDamage, _data.Element, _data.AttackTags);
+                            CombatVFX.SpawnElementImpact(other.transform.position, BirdElement.Fire, BirdAttackTag.AoE);
+                        }
+                    }
+                }
+
+                if ((_data.AttackTags & BirdAttackTag.AntiAirChain) != 0)
+                {
+                    int extraBounces = _modifierManager != null ? _modifierManager.ExtraChainBounceCount : 0;
+                    int maxChains = 2 + extraBounces;
+                    float chainDamage = finalDamage * 0.55f;
+                    float chainRadiusSqr = 2.35f * 2.35f;
+                    int chained = 0;
+                    Vector3 lastPos = anchorPos;
+                    for (int i = 0; i < snapshot.Count && chained < maxChains; i++)
+                    {
+                        EnemyBase other = snapshot[i];
+                        if (other == null || !other.IsAlive || other.LaneColumn == laneCol) continue;
+                        if (other.transform.position.y < anchorPos.y - 0.15f) continue;
+                        if (((Vector2)other.transform.position - (Vector2)anchorPos).sqrMagnitude <= chainRadiusSqr)
+                        {
+                            CombatVFX.SpawnZigzagLightning(lastPos, other.transform.position, _data.ProjectileColor);
+                            other.TakeDamage(chainDamage, BirdElement.Lightning, _data.AttackTags);
+                            lastPos = other.transform.position;
+                            chained++;
+                        }
+                    }
                 }
             }
         }

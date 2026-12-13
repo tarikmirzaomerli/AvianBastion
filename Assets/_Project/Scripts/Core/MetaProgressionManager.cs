@@ -36,9 +36,9 @@ namespace AvianBastion.Core
         {
             new BirdUnlockDefinition("base_kizilgerdan", "Kızılgerdan", "ATEŞ", 0, "Tekil yüksek ateş hasarı (Başlangıç Kuşu)"),
             new BirdUnlockDefinition("base_kar_baykusu", "Kar Baykuşu", "BUZ", 80, "Delici buz mızrağı + her 4. atışta %40 yavaşlatan Buz Alanı"),
-            new BirdUnlockDefinition("base_simsek_ispinozu", "Şimşek İspinozu", "YILDIRIM", 180, "Hava Savunması (Uçanları vurur) + yüksek hız & 3 hedefe sekme"),
+            new BirdUnlockDefinition("base_simsek_ispinozu", "Şimşek İspinozu", "YILDIRIM", 180, "Hava Savunması (Uçanlara +%45 bonus) + 2 hedefe yıldırım sekmesi"),
             new BirdUnlockDefinition("base_kaya_agackakani", "Kaya Ağaçkakanı", "TOPRAK", 300, "Zırh Kırma (Zırhlı kabukları parçalar)"),
-            new BirdUnlockDefinition("base_zehirli_sinek_kusu", "Zehirli Sinekkuşu", "ZEHİR", 450, "Çok hızlı atış + saniye başı zehir hasarı (DoT)"),
+            new BirdUnlockDefinition("base_zehirli_sinek_kusu", "Zehirli Sinekkuşu", "ZEHİR", 450, "Çok hızlı atış + 4 kata kadar biriken gerçek zehir hasarı (DoT)"),
             new BirdUnlockDefinition("base_gunes_turnasi", "Güneş Turnası", "IŞIK", 650, "Şerit boyunca delici ışık huzmesi + her 5 atışta Kritik Patlama")
         };
 
@@ -87,13 +87,13 @@ namespace AvianBastion.Core
 
         public string CurrentEraName => EraNames[EraIndex];
         public string NextEraName => CanEvolveEra ? EraNames[EraIndex + 1] : "MAKSİMUM ÇAĞ";
-        public float TreeBlessingDamageBonus => TotalTreeUpgradeLevels * 0.018f;
+        public float TreeBlessingDamageBonus => Mathf.Min(0.72f, TotalTreeUpgradeLevels * 0.015f);
         public float EraStartingDamageBonus => EraDamageBonuses[EraIndex] + TreeBlessingDamageBonus;
 
         public int MaxTreeHpBonus => TreeTrunkLevel * 25;
         public float HatchRegenSpeedBonus => FastHatchLevel * 0.08f;
         public float FastHatchStartingEnergyBonus => FastHatchLevel * 10f;
-        public float WindTotemAttackSpeedBonus => WindTotemLevel * 0.06f;
+        public float WindTotemAttackSpeedBonus => Mathf.Min(0.46f, WindTotemLevel * 0.05f);
 
         public int TrunkUpgradeCost => 40 + TreeTrunkLevel * 30;
         public int FastHatchUpgradeCost => 45 + FastHatchLevel * 35;

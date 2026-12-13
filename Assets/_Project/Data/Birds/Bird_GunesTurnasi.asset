@@ -17,8 +17,8 @@ MonoBehaviour:
   description: "\u015Eerit boyunca delici \u0131\u015F\u0131k huzmesi atar; her 5. at\u0131\u015Fta Kritik Patlama (FLASH!)."
   element: 6
   attackTags: 64
-  baseDamage: 14.4
-  attackSpeed: 1.05
+  baseDamage: 15.6
+  attackSpeed: 1.15
   projectileColor: {r: 1, g: 0.9, b: 0.32, a: 1}
   accentColor: {r: 1, g: 0.86, b: 0.34, a: 1}
   sprite: {fileID: 21300000, guid: f4d7d86a485914f48b139d83e47704e2, type: 3}

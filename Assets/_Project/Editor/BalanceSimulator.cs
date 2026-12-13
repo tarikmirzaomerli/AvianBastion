@@ -20,7 +20,7 @@ namespace AvianBastion.EditorTools
     public static class BalanceSimulator
     {
         private const string ReportPath = "Assets/_Project/BALANCE_REPORT.md";
-        private const int RunsPerStagePerSquad = 20;
+        private const int RunsPerStagePerSquad = 12;
         private const int MaxStage = 30;
         private const float SimDt = 0.10f;
         private const float MaxMatchSeconds = 360f;
@@ -58,8 +58,8 @@ namespace AvianBastion.EditorTools
             public int MaxTreeHp => 90 + TreeTrunkLevel * 25;
             public float HatchRegenBonus => FastHatchLevel * 0.08f;
             public float StartingEnergyBonus => FastHatchLevel * 10f;
-            public float WindTotemSpeedBonus => WindTotemLevel * 0.06f;
-            public float EraDamageBonus => (EraIndex == 0 ? 0f : (EraIndex == 1 ? 0.12f : 0.24f)) + TotalUpgradeLevels * 0.018f;
+            public float WindTotemSpeedBonus => Mathf.Min(0.46f, WindTotemLevel * 0.05f);
+            public float EraDamageBonus => (EraIndex == 0 ? 0f : (EraIndex == 1 ? 0.12f : 0.24f)) + Mathf.Min(0.72f, TotalUpgradeLevels * 0.015f);
 
             public int TrunkCost => 40 + TreeTrunkLevel * 30;
             public int FastHatchCost => 45 + FastHatchLevel * 35;
@@ -121,6 +121,7 @@ namespace AvianBastion.EditorTools
             public float PoisonTimer;
             public float PoisonDps;
             public float PoisonTick;
+            public int PoisonStacks;
             public float HasteTimer;
             public float HasteMult = 1f;
             public float PorcupineCd;
@@ -133,7 +134,7 @@ namespace AvianBastion.EditorTools
 
             public bool IsFlying => Data.IsFlying && !ForceGround;
             public float ArmorReduction => (Data.IsArmored && MaxArmor > 0 && ArmorStacks > 0)
-                ? Mathf.Min(0.60f, Data.ArmorDamageReduction) * ((float)ArmorStacks / MaxArmor)
+                ? Mathf.Min(0.68f, Data.ArmorDamageReduction) * ((float)ArmorStacks / MaxArmor)
                 : 0f;
         }
 
@@ -203,15 +204,24 @@ namespace AvianBastion.EditorTools
             // 1. Simulate 5 full organic Stage 1->30 campaigns to derive realistic meta progression per stage
             List<SimMetaState> stageSnapshots = BuildOrganicProgressionBaseline(catalog, out string progressionMarkdown);
 
-            // 2. Define representative 2-bird squads covering all 6 base birds and tactical archetypes
+            // 2. Test ALL 15 possible 2-bird squad combinations (C(6,2) = 15 covering every hybrid recipe!)
             SquadSpec[] squads =
             {
-                new SquadSpec("Pyro + Frost", "base_kizilgerdan", "base_kar_baykusu"),
-                new SquadSpec("Pyro + Volt", "base_kizilgerdan", "base_simsek_ispinozu"),
-                new SquadSpec("Volt + Terra", "base_simsek_ispinozu", "base_kaya_agackakani"),
-                new SquadSpec("Venom + Solar", "base_zehirli_sinek_kusu", "base_gunes_turnasi"),
-                new SquadSpec("Frost + Terra", "base_kar_baykusu", "base_kaya_agackakani"),
-                new SquadSpec("Volt + Venom", "base_simsek_ispinozu", "base_zehirli_sinek_kusu")
+                new SquadSpec("Pyro + Frost",  "base_kizilgerdan",        "base_kar_baykusu"),
+                new SquadSpec("Pyro + Volt",   "base_kizilgerdan",        "base_simsek_ispinozu"),
+                new SquadSpec("Pyro + Terra",  "base_kizilgerdan",        "base_kaya_agackakani"),
+                new SquadSpec("Pyro + Venom",  "base_kizilgerdan",        "base_zehirli_sinek_kusu"),
+                new SquadSpec("Pyro + Solar",  "base_kizilgerdan",        "base_gunes_turnasi"),
+                new SquadSpec("Frost + Volt",  "base_kar_baykusu",        "base_simsek_ispinozu"),
+                new SquadSpec("Frost + Terra", "base_kar_baykusu",        "base_kaya_agackakani"),
+                new SquadSpec("Frost + Venom", "base_kar_baykusu",        "base_zehirli_sinek_kusu"),
+                new SquadSpec("Frost + Solar", "base_kar_baykusu",        "base_gunes_turnasi"),
+                new SquadSpec("Volt + Terra",  "base_simsek_ispinozu",    "base_kaya_agackakani"),
+                new SquadSpec("Volt + Venom",  "base_simsek_ispinozu",    "base_zehirli_sinek_kusu"),
+                new SquadSpec("Volt + Solar",  "base_simsek_ispinozu",    "base_gunes_turnasi"),
+                new SquadSpec("Terra + Venom", "base_kaya_agackakani",    "base_zehirli_sinek_kusu"),
+                new SquadSpec("Terra + Solar", "base_kaya_agackakani",    "base_gunes_turnasi"),
+                new SquadSpec("Venom + Solar", "base_zehirli_sinek_kusu", "base_gunes_turnasi")
             };
 
             StageSquadSummary[,] results = new StageSquadSummary[MaxStage + 1, squads.Length];
@@ -273,14 +283,19 @@ namespace AvianBastion.EditorTools
             }
             md.AppendLine();
 
-            // Squad comparison overview
-            md.AppendLine("## 2. İkili Kuş Kombinasyonu (Squad Loadout) Güç Karşılaştırması");
+            // Squad comparison overview (all 15 combinations sorted by overall win rate)
+            md.AppendLine("## 2. Tüm 15 İkili Kuş Kombinasyonu (C(6,2)) Güç Karşılaştırması");
             md.AppendLine();
             md.AppendLine("| 2'li Kadro | Aktif Hibrit | Toplam Galibiyet | Genel Kazanma Oranı | B1-10 (Orman) | B11-20 (Bataklık) | B21-30 (Zirve) | Değerlendirme |");
             md.AppendLine("|---|---|---:|---:|---:|---:|---:|---|");
 
-            for (int sq = 0; sq < squads.Length; sq++)
+            int[] sortedIndices = Enumerable.Range(0, squads.Length)
+                .OrderByDescending(i => (float)squadTotalWins[i] / Mathf.Max(1, squadTotalRuns[i]))
+                .ToArray();
+
+            for (int idx = 0; idx < sortedIndices.Length; idx++)
             {
+                int sq = sortedIndices[idx];
                 BirdDataSO bA = catalog.BirdsById.TryGetValue(squads[sq].BirdIdA, out var ba) ? ba : null;
                 BirdDataSO bB = catalog.BirdsById.TryGetValue(squads[sq].BirdIdB, out var bb) ? bb : null;
                 RecipeDataSO rec = catalog.FindRecipe(bA, bB);
@@ -292,10 +307,10 @@ namespace AvianBastion.EditorTools
                 float b21_30 = AvgWinRateRange(results, sq, 21, 30);
 
                 string eval;
-                if (overallPct >= 80f) eval = "Çok Güçlü (S-Tier)";
-                else if (overallPct >= 62f) eval = "Dengeli / Güçlü (A-Tier)";
-                else if (overallPct >= 42f) eval = "Taktiksel / Orta (B-Tier)";
-                else eval = "Zayıf / Anti-Air Eksik (C-Tier)";
+                if (overallPct >= 82f) eval = "Aşırı Güçlü / Nerf Adayı (S+)";
+                else if (overallPct >= 62f) eval = "Güçlü & Dengeli (A-Tier)";
+                else if (overallPct >= 42f) eval = "Taktiksel / Durumsal (B-Tier)";
+                else eval = "Zayıf / Buff Adayı (C-Tier)";
 
                 md.AppendLine($"| **{squads[sq].Label}** | {hybridName} | {squadTotalWins[sq]}/{squadTotalRuns[sq]} | **%{overallPct:F1}** | %{b1_10:F1} | %{b11_20:F1} | %{b21_30:F1} | {eval} |");
             }
@@ -314,16 +329,11 @@ namespace AvianBastion.EditorTools
             }
             md.AppendLine();
 
-            // Detailed Stage 1..30 Table
-            md.AppendLine("## 3. Bölüm 1 – 30 Detaylı Galibiyet / Mağlubiyet Tablosu (Her Hücre: 20 Koşu)");
+            // Detailed Stage 1..30 Tactical Spread Table (across all 15 squads)
+            md.AppendLine($"## 3. Bölüm 1 – 30 Taktiksel Denge Tablosu (15 Kadro × {RunsPerStagePerSquad} Koşu)");
             md.AppendLine();
-            md.Append("| Bölüm | Bölge & Boss | Üs Sv. |");
-            for (int sq = 0; sq < squads.Length; sq++) md.Append($" {squads[sq].Label} |");
-            md.AppendLine(" En İyi | Ort. |");
-
-            md.Append("|---|---|---:|");
-            for (int sq = 0; sq < squads.Length; sq++) md.Append("---:|");
-            md.AppendLine("---:|---:|");
+            md.AppendLine("| Bölüm | Bölge & Boss | Üs Sv. | En İyi Kadro | En Zayıf Kadro | Taktik Fark | 15 Kadro Ort. |");
+            md.AppendLine("|---|---|---:|---|---|---:|---:|");
 
             List<string> anomalies = new List<string>();
             for (int st = 1; st <= MaxStage; st++)
@@ -332,29 +342,32 @@ namespace AvianBastion.EditorTools
                 string biome = StageManager.GetBiomeName(st);
                 string bossShort = GetShortBossTag(st);
 
-                md.Append($"| **B{st}** | {biome} ({bossShort}) | {meta.TotalUpgradeLevels} |");
-
-                float bestWr = 0f;
+                float bestWr = -1f;
+                int bestSq = 0;
+                float worstWr = 101f;
+                int worstSq = 0;
                 float sumWr = 0f;
+
                 for (int sq = 0; sq < squads.Length; sq++)
                 {
                     var s = results[st, sq];
                     float wr = 100f * s.Wins / RunsPerStagePerSquad;
-                    if (wr > bestWr) bestWr = wr;
+                    if (wr > bestWr) { bestWr = wr; bestSq = sq; }
+                    if (wr < worstWr) { worstWr = wr; worstSq = sq; }
                     sumWr += wr;
-                    md.Append($" {s.Wins}G/{s.Losses}M (%{wr:F0}) |");
                 }
 
                 float avgWr = sumWr / squads.Length;
-                md.AppendLine($" **%{bestWr:F0}** | %{avgWr:F1} |");
+                float spread = bestWr - worstWr;
+                md.AppendLine($"| **B{st}** | {biome} ({bossShort}) | {meta.TotalUpgradeLevels} | **{squads[bestSq].Label}** (%{bestWr:F0}) | {squads[worstSq].Label} (%{worstWr:F0}) | %{spread:F0} | %{avgWr:F1} |");
 
                 if (bestWr < 25f)
                 {
                     anomalies.Add($"**Bölüm {st} (İmkânsıza Yakın):** En iyi 2'li kadro bile yalnızca %{bestWr:F0} kazandı.");
                 }
-                else if (avgWr >= 96f && st >= 4)
+                else if (avgWr >= 90f && st >= 4)
                 {
-                    anomalies.Add($"**Bölüm {st} (Çok Kolay):** Tüm kadroların ortalama kazanma oranı %{avgWr:F1}.");
+                    anomalies.Add($"**Bölüm {st} (Çok Kolay / Taktik Gerektirmiyor):** 15 kadronun ortalaması %{avgWr:F1}.");
                 }
             }
             md.AppendLine();
@@ -379,8 +392,7 @@ namespace AvianBastion.EditorTools
                     md.AppendLine($"- {anomalies[i]}");
                 }
             }
-            md.AppendLine("- **Taktiksel 2 Kuş Seçimi Etkisi:** Uçan düşmanların ve Kraliçe Eşekarısı / Buzul Ejderhası bosslarının yoğun olduğu bölümlerde `Volt` (Şimşek İspinozu) içeren kadrolar belirgin şekilde öne çıkıyor; zırhlı dalgalarda `Terra` (Kaya Ağaçkakanı) ve geç safhada `Solar` / `Venom` yüksek alan ve delici DPS sağlıyor.");
-            md.AppendLine("- **Şimşek İspinozu (Volt) Güçlendirmesi:** +%35 saldırı hızı (2.16/sn), +%30 taban hasar (9.4) ve 3 hedefe %78 hasarlı zincir sekmesi sayesinde `Pyro + Volt` ve `Volt + Terra` kadroları uçan yoğunluklu bölümlerde yüksek performans gösteriyor.");
+            md.AppendLine("- **Hava Direnci, Biriken Zehir & Solar Hibrit Sinerjisi:** Uçan düşmanlar %58 Hava Direnci (non-AntiAir %42 hasar) taşırken `Volt` uçanlara +%45 bonus + 2 hedefe %60 sekme uygular; `Venom` 4 kata kadar biriken gerçek DoT ile tankları eritir; Solar hibritleri (`Güneş Anka`, `Yıldız Şahini`, `Kutup Turnası`) artık ikincil element etkilerini (AoE / Zincir / Buz Alanı) ışın anında tetikler.");
 
             File.WriteAllText(ReportPath, md.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
             AssetDatabase.Refresh();
@@ -709,7 +721,6 @@ namespace AvianBastion.EditorTools
             void DamageEnemy(SimEnemy enemy, float amount, BirdElement elem, BirdAttackTag tags)
             {
                 if (!enemy.Alive || amount <= 0f) return;
-                if (enemy.IsFlying && (tags & BirdAttackTag.AntiAirChain) == 0) return;
 
                 if (enemy.MagicShield > 0)
                 {
@@ -722,22 +733,29 @@ namespace AvianBastion.EditorTools
                     enemy.ArmorStacks = Mathf.Max(0, enemy.ArmorStacks - 1);
                 }
 
-                float finalDmg = amount * (1f - enemy.ArmorReduction) * (1f - enemy.Data.ElementalResistance);
+                float airMult = enemy.IsFlying
+                    ? (((tags & BirdAttackTag.AntiAirChain) != 0)
+                        ? EnemyBase.FlyingAntiAirBonusMultiplier
+                        : EnemyBase.FlyingNonAntiAirDamageMultiplier)
+                    : 1f;
+                float finalDmg = amount * (1f - enemy.ArmorReduction) * (1f - enemy.Data.ElementalResistance) * airMult;
                 enemy.Hp -= finalDmg;
 
-                // Elemental reactions
+                // Elemental reactions (flying enemies resist 55% of ground knockback!)
+                float kbAirMult = enemy.IsFlying ? EnemyBase.FlyingKnockbackMultiplier : 1f;
                 if (elem == BirdElement.Fire || (tags & BirdAttackTag.AoE) != 0)
                 {
-                    enemy.Y = Mathf.Min(SpawnY, enemy.Y + (enemy.Data.IsBoss ? 0.05f : 0.14f));
+                    enemy.Y = Mathf.Min(SpawnY, enemy.Y + (enemy.Data.IsBoss ? 0.05f : 0.14f) * kbAirMult);
                 }
                 if (elem == BirdElement.Earth || (tags & BirdAttackTag.ArmorShatter) != 0)
                 {
-                    enemy.Y = Mathf.Min(SpawnY, enemy.Y + (enemy.Data.IsBoss ? 0.10f : 0.34f));
+                    enemy.Y = Mathf.Min(SpawnY, enemy.Y + (enemy.Data.IsBoss ? 0.10f : 0.34f) * kbAirMult);
                 }
                 if (elem == BirdElement.Venom || (tags & BirdAttackTag.VenomDoT) != 0)
                 {
-                    enemy.PoisonDps = Mathf.Max(enemy.PoisonDps, Mathf.Max(4.5f, finalDmg * 0.55f));
-                    enemy.PoisonTimer = Mathf.Max(enemy.PoisonTimer, 3.5f);
+                    enemy.PoisonStacks = Mathf.Min(EnemyBase.MaxPoisonStacks, enemy.PoisonStacks + 1);
+                    enemy.PoisonDps = Mathf.Max(enemy.PoisonDps, Mathf.Max(5.5f, finalDmg * 0.65f));
+                    enemy.PoisonTimer = Mathf.Max(enemy.PoisonTimer, 3.8f);
                 }
 
                 // Porcupine retaliation
@@ -1089,18 +1107,61 @@ namespace AvianBastion.EditorTools
                     bool multi = multishotChance > 0f && rng.NextDouble() < multishotChance;
                     bool kb = knockbackRank > 0 && (b.ShotCounter % 4 == 0);
 
-                    // Solar Beam: hits entire lane
+                    // Solar Beam: hits entire lane + triggers secondary Hybrid effects (FrostPatch / AoE / Chain!)
                     if (b.Data.Element == BirdElement.Solar || (b.Data.AttackTags & BirdAttackTag.SolarBeamCrit) != 0)
                     {
                         b.SolarCounter++;
                         float beamDmg = baseDmg * (multi ? 1.55f : 1f) * ((b.SolarCounter % 5 == 0) ? 2.25f : 1f);
+                        SimEnemy frontHit = null;
                         for (int eIdx = enemies.Count - 1; eIdx >= 0; eIdx--)
                         {
                             SimEnemy e = enemies[eIdx];
-                            if (e.Alive && e.Lane == b.Col && (!e.IsFlying || (b.Data.AttackTags & BirdAttackTag.AntiAirChain) != 0))
+                            if (e.Alive && e.Lane == b.Col)
                             {
+                                if (frontHit == null || e.Y < frontHit.Y) frontHit = e;
                                 DamageEnemy(e, beamDmg, b.Data.Element, b.Data.AttackTags);
                                 if (kb && e.Alive) e.Y = Mathf.Min(SpawnY, e.Y + (e.Data.IsBoss ? 0.20f : 0.55f));
+                            }
+                        }
+
+                        if (frontHit != null)
+                        {
+                            float anchorY = frontHit.Y;
+                            if ((b.Data.AttackTags & BirdAttackTag.PiercingSlow) != 0)
+                            {
+                                b.FrostCounter++;
+                                if (b.FrostCounter % 4 == 0 && frostPatchTimer <= 0f)
+                                {
+                                    frostPatchTimer = 3.5f + (b.Level - 1) * 0.45f;
+                                    frostPatchRadius = 1.45f + (b.Level - 1) * 0.18f;
+                                }
+                            }
+                            if ((b.Data.AttackTags & BirdAttackTag.AoE) != 0)
+                            {
+                                float splashDmg = beamDmg * 0.55f;
+                                for (int eIdx = enemies.Count - 1; eIdx >= 0; eIdx--)
+                                {
+                                    SimEnemy other = enemies[eIdx];
+                                    if (other.Alive && other.Lane != b.Col && Mathf.Abs(other.Lane - b.Col) <= 1 && Mathf.Abs(other.Y - anchorY) <= 1.45f)
+                                    {
+                                        DamageEnemy(other, splashDmg, b.Data.Element, b.Data.AttackTags);
+                                    }
+                                }
+                            }
+                            if ((b.Data.AttackTags & BirdAttackTag.AntiAirChain) != 0)
+                            {
+                                int maxChains = 2 + extraBounces;
+                                float chainDmg = beamDmg * 0.55f;
+                                int chained = 0;
+                                for (int eIdx = 0; eIdx < enemies.Count && chained < maxChains; eIdx++)
+                                {
+                                    SimEnemy other = enemies[eIdx];
+                                    if (other.Alive && other.Lane != b.Col && other.Y >= anchorY - 0.15f && Mathf.Abs(other.Y - anchorY) <= 2.35f && Mathf.Abs(other.Lane - b.Col) <= 2)
+                                    {
+                                        DamageEnemy(other, chainDmg, BirdElement.Lightning, b.Data.AttackTags);
+                                        chained++;
+                                    }
+                                }
                             }
                         }
                         continue;
@@ -1150,11 +1211,11 @@ namespace AvianBastion.EditorTools
                             }
                         }
 
-                        // AntiAirChain (Buffed Volt: 3 + extraBounces targets at 0.78x!)
+                        // AntiAirChain (Balanced Volt: 2 + extraBounces targets at 0.60x)
                         if ((b.Data.AttackTags & BirdAttackTag.AntiAirChain) != 0)
                         {
-                            int maxChains = 3 + extraBounces;
-                            float chainDmg = baseDmg * 0.78f;
+                            int maxChains = 2 + extraBounces;
+                            float chainDmg = baseDmg * 0.60f;
                             int chained = 0;
                             for (int eIdx = 0; eIdx < enemies.Count && chained < maxChains; eIdx++)
                             {
@@ -1175,7 +1236,7 @@ namespace AvianBastion.EditorTools
                             {
                                 SimEnemy cand = enemies[eIdx];
                                 if (!cand.Alive || cand == primary) continue;
-                                if (!cand.IsFlying && cand.Y >= impactY - 0.15f && Mathf.Abs(cand.Y - impactY) <= 2.35f)
+                                if (cand.Y >= impactY - 0.15f && Mathf.Abs(cand.Y - impactY) <= 2.35f)
                                 {
                                     DamageEnemy(cand, chainDmg, b.Data.Element, b.Data.AttackTags);
                                     chained++;
@@ -1202,7 +1263,7 @@ namespace AvianBastion.EditorTools
                         if (e.HasteTimer <= 0f) e.HasteMult = 1f;
                     }
 
-                    // Poison DoT
+                    // Poison DoT (stacks up to 4x, ignores armor & elemental resist)
                     if (e.PoisonTimer > 0f)
                     {
                         e.PoisonTimer -= SimDt;
@@ -1210,7 +1271,8 @@ namespace AvianBastion.EditorTools
                         if (e.PoisonTick <= 0f)
                         {
                             e.PoisonTick = 0.65f;
-                            e.Hp -= Mathf.Max(1f, e.PoisonDps * 0.65f);
+                            float stackMult = 1f + Mathf.Max(0, e.PoisonStacks - 1) * EnemyBase.PoisonStackBonusPerStack;
+                            e.Hp -= Mathf.Max(1f, e.PoisonDps * stackMult * 0.65f);
                             if (e.Hp <= 0f)
                             {
                                 e.Alive = false;
@@ -1220,6 +1282,11 @@ namespace AvianBastion.EditorTools
                                 enemies.RemoveAt(i);
                                 continue;
                             }
+                        }
+                        if (e.PoisonTimer <= 0f)
+                        {
+                            e.PoisonStacks = 0;
+                            e.PoisonDps = 0f;
                         }
                     }
 
@@ -1275,7 +1342,7 @@ namespace AvianBastion.EditorTools
                     }
 
                     bool inFrostZone = frostPatchTimer > 0f && Mathf.Abs(e.Y - 1.15f) <= frostPatchRadius;
-                    float frostMult = inFrostZone ? 0.60f : 1f;
+                    float frostMult = inFrostZone ? (e.IsFlying ? EnemyBase.FlyingFrostSlowMultiplier : 0.60f) : 1f;
                     float moveSpd = e.BaseSpeed * frostMult * e.HasteMult * globalSlow;
                     e.Y -= moveSpd * SimDt;
 
@@ -1475,7 +1542,9 @@ namespace AvianBastion.EditorTools
 
         private static float CalculateHpMultiplier(int stage, int wave, List<SimBird> birds)
         {
-            float stageMult = 1f + Mathf.Max(0, stage - 1) * 0.24f;
+            float stageMult = stage <= 15
+                ? (1f + Mathf.Max(0, stage - 1) * 0.24f)
+                : (1f + 14f * 0.24f + (stage - 15) * 0.19f);
             float waveMult;
             if (stage <= 1)
             {
@@ -1543,7 +1612,6 @@ namespace AvianBastion.EditorTools
             {
                 SimEnemy e = enemies[i];
                 if (!e.Alive || e.Lane != lane) continue;
-                if (e.IsFlying && (tags & BirdAttackTag.AntiAirChain) == 0) continue;
                 if (best == null || e.Y < best.Y) best = e;
             }
             return best;
@@ -1556,7 +1624,6 @@ namespace AvianBastion.EditorTools
             {
                 SimEnemy e = enemies[i];
                 if (!e.Alive || e == exclude || e.Lane != lane) continue;
-                if (e.IsFlying && (tags & BirdAttackTag.AntiAirChain) == 0) continue;
                 if (best == null || e.Y < best.Y) best = e;
             }
             return best;

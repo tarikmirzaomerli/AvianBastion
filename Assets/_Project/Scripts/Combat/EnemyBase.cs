@@ -54,6 +54,7 @@ namespace AvianBastion.Combat
         private float _poisonRemainingTime;
         private float _poisonDps;
         private float _poisonTickTimer;
+        private int _poisonStacks;
         private float _hasteRemainingTime;
         private float _hasteMultiplier = 1f;
         private float _hitFlashTimer;
@@ -100,7 +101,7 @@ namespace AvianBastion.Combat
                 }
 
                 float ratio = (float)_remainingArmorStacks / _maxArmorStacks;
-                return Mathf.Min(0.60f, _data.ArmorDamageReduction) * ratio;
+                return Mathf.Min(0.68f, _data.ArmorDamageReduction) * ratio;
             }
         }
 
@@ -173,6 +174,7 @@ namespace AvianBastion.Combat
             _poisonRemainingTime = 0f;
             _poisonDps = 0f;
             _poisonTickTimer = 0f;
+            _poisonStacks = 0;
             _hasteRemainingTime = 0f;
             _hasteMultiplier = 1f;
 
@@ -211,19 +213,16 @@ namespace AvianBastion.Combat
             UpdateHealthAndBadgeUI();
         }
 
+        public const float FlyingNonAntiAirDamageMultiplier = 0.42f;
+        public const float FlyingAntiAirBonusMultiplier = 1.45f;
+        public const float FlyingKnockbackMultiplier = 0.45f;
+        public const float FlyingFrostSlowMultiplier = 0.85f;
+        public const int MaxPoisonStacks = 4;
+        public const float PoisonStackBonusPerStack = 0.35f;
+
         public bool CanBeHitBy(BirdAttackTag attackTags)
         {
-            if (!IsAlive)
-            {
-                return false;
-            }
-
-            if (IsFlying && (attackTags & BirdAttackTag.AntiAirChain) == 0)
-            {
-                return false;
-            }
-
-            return true;
+            return IsAlive;
         }
 
         public void TakeDamage(float amount, BirdElement element, BirdAttackTag attackTags)
@@ -259,7 +258,10 @@ namespace AvianBastion.Combat
 
             float reduction = CurrentDamageReduction;
             float elemResist = _data != null ? _data.ElementalResistance : 0f;
-            float finalDamage = amount * (1f - reduction) * (1f - elemResist);
+            float airMultiplier = IsFlying
+                ? (((attackTags & BirdAttackTag.AntiAirChain) != 0) ? FlyingAntiAirBonusMultiplier : FlyingNonAntiAirDamageMultiplier)
+                : 1f;
+            float finalDamage = amount * (1f - reduction) * (1f - elemResist) * airMultiplier;
 
             // Apply elemental hit reactions + trigger 6-frame Squash & Stretch hit reaction
             _hitSquashTimer = HitSquashDuration;
@@ -349,12 +351,12 @@ namespace AvianBastion.Combat
                 ApplyKnockback(IsBoss ? 0.10f : 0.34f);
             }
 
-            // Venom: toxic green flash + Poison Damage-over-Time (DoT)
+            // Venom: toxic green flash + Stacking Poison Damage-over-Time (True DoT, ignores armor/resist)
             if (element == BirdElement.Venom || (attackTags & BirdAttackTag.VenomDoT) != 0)
             {
                 _activeFlashColor = VenomFlashColor;
-                float dps = Mathf.Max(4.5f, hitDamage * 0.55f);
-                ApplyPoison(dps, duration: 3.5f);
+                float dps = Mathf.Max(5.5f, hitDamage * 0.65f);
+                ApplyPoison(dps, duration: 3.8f);
             }
 
             // Solar: golden radiant flash
@@ -366,6 +368,7 @@ namespace AvianBastion.Combat
 
         public void ApplyPoison(float dps, float duration)
         {
+            _poisonStacks = Mathf.Min(MaxPoisonStacks, _poisonStacks + 1);
             _poisonDps = Mathf.Max(_poisonDps, dps);
             _poisonRemainingTime = Mathf.Max(_poisonRemainingTime, duration);
             if (_poisonTickTimer <= 0f)
@@ -435,8 +438,9 @@ namespace AvianBastion.Combat
 
         private void ApplyKnockback(float pushDistanceY)
         {
+            float effectivePush = IsFlying ? pushDistanceY * FlyingKnockbackMultiplier : pushDistanceY;
             Vector3 pos = transform.position;
-            pos.y = Mathf.Min(3.65f, pos.y + pushDistanceY);
+            pos.y = Mathf.Min(3.65f, pos.y + effectivePush);
             transform.position = pos;
         }
 
@@ -484,7 +488,7 @@ namespace AvianBastion.Combat
                 _porcupineSpikeCooldown -= Time.deltaTime;
             }
 
-            // Tick Venom Poison DoT
+            // Tick Venom Poison DoT (stacks up to 4x, ignores armor & elemental resist)
             if (_poisonRemainingTime > 0f)
             {
                 _poisonRemainingTime -= Time.deltaTime;
@@ -492,7 +496,8 @@ namespace AvianBastion.Combat
                 if (_poisonTickTimer <= 0f)
                 {
                     _poisonTickTimer = 0.65f;
-                    float tickDmg = Mathf.Max(1f, _poisonDps * 0.65f);
+                    float stackMult = 1f + Mathf.Max(0, _poisonStacks - 1) * PoisonStackBonusPerStack;
+                    float tickDmg = Mathf.Max(1f, _poisonDps * stackMult * 0.65f);
                     _currentHp = Mathf.Max(0f, _currentHp - tickDmg);
                     CombatVFX.SpawnVenomTickDrops(transform.position);
                     UpdateHealthAndBadgeUI();
@@ -508,6 +513,12 @@ namespace AvianBastion.Combat
                         return;
                     }
                 }
+
+                if (_poisonRemainingTime <= 0f)
+                {
+                    _poisonStacks = 0;
+                    _poisonDps = 0f;
+                }
             }
 
             // Tick archetype active timers (Queen Hornet lane switch, Shadow Shaman chant aura)
@@ -516,9 +527,9 @@ namespace AvianBastion.Combat
             // Tick hit flash color & procedural archetype animations
             UpdateBodyVisualReactions();
 
-            // Move downward along column lane (100% normal speed outside FrostPatch; 40% slow strictly while inside FrostPatch!)
+            // Move downward along column lane (ground enemies take 40% frost slow; flying enemies only 15%!)
             float globalSlow = _modifierManager != null ? _modifierManager.GlobalEnemySlowMultiplier : 1f;
-            float frostZoneSlow = _isInsideFrostZone ? 0.60f : 1f;
+            float frostZoneSlow = _isInsideFrostZone ? (IsFlying ? FlyingFrostSlowMultiplier : 0.60f) : 1f;
             float speed = _baseSpeed * frostZoneSlow * _hasteMultiplier * globalSlow;
             Vector3 pos = transform.position;
             pos.y -= speed * Time.deltaTime;
