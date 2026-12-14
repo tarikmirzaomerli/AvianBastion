@@ -48,6 +48,7 @@ namespace AvianBastion.Grid
         private float _sporeSpeedMultiplier = 1f;
         private Transform _stunStarsRoot;
         private SpriteRenderer _freezeOverlayRenderer;
+        private SpriteRenderer _contactShadowRenderer;
         private static Sprite _sharedStarSprite;
         private static Sprite _sharedIceBlockSprite;
 
@@ -127,6 +128,7 @@ namespace AvianBastion.Grid
             }
 
             RefreshVisuals();
+            EnsureContactShadowVisual();
             SetSortingOrder(DefaultBaseSortingOrder);
 
             if (slot != null)
@@ -174,7 +176,7 @@ namespace AvianBastion.Grid
             if (_freezeRemainingTime <= 0f) return;
             _freezeRemainingTime = 0f;
             if (_freezeOverlayRenderer != null) _freezeOverlayRenderer.gameObject.SetActive(false);
-            if (iconRenderer != null) iconRenderer.color = Color.white;
+            if (iconRenderer != null) iconRenderer.color = StageManager.ActiveBiomeCharacterTint;
             CombatVFX.SpawnIceBurst(transform.position);
         }
 
@@ -293,8 +295,46 @@ namespace AvianBastion.Grid
             // Subtle golden glow flash during 6-frame Merge spin leap
             if (_mergeAnimTimer > 0f && finalPose.GlowIntensity > 0.05f)
             {
-                iconRenderer.color = Color.Lerp(Color.white, new Color(1.00f, 0.96f, 0.62f, 1f), finalPose.GlowIntensity * 0.85f);
+                iconRenderer.color = Color.Lerp(StageManager.ActiveBiomeCharacterTint, new Color(1.00f, 0.96f, 0.62f, 1f), finalPose.GlowIntensity * 0.85f);
             }
+
+            // Grounded contact shadow responds to drag lift, attack lunge & merge leap
+            if (_contactShadowRenderer != null)
+            {
+                if (_isDragging)
+                {
+                    _contactShadowRenderer.transform.localPosition = new Vector3(0f, -0.58f, 0f);
+                    _contactShadowRenderer.transform.localScale = new Vector3(0.66f, 0.19f, 1f);
+                    _contactShadowRenderer.color = new Color(0.05f, 0.04f, 0.03f, 0.24f);
+                }
+                else
+                {
+                    float lift = Mathf.Clamp(finalPose.PositionOffset.y, -0.10f, 0.34f);
+                    float liftNorm = Mathf.InverseLerp(-0.08f, 0.34f, lift);
+                    float s = Mathf.Lerp(1.04f, 0.68f, liftNorm);
+                    float a = Mathf.Lerp(0.42f, 0.20f, liftNorm);
+                    _contactShadowRenderer.transform.localPosition = new Vector3(0f, -0.44f, 0f);
+                    _contactShadowRenderer.transform.localScale = new Vector3(0.76f * s, 0.22f * s, 1f);
+                    _contactShadowRenderer.color = new Color(0.05f, 0.04f, 0.03f, a);
+                }
+            }
+        }
+
+        private void EnsureContactShadowVisual()
+        {
+            if (_contactShadowRenderer == null)
+            {
+                GameObject shadowObj = new GameObject("BirdContactShadow");
+                shadowObj.transform.SetParent(transform, false);
+                shadowObj.transform.localPosition = new Vector3(0f, -0.44f, 0f);
+                shadowObj.transform.localScale = new Vector3(0.76f, 0.22f, 1f);
+                _contactShadowRenderer = shadowObj.AddComponent<SpriteRenderer>();
+                _contactShadowRenderer.sprite = EnemyBase.GetOrCreateShadowSprite();
+                _contactShadowRenderer.color = new Color(0.05f, 0.04f, 0.03f, 0.42f);
+                _contactShadowRenderer.sortingOrder = DefaultBaseSortingOrder - 1;
+            }
+
+            _contactShadowRenderer.gameObject.SetActive(true);
         }
 
         private void FireProjectile()
@@ -517,7 +557,7 @@ namespace AvianBastion.Grid
                 if (_freezeRemainingTime > 0f) iconRenderer.color = new Color(0.55f, 0.88f, 1.00f, 1f);
                 else if (_stunRemainingTime > 0f) iconRenderer.color = new Color(0.86f, 0.82f, 0.66f, 1f);
                 else if (_sporeDebuffRemainingTime > 0f) iconRenderer.color = new Color(0.76f, 0.94f, 0.62f, 1f);
-                else iconRenderer.color = Color.white;
+                else iconRenderer.color = StageManager.ActiveBiomeCharacterTint;
             }
         }
 
@@ -677,6 +717,11 @@ namespace AvianBastion.Grid
 
         public void SetSortingOrder(int baseOrder)
         {
+            if (_contactShadowRenderer != null)
+            {
+                _contactShadowRenderer.sortingOrder = baseOrder - 1;
+            }
+
             if (iconRenderer != null)
             {
                 iconRenderer.sortingOrder = baseOrder;
@@ -705,7 +750,7 @@ namespace AvianBastion.Grid
             if (iconRenderer != null)
             {
                 iconRenderer.sprite = _data.Sprite;
-                iconRenderer.color = Color.white;
+                iconRenderer.color = StageManager.ActiveBiomeCharacterTint;
             }
 
             if (levelText != null)

@@ -49,6 +49,17 @@ namespace AvianBastion.Core
         private GameFlowState _flowState = GameFlowState.MainHub;
         private int _activeStageNumber = 1;
         private int _killsThisStage;
+        private SpriteRenderer _vignetteRenderer;
+        private static Sprite _sharedVignetteSprite;
+
+        public static Color ActiveBiomeCharacterTint { get; private set; } = new Color(1.00f, 0.98f, 0.94f, 1f);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticVisualState()
+        {
+            ActiveBiomeCharacterTint = new Color(1.00f, 0.98f, 0.94f, 1f);
+            _sharedVignetteSprite = null;
+        }
 
         public GameFlowState FlowState => _flowState;
         public int ActiveStageNumber => _activeStageNumber;
@@ -170,6 +181,11 @@ namespace AvianBastion.Core
             if (combatWorldDecorRoot != null)
             {
                 combatWorldDecorRoot.SetActive(false);
+            }
+
+            if (_vignetteRenderer != null)
+            {
+                _vignetteRenderer.gameObject.SetActive(false);
             }
 
             if (baseDefenseController != null)
@@ -326,19 +342,31 @@ namespace AvianBastion.Core
             if (combatBackgroundRenderer == null) return;
 
             Sprite targetSprite = forestBiomeSprite;
+            Color bgCalmTint = new Color(0.97f, 0.97f, 0.95f, 1f);
+            Color charAmbientTint = new Color(1.00f, 0.99f, 0.97f, 1f);
+            Color vignetteColor = new Color(0.08f, 0.06f, 0.04f, 0.24f);
+
             if (stage >= 21 && snowBiomeSprite != null)
             {
                 targetSprite = snowBiomeSprite;
+                bgCalmTint = new Color(0.95f, 0.97f, 1.00f, 1f);
+                charAmbientTint = new Color(0.96f, 0.98f, 1.00f, 1f);
+                vignetteColor = new Color(0.04f, 0.08f, 0.16f, 0.24f);
             }
             else if (stage >= 11 && stage <= 20 && swampBiomeSprite != null)
             {
                 targetSprite = swampBiomeSprite;
+                bgCalmTint = new Color(0.94f, 0.97f, 0.95f, 1f);
+                charAmbientTint = new Color(0.95f, 1.00f, 0.97f, 1f);
+                vignetteColor = new Color(0.03f, 0.09f, 0.07f, 0.28f);
             }
+
+            ActiveBiomeCharacterTint = charAmbientTint;
 
             if (targetSprite == null) return;
 
             combatBackgroundRenderer.sprite = targetSprite;
-            combatBackgroundRenderer.color = Color.white;
+            combatBackgroundRenderer.color = bgCalmTint;
 
             Vector2 size = targetSprite.bounds.size;
             if (size.x > 0.01f && size.y > 0.01f)
@@ -348,6 +376,60 @@ namespace AvianBastion.Core
                 float uniformScale = Mathf.Max(scaleX, scaleY);
                 combatBackgroundRenderer.transform.localScale = new Vector3(uniformScale, uniformScale, 1f);
             }
+
+            EnsureBattlefieldVignette(vignetteColor);
+        }
+
+        private void EnsureBattlefieldVignette(Color vignetteColor)
+        {
+            if (combatBackgroundRenderer == null) return;
+
+            if (_vignetteRenderer == null)
+            {
+                Transform parent = combatWorldDecorRoot != null ? combatWorldDecorRoot.transform : combatBackgroundRenderer.transform.parent;
+                GameObject vigObj = new GameObject("BattlefieldVignette");
+                vigObj.transform.SetParent(parent, false);
+                vigObj.transform.position = new Vector3(
+                    combatBackgroundRenderer.transform.position.x,
+                    combatBackgroundRenderer.transform.position.y,
+                    0f);
+                vigObj.transform.localScale = new Vector3(6.8f, 11.8f, 1f);
+
+                _vignetteRenderer = vigObj.AddComponent<SpriteRenderer>();
+                _vignetteRenderer.sprite = GetOrCreateVignetteSprite();
+                _vignetteRenderer.sortingOrder = 45;
+            }
+
+            _vignetteRenderer.color = vignetteColor;
+            _vignetteRenderer.gameObject.SetActive(true);
+        }
+
+        private static Sprite GetOrCreateVignetteSprite()
+        {
+            if (_sharedVignetteSprite != null) return _sharedVignetteSprite;
+
+            const int size = 128;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            Color32[] px = new Color32[size * size];
+
+            for (int y = 0; y < size; y++)
+            {
+                float ny = ((y + 0.5f) / size) * 2f - 1f;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = ((x + 0.5f) / size) * 2f - 1f;
+                    float radial = Mathf.Sqrt(nx * nx * 0.92f + ny * ny * 0.78f);
+                    float edge = Mathf.Clamp01((radial - 0.58f) / 0.62f);
+                    float alpha = edge * edge * (3f - 2f * edge);
+                    px[y * size + x] = new Color(1f, 1f, 1f, alpha);
+                }
+            }
+
+            tex.SetPixels32(px);
+            tex.Apply();
+            _sharedVignetteSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+            return _sharedVignetteSprite;
         }
 
         private void HandleBaseDamaged(int damageAmount, int remainingHp)

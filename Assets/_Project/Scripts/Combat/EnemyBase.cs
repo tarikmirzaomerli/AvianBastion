@@ -197,18 +197,11 @@ namespace AvianBastion.Combat
             if (bodyRenderer != null)
             {
                 bodyRenderer.sprite = enemyData.Sprite;
-                bodyRenderer.color = Color.white;
+                bodyRenderer.color = StageManager.ActiveBiomeCharacterTint;
                 bodyRenderer.sortingOrder = enemyData.IsBoss ? 24 : (enemyData.IsFlying ? 22 : 16);
             }
 
-            if (enemyData.IsFlying)
-            {
-                EnsureFlightShadowVisual();
-            }
-            else if (_flightShadowRenderer != null)
-            {
-                _flightShadowRenderer.gameObject.SetActive(false);
-            }
+            EnsureGroundOrFlightShadowVisual(enemyData.IsFlying, enemyData.IsBoss);
 
             UpdateHealthAndBadgeUI();
         }
@@ -693,7 +686,7 @@ namespace AvianBastion.Combat
             }
             else
             {
-                bodyRenderer.color = Color.white;
+                bodyRenderer.color = StageManager.ActiveBiomeCharacterTint;
             }
 
             // 6-Frame Archetype Locomotion Cycle + 6-Frame Hit Squash & Stretch Reaction
@@ -781,26 +774,49 @@ namespace AvianBastion.Combat
             bodyRenderer.transform.localPosition = new Vector3(pose.PositionOffset.x + shakeX, pose.PositionOffset.y, 0f);
             bodyRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, pose.RotationZ);
             bodyRenderer.transform.localScale = pose.ScaleMultiplier;
+
+            // Keep grounded contact shadow subtly synced with bounce/stomp height for non-flying enemies
+            if (_flightShadowRenderer != null && _flightShadowRenderer.gameObject.activeSelf && (_data == null || !_data.IsFlying))
+            {
+                float hop = Mathf.Clamp(pose.PositionOffset.y, -0.08f, 0.14f);
+                float scaleFactor = Mathf.Lerp(1.06f, 0.88f, Mathf.InverseLerp(-0.08f, 0.14f, hop));
+                float baseW = (_data != null && _data.IsBoss) ? 0.94f : 0.78f;
+                float baseH = (_data != null && _data.IsBoss) ? 0.28f : 0.23f;
+                _flightShadowRenderer.transform.localScale = new Vector3(baseW * scaleFactor, baseH * scaleFactor, 1f);
+            }
         }
 
-        private void EnsureFlightShadowVisual()
+        private void EnsureGroundOrFlightShadowVisual(bool isFlying, bool isBoss)
         {
             if (_flightShadowRenderer == null)
             {
-                GameObject shadowObj = new GameObject("FlightShadow");
+                GameObject shadowObj = new GameObject("ContactShadow");
                 shadowObj.transform.SetParent(transform, false);
-                shadowObj.transform.localPosition = new Vector3(0f, -0.44f, 0f);
-                shadowObj.transform.localScale = new Vector3(0.75f, 0.26f, 1f);
                 _flightShadowRenderer = shadowObj.AddComponent<SpriteRenderer>();
                 _flightShadowRenderer.sprite = GetOrCreateShadowSprite();
-                _flightShadowRenderer.color = new Color(0.04f, 0.03f, 0.05f, 0.36f);
+            }
+
+            if (isFlying)
+            {
+                _flightShadowRenderer.transform.localPosition = new Vector3(0f, -0.46f, 0f);
+                _flightShadowRenderer.transform.localScale = new Vector3(0.74f, 0.24f, 1f);
+                _flightShadowRenderer.color = new Color(0.04f, 0.03f, 0.05f, 0.30f);
                 _flightShadowRenderer.sortingOrder = 14;
+            }
+            else
+            {
+                float w = isBoss ? 0.94f : 0.78f;
+                float h = isBoss ? 0.28f : 0.23f;
+                _flightShadowRenderer.transform.localPosition = new Vector3(0f, isBoss ? -0.38f : -0.34f, 0f);
+                _flightShadowRenderer.transform.localScale = new Vector3(w, h, 1f);
+                _flightShadowRenderer.color = new Color(0.05f, 0.04f, 0.03f, isBoss ? 0.46f : 0.40f);
+                _flightShadowRenderer.sortingOrder = isBoss ? 23 : 15;
             }
 
             _flightShadowRenderer.gameObject.SetActive(true);
         }
 
-        private static Sprite GetOrCreateShadowSprite()
+        public static Sprite GetOrCreateShadowSprite()
         {
             if (_sharedShadowSprite != null) return _sharedShadowSprite;
 
