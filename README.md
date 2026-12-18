@@ -2,12 +2,12 @@
 
 # 🦉 Avian Bastion
 
-**Hand-Drawn 2D Roguelite Merge Tower Defense • El Çizimi 2D Roguelite Birleştirme & Kule Savunma**
+**Lineless Geometric Flat-Vector 2D Roguelite Merge Tower Defense • Çizgisiz Geometrik Düz Vektör 2D Roguelite Birleştirme & Kule Savunma**
 
 [![Unity](https://img.shields.io/badge/Unity-6%20(6000.6.5f1)-000000?style=for-the-badge&logo=unity&logoColor=white)](https://unity.com/)
 [![Language](https://img.shields.io/badge/C%23-Scripting-239120?style=for-the-badge&logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
 [![UI](https://img.shields.io/badge/TextMeshPro-Dynamic%20SDFAA-FF9900?style=for-the-badge)](https://docs.unity3d.com/Packages/com.unity.textmeshpro@latest)
-[![Art Style](https://img.shields.io/badge/Art-2D%20Indie%20Doodle-8B4513?style=for-the-badge)](#visual-gallery--görsel-galeri)
+[![Art Style](https://img.shields.io/badge/Art-Geometric%20Flat%202D-2E8B57?style=for-the-badge)](#visual-gallery--görsel-galeri)
 [![Orientation](https://img.shields.io/badge/Target-9%3A16%20Portrait-3B82F6?style=for-the-badge)](#getting-started--kurulum)
 
 <p>
@@ -22,7 +22,7 @@
 
 ## 🇬🇧 Overview
 
-**Avian Bastion** is a vertical **9:16 portrait 2D Roguelite Merge Tower Defense** game built in **Unity 6 (`6000.6.5f1`)** with a warm, hand-drawn **Indie Doodle / Comic Ink & Parchment** aesthetic. Defend the **Sacred Tree (Kutsal Ağaç)** by hatching elemental birds onto a tactical nest grid, dragging them in **0.1× tactical slow-motion** to level up or fuse into **elemental hybrid evolutions**, drafting roguelite level-up cards mid-battle, and expanding your permanent sanctuary defenses across a **30-stage, 3-biome campaign**.
+**Avian Bastion** is a vertical **9:16 portrait 2D Roguelite Merge Tower Defense** game built in **Unity 6 (`6000.6.5f1`)** with a crisp, **Lineless Geometric Flat-Vector 2D** aesthetic (inspired by *Monument Valley*, *Alto's Odyssey*, and *Kurzgesagt*). Defend the **Sacred Tree (Kutsal Ağaç)** by hatching elemental birds onto a tactical nest grid, dragging them in **0.1× tactical slow-motion** to level up or fuse into **elemental hybrid evolutions**, drafting roguelite level-up cards mid-battle, and expanding your permanent sanctuary defenses across a **30-stage, 3-biome campaign**.
 
 ### Key Gameplay Features
 
@@ -39,12 +39,14 @@
   - Spend earned **Amber (Kehribar)** in the Sacred Tree Hub on **4 physical battlefield structures** (**Auto-Beehive**, **Thorn Root Barricade**, **Amber Crystal Spire**, **Wind Totem**) plus **Tree Trunk HP**, **Fast Hatch Energy**, and **Era Evolutions** (*Çalı Yuvası → Rünlü Meşe → Gök Tapınağı*).
 - **In-Run Roguelite Level-Ups & Procedural 16-Bit Audio:**
   - Collect dropped **XP Feathers** to trigger 3-card upgrade drafts (grid expansion, elemental damage, multishot, crit, knockback), accompanied by **23 procedurally synthesized PCM `.wav` sound effects & woodland BGM**.
+- **Automated Balance Engineering (`BalanceSimulator.cs`):**
+  - Validated via headless C# simulation across **5,436 simulated matches** covering all **15 2-bird squad combinations**, replacing binary air immunity with tactical resistance modifiers, fixing a hybrid beam AoE/chain defect, and tuning **13/15 squads** into a healthy **40%–58% win-rate band**.
 
 ---
 
 ## 🇹🇷 Genel Bakış
 
-**Avian Bastion**, **Unity 6 (`6000.6.5f1`)** ile geliştirilmiş, el çizimi kalın mürekkepli parşömen/ahşap estetiğine sahip dikey **9:16 2D Roguelite Birleştirme & Kule Savunma** oyunudur. **Kutsal Ağaç**'ı korumak için ızgara üzerindeki yuvalardan element kuşları kuluçkalayın, **0.1× taktiksel ağır çekimde** kuşları sürükleyip seviye atlatın veya farklı elementleri birleştirerek **hibrit evrimler** keşfedin, savaş içi roguelite kartlar seçin ve **30 bölümlük, 3 biyomlu** sefer boyunca üssünüzü kalıcı yapılarla güçlendirin.
+**Avian Bastion**, **Unity 6 (`6000.6.5f1`)** ile geliştirilmiş, **çizgisiz geometrik düz vektör (Lineless Geometric Flat-Vector 2D)** estetiğine sahip dikey **9:16 2D Roguelite Birleştirme & Kule Savunma** oyunudur. **Kutsal Ağaç**'ı korumak için ızgara üzerindeki yuvalardan element kuşları kuluçkalayın, **0.1× taktiksel ağır çekimde** kuşları sürükleyip seviye atlatın veya farklı elementleri birleştirerek **hibrit evrimler** keşfedin, savaş içi roguelite kartlar seçin ve **30 bölümlük, 3 biyomlu** sefer boyunca üssünüzü kalıcı yapılarla güçlendirin.
 
 ### Öne Çıkan Oynanış Özellikleri
 
@@ -56,6 +58,7 @@
 - **3 Biyomlu 30 Bölümlük Sefer & Tekrar Oynama:** **Kadim Orman (1–10)**, **Sisli Bataklık (11–20)** ve **Kristal Zirve (21–30)** haritalarında ilerleyin; Yol Haritası üzerinden geçilmiş tüm eski bölümleri istediğiniz zaman tekrar oynayın.
 - **13 Düşman Türü & 4 Bölüm Sonu Boss'u:** Zırhlı, uçan, bölünen, sersemleten ve spor yayan düşmanlara karşı stratejik savunma kurun; kalkanlı 4 büyük boss ile savaşın.
 - **Fiziksel & Sesli 7 Kalıcı Üs Geliştirmesi:** Savaşlardan (ve yenilgi teselli ödülünden) kazanılan **Kehribar** ile sahada fiziksel olarak görünen ve ateşleyen **Otomatik Arı Kovanı**, **Dikenli Kök Barikatı**, **Kehribar Kristal Kulesi**, **Rüzgâr Totemi**, ayrıca **Yuva Gövdesi**, **Hızlı Kuluçka** ve **Çağ Atlama** geliştirmelerini açın.
+- **Otomatik Denge Mühendisliği (`BalanceSimulator.cs`):** Tüm **15 ikili kuş kadrosu** için **5.436 simülasyon maçı** çalıştıran başsız (headless) C# denge simülatörü ile ikili hava bağışıklığı yerine taktiksel direnç çarpanları getirilmiş, hibrit ışın AoE/zincir hatası giderilmiş ve **13/15 kadro %40–%58 kazanma oranı bandına** oturtulmuştur.
 
 ---
 
@@ -74,13 +77,23 @@
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | <img src="Docs/Media/Bird_Pyro.png" alt="Pyro Bird" width="110" /> | <img src="Docs/Media/Bird_Frost.png" alt="Frost Bird" width="110" /> | <img src="Docs/Media/Bird_Volt.png" alt="Volt Bird" width="110" /> | <img src="Docs/Media/Bird_Terra.png" alt="Terra Bird" width="110" /> | <img src="Docs/Media/Bird_Venom.png" alt="Venom Bird" width="110" /> | <img src="Docs/Media/Bird_Solar.png" alt="Solar Bird" width="110" /> |
 
-### ✨ Elemental Hybrid Evolutions / Element Hibrit Evrimleri
+### ✨ 6 Elemental Hybrid Evolutions / 6 Element Hibrit Evrimi
 
-| Plazma Şahini (Fire + Volt) | Magma Golem / Akbaba (Fire + Earth) | Fırtına Baykuşu / Kartalı (Ice + Volt) | Zehirli Yıldırım (Venom + Volt) | Güneş / Yıldız Turnası (Solar Hybrid) |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="Docs/Media/Hybrid_PlasmaFalcon.png" alt="Hybrid Plasma Falcon" width="135" /> | <img src="Docs/Media/Hybrid_MagmaGolem.png" alt="Hybrid Magma Golem" width="135" /> | <img src="Docs/Media/Hybrid_StormOwl.png" alt="Hybrid Storm Owl" width="135" /> | <img src="Docs/Media/Hybrid_ToxicThunder.png" alt="Hybrid Toxic Thunder" width="135" /> | <img src="Docs/Media/Hybrid_SolarCrane.png" alt="Hybrid Solar Crane" width="135" /> |
+| Plazma Şahini (Fire + Volt) | Magma Golem (Fire + Earth) | Buhar Anka (Fire + Ice) | Fırtına Baykuşu (Ice + Volt) | Zehirli Yıldırım (Venom + Volt) | Güneş Turnası (Solar Hybrid) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| <img src="Docs/Media/Hybrid_PlasmaFalcon.png" alt="Hybrid Plasma Falcon" width="115" /> | <img src="Docs/Media/Hybrid_MagmaGolem.png" alt="Hybrid Magma Golem" width="115" /> | <img src="Docs/Media/Hybrid_SteamPhoenix.png" alt="Hybrid Steam Phoenix" width="115" /> | <img src="Docs/Media/Hybrid_StormOwl.png" alt="Hybrid Storm Owl" width="115" /> | <img src="Docs/Media/Hybrid_ToxicThunder.png" alt="Hybrid Toxic Thunder" width="115" /> | <img src="Docs/Media/Hybrid_SolarCrane.png" alt="Hybrid Solar Crane" width="115" /> |
 
-### 🏰 Base Defense Structures & Hand-Drawn 9-Slice UI / Üs Savunma Yapıları & Arayüz
+### 👹 4 Stage Bosses & Key Enemies / 4 Bölüm Sonu Boss'u & Düşmanlar
+
+| Kadim Orman Golemi (Stage 10 Boss) | Kızıl Kraliçe Eşekarısı (Stage 20 Boss) | Buzul Ejderhası (Stage 25 Boss) | Kadim Spor Lordu (Stage 30 Boss) |
+| :---: | :---: | :---: | :---: |
+| <img src="Docs/Media/Enemy_ForestGolem.png" alt="Forest Golem Boss" width="145" /> | <img src="Docs/Media/Enemy_QueenHornet.png" alt="Queen Hornet Boss" width="145" /> | <img src="Docs/Media/Enemy_FrostWyvern.png" alt="Frost Wyvern Boss" width="145" /> | <img src="Docs/Media/Enemy_MushroomOverlord.png" alt="Mushroom Overlord Boss" width="145" /> |
+
+| Zırhlı Böcek (Armored) | Gece Kargası (Flying) | Kristal Kaplumbağa (Snow) | Gölge Şamanı (Debuffer) | Vampir Yarasa (Swarm) | Spor Püskürtücü (Spore) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| <img src="Docs/Media/Enemy_ArmoredBug.png" alt="Armored Bug" width="105" /> | <img src="Docs/Media/Enemy_NightCrow.png" alt="Night Crow" width="105" /> | <img src="Docs/Media/Enemy_CrystalTortoise.png" alt="Crystal Tortoise" width="105" /> | <img src="Docs/Media/Enemy_ShadowShaman.png" alt="Shadow Shaman" width="105" /> | <img src="Docs/Media/Enemy_VampireBat.png" alt="Vampire Bat" width="105" /> | <img src="Docs/Media/Enemy_SporePuffer.png" alt="Spore Puffer" width="105" /> |
+
+### 🏰 Base Defense Structures & Geometric 9-Slice UI / Üs Savunma Yapıları & Arayüz
 
 | Arı Kovanı (Beehive) | Dikenli Kök Barikatı (Thorn Barricade) | Kehribar Kristal Kulesi (Amber Crystal) | Rüzgâr Totemi (Wind Totem) |
 | :---: | :---: | :---: | :---: |
@@ -88,7 +101,7 @@
 
 | Parchment Panel (9-Slice `64,64,64,64`) | Wooden Button (9-Slice `48,32,48,32`) |
 | :---: | :---: |
-| <img src="Docs/Media/UI_ParchmentPanel.png" alt="Hand-Drawn Parchment Panel" width="240" /> | <img src="Docs/Media/UI_WoodButton.png" alt="Hand-Drawn Wood Button" width="240" /> |
+| <img src="Docs/Media/UI_ParchmentPanel.png" alt="Geometric Parchment Panel" width="240" /> | <img src="Docs/Media/UI_WoodButton.png" alt="Geometric Wood Button" width="240" /> |
 
 ---
 
@@ -99,17 +112,19 @@ Avian Bastion follows a modular, **data-driven Unity C# architecture** designed 
 ```text
 Assets/_Project/
 ├── Art/
-│   ├── Birds/            # Flood-fill cleaned 512x512 Base & Hybrid bird sprites
-│   ├── Enemies/          # 13 enemy & boss sprites
-│   ├── Environment/      # 3 vertical 1080x1920 biome battlefields
+│   ├── Birds/            # Clean 512x512 RGBA Style 2 Geometric Flat Base & Hybrid bird sprites
+│   ├── Enemies/          # Clean 512x512 RGBA Style 2 enemy & boss sprites
+│   ├── Environment/      # 3 vertical 1080x1920 Style 2 biome battlefields
 │   ├── Structures/       # 4 physical Sacred Tree defense structure sprites
-│   ├── UI/               # 9-slice parchment/wood UI & Dynamic Turkish SDFAA TMP Font
+│   ├── UI/               # 9-slice geometric UI & Dynamic Turkish SDFAA TMP Font
 │   └── Raw/              # Raw source artwork processed automatically by RawArtConverter
 ├── Audio/                # 23 procedurally generated 16-bit PCM .wav SFX & woodland BGM
 ├── Data/
 │   ├── Birds/            # BirdDataSO ScriptableObjects (6 Base + 15 Hybrids)
 │   ├── Enemies/          # EnemyDataSO ScriptableObjects (13 Archetypes & Bosses)
 │   └── Recipes/          # RecipeDataSO ScriptableObjects (Complete C(6,2) Hybrid Matrix)
+├── Editor/
+│   └── BalanceSimulator.cs # Headless 5,436-match telemetry & squad balance simulator
 ├── Prefabs/              # BirdUnit, NestSlot, EnemyBase, Projectile, XPFeather, FloatingCombatText
 ├── Scenes/
 │   └── Phase1_Prototype.unity
@@ -126,9 +141,12 @@ Assets/_Project/
 
 - **ScriptableObject-Driven Data Layer:** Every bird (`BirdDataSO`), enemy (`EnemyDataSO`), and hybrid fusion recipe (`RecipeDataSO`) is cleanly decoupled from runtime logic.
 - **Event-Driven Communication (`GameEvents`):** Combat, XP collection, merging, meta-progression, and UI updates communicate through static strongly-typed C# events without tight coupling.
+- **Automated Balance Engineering (`BalanceSimulator.cs`):**
+  - Headless C# combat simulator executing **5,436 matches** across all **15 2-bird squad combinations** (`C(6,2)`) to quantify DPS, wave clear rates, and boss lethality.
+  - Replaced binary air immunity with tactical resistance modifiers, resolved a hybrid beam AoE/chain targeting defect, and tuned **13/15 squads** into a balanced **40%–58% win-rate band**.
 - **Automated Editor Asset Pipeline:**
   - `RawArtConverter.cs`: Scans `Assets/_Project/Art/Raw/`, classifies artwork automatically via timestamp, aspect ratio, and color-signature analysis, performs 4-connected BFS Flood-Fill transparency removal & halo de-fringing, and configures exact Sprite PPU & 9-Slice borders.
-  - `UIArtGenerator.cs`: Generates a Dynamic SDFAA `TMP_FontAsset` supporting full Turkish glyphs (`Ç, Ğ, İ, Ö, Ş, Ü`) and thick-ink hand-drawn fallback sprites.
+  - `UIArtGenerator.cs`: Generates a Dynamic SDFAA `TMP_FontAsset` supporting full Turkish glyphs (`Ç, Ğ, İ, Ö, Ş, Ü`) and clean geometric fallback UI sprites.
   - `AudioGenerator.cs`: Synthesizes 23 crisp 16-bit PCM `.wav` SFX & BGM assets in-editor with zero external audio dependencies.
   - `ProjectBuilder.cs`: Rebuilds all ScriptableObjects, Prefabs, and the complete `Phase1_Prototype.unity` scene in a single click via **`AvianBastion > Build Full Game Loop`**.
 
