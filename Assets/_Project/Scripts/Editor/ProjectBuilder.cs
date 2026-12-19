@@ -1943,12 +1943,12 @@ namespace AvianBastion.EditorTools
             List<Image> perchBirdIcons = new List<Image>();
             Vector4[] perchAnchors =
             {
-                new Vector4(0.265f, 0.785f, 0.425f, 0.890f), // 0: Upper-Left Wooden Shelf -> Kızılgerdan (Pyro)
-                new Vector4(0.575f, 0.738f, 0.745f, 0.848f), // 1: Upper-Right Woven Nest -> Kar Baykuşu (Frost)
-                new Vector4(0.295f, 0.598f, 0.455f, 0.703f), // 2: Lower-Left Wooden Shelf -> Şimşek İspinozu (Volt)
-                new Vector4(0.525f, 0.558f, 0.695f, 0.668f), // 3: Lower-Right Woven Nest -> Kaya Ağaçkakanı (Terra)
-                new Vector4(0.125f, 0.725f, 0.275f, 0.825f), // 4: Left Canopy Branch -> Zehirli Sinekkuşu (Venom)
-                new Vector4(0.725f, 0.688f, 0.885f, 0.793f)  // 5: Right Mossy Branch -> Güneş Turnası (Solar)
+                new Vector4(0.292f, 0.654f, 0.448f, 0.742f), // 0: Left Woven Nest -> Kızılgerdan (Pyro)
+                new Vector4(0.572f, 0.629f, 0.728f, 0.717f), // 1: Right Woven Nest -> Kar Baykuşu (Frost)
+                new Vector4(0.312f, 0.522f, 0.468f, 0.610f), // 2: Left Wooden Shelf -> Şimşek İspinozu (Volt)
+                new Vector4(0.532f, 0.469f, 0.688f, 0.557f), // 3: Right Wooden Shelf -> Kaya Ağaçkakanı (Terra)
+                new Vector4(0.190f, 0.768f, 0.340f, 0.852f), // 4: Upper-Left Oak Branch -> Zehirli Sinekkuşu (Venom)
+                new Vector4(0.615f, 0.752f, 0.765f, 0.836f)  // 5: Upper-Right Oak Branch -> Güneş Turnası (Solar)
             };
 
             for (int i = 0; i < perchAnchors.Length; i++)

@@ -151,8 +151,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1019970562}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.572, y: 0.629}
+  m_AnchorMax: {x: 0.728, y: 0.717}
   m_AnchoredPosition: {x: 0, y: 1}
   m_SizeDelta: {x: -28, y: -18}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -4044,8 +4044,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1818022077}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.04, y: 0.08}
-  m_AnchorMax: {x: 0.68, y: 0.5}
+  m_AnchorMin: {x: 0.312, y: 0.522}
+  m_AnchorMax: {x: 0.468, y: 0.61}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -18630,8 +18630,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1995579809}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.06, y: 0.17}
-  m_AnchorMax: {x: 0.94, y: 0.42}
+  m_AnchorMin: {x: 0.532, y: 0.469}
+  m_AnchorMax: {x: 0.688, y: 0.557}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -21965,8 +21965,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 334029399}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.04, y: 0.52}
-  m_AnchorMax: {x: 0.68, y: 0.92}
+  m_AnchorMin: {x: 0.19, y: 0.768}
+  m_AnchorMax: {x: 0.34, y: 0.852}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -36209,8 +36209,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1823087326}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.292, y: 0.654}
+  m_AnchorMax: {x: 0.448, y: 0.742}
   m_AnchoredPosition: {x: 0, y: 1}
   m_SizeDelta: {x: -28, y: -18}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -39133,8 +39133,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 638664365}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.04, y: 0.08}
-  m_AnchorMax: {x: 0.68, y: 0.5}
+  m_AnchorMin: {x: 0.615, y: 0.752}
+  m_AnchorMax: {x: 0.765, y: 0.836}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
