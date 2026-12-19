@@ -56,8 +56,8 @@ namespace AvianBastion.Grid
             EnsureDependencies();
             if (birdUnit == null) return;
 
-            // Never drag while a pause modal (LevelUp / Victory / GameOver) or MainHub is open
-            if (_stageManager != null && !_stageManager.IsCombatActive) return;
+            // Never drag while paused, during a pause modal (LevelUp / Victory / GameOver), or when MainHub is open
+            if (_stageManager != null && (!_stageManager.IsCombatActive || _stageManager.IsPaused)) return;
             if (_experienceManager != null && _experienceManager.IsChoosingUpgrade) return;
 
             _isDragging = true;
@@ -169,7 +169,7 @@ namespace AvianBastion.Grid
             EnsureDependencies();
 
             bool levelUpOpen = _experienceManager != null && _experienceManager.IsChoosingUpgrade;
-            bool stagePaused = _stageManager != null && (_stageManager.FlowState == GameFlowState.StageVictory || _stageManager.FlowState == GameFlowState.GameOver);
+            bool stagePaused = _stageManager != null && (_stageManager.IsPaused || _stageManager.FlowState == GameFlowState.StageVictory || _stageManager.FlowState == GameFlowState.GameOver);
 
             if (levelUpOpen || stagePaused)
             {

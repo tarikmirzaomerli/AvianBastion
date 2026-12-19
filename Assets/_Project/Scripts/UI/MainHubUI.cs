@@ -13,7 +13,7 @@ namespace AvianBastion.UI
     /// <summary>
     /// Standalone Kutsal Kuşhane (Sacred Aviary) Main Hub screen completely independent
     /// of the combat battlefield. Includes Home Sanctuary, Aviary Bird Unlocks (KUŞHANE),
-    /// Sacred Tree Upgrades (AĞACI GELİŞTİR), and Hybrid Encyclopedia (ANSİKLOPEDİ).
+    /// Campaign Road Map (YOL HARİTASI), Squad Loadout (KADRO), and Sacred Tree Upgrades (AĞACI GELİŞTİR).
     /// </summary>
     public class MainHubUI : MonoBehaviour
     {
@@ -30,20 +30,13 @@ namespace AvianBastion.UI
         public class AviaryEntryView
         {
             public GameObject rootObject;
+            public Image cardBackground;
             public Image iconImage;
             public TextMeshProUGUI titleText;
             public TextMeshProUGUI abilityText;
             public Button unlockButton;
+            public Image unlockButtonImage;
             public TextMeshProUGUI unlockButtonLabel;
-        }
-
-        [Serializable]
-        public class EncyclopediaEntryView
-        {
-            public GameObject rootObject;
-            public Image iconImage;
-            public TextMeshProUGUI titleText;
-            public TextMeshProUGUI subtitleText;
         }
 
         [Serializable]
@@ -85,12 +78,6 @@ namespace AvianBastion.UI
         [SerializeField] private Sprite soundOnSprite;
         [SerializeField] private Sprite soundOffSprite;
 
-        [Header("Progress Reset Confirmation")]
-        [SerializeField] private Button resetProgressButton;
-        [SerializeField] private GameObject resetConfirmModalRoot;
-        [SerializeField] private Button resetConfirmYesButton;
-        [SerializeField] private Button resetConfirmNoButton;
-
         [Header("Home View")]
         [SerializeField] private GameObject homeViewRoot;
         [SerializeField] private TextMeshProUGUI stageInfoText;
@@ -104,7 +91,6 @@ namespace AvianBastion.UI
         [SerializeField] private Button openAviaryButton;
         [SerializeField] private Button openCampaignMapButton;
         [SerializeField] private Button openUpgradesButton;
-        [SerializeField] private Button openEncyclopediaButton;
         [SerializeField] private List<Image> perchBirdIcons = new List<Image>();
 
         [Header("Squad Loadout View (KADRO SEÇİMİ - 2 KUŞ)")]
@@ -141,12 +127,6 @@ namespace AvianBastion.UI
         [SerializeField] private UpgradeRowView eraUpgradeRow;
         [SerializeField] private Button closeUpgradesButton;
 
-        [Header("Encyclopedia View")]
-        [SerializeField] private GameObject encyclopediaViewRoot;
-        [SerializeField] private TextMeshProUGUI encyclopediaHeaderText;
-        [SerializeField] private List<EncyclopediaEntryView> encyclopediaEntries = new List<EncyclopediaEntryView>();
-        [SerializeField] private Button closeEncyclopediaButton;
-
         public void ConfigureReferences(
             StageManager stageMgr,
             MetaProgressionManager metaMgr,
@@ -163,7 +143,6 @@ namespace AvianBastion.UI
             TextMeshProUGUI startBtnLabel,
             Button aviaryBtn,
             Button upgradesBtn,
-            Button encyclopediaBtn,
             List<Image> perchIcons,
             GameObject aviaryRoot,
             TextMeshProUGUI aviaryHeader,
@@ -174,11 +153,7 @@ namespace AvianBastion.UI
             UpgradeRowView hatchRow,
             UpgradeRowView beehiveRow,
             UpgradeRowView eraRow,
-            Button upgradesBackBtn,
-            GameObject encyclopediaRoot,
-            TextMeshProUGUI encycHeader,
-            List<EncyclopediaEntryView> encycEntries,
-            Button encyclopediaBackBtn)
+            Button upgradesBackBtn)
         {
             stageManager = stageMgr;
             metaProgression = metaMgr;
@@ -195,7 +170,6 @@ namespace AvianBastion.UI
             startStageButtonLabel = startBtnLabel;
             openAviaryButton = aviaryBtn;
             openUpgradesButton = upgradesBtn;
-            openEncyclopediaButton = encyclopediaBtn;
             perchBirdIcons = perchIcons != null ? new List<Image>(perchIcons) : new List<Image>();
             aviaryViewRoot = aviaryRoot;
             aviaryHeaderText = aviaryHeader;
@@ -207,10 +181,6 @@ namespace AvianBastion.UI
             beehiveUpgradeRow = beehiveRow;
             eraUpgradeRow = eraRow;
             closeUpgradesButton = upgradesBackBtn;
-            encyclopediaViewRoot = encyclopediaRoot;
-            encyclopediaHeaderText = encycHeader;
-            encyclopediaEntries = encycEntries != null ? new List<EncyclopediaEntryView>(encycEntries) : new List<EncyclopediaEntryView>();
-            closeEncyclopediaButton = encyclopediaBackBtn;
         }
 
         public void ConfigureSoundToggle(Button toggleBtn, Image iconImage, Sprite onSprite, Sprite offSprite)
@@ -229,18 +199,6 @@ namespace AvianBastion.UI
             thornBarricadeUpgradeRow = thornRow;
             amberCrystalUpgradeRow = crystalRow;
             windTotemUpgradeRow = windTotemRow;
-        }
-
-        public void ConfigureResetControls(
-            Button resetBtn,
-            GameObject confirmModalRoot,
-            Button confirmYesBtn,
-            Button confirmNoBtn)
-        {
-            resetProgressButton = resetBtn;
-            resetConfirmModalRoot = confirmModalRoot;
-            resetConfirmYesButton = confirmYesBtn;
-            resetConfirmNoButton = confirmNoBtn;
         }
 
         public void ConfigureCampaignMap(
@@ -301,7 +259,6 @@ namespace AvianBastion.UI
         private void OnEnable()
         {
             GameEvents.OnMetaProgressChanged += RefreshAll;
-            GameEvents.OnNewSpeciesDiscovered += HandleSpeciesDiscovered;
             SoundManager.OnMuteStateChanged += HandleMuteStateChanged;
             RefreshSoundToggleIcon(SoundManager.Instance != null && SoundManager.Instance.IsMuted);
         }
@@ -309,7 +266,6 @@ namespace AvianBastion.UI
         private void OnDisable()
         {
             GameEvents.OnMetaProgressChanged -= RefreshAll;
-            GameEvents.OnNewSpeciesDiscovered -= HandleSpeciesDiscovered;
             SoundManager.OnMuteStateChanged -= HandleMuteStateChanged;
         }
 
@@ -375,8 +331,6 @@ namespace AvianBastion.UI
             if (aviaryViewRoot != null) aviaryViewRoot.SetActive(false);
             if (campaignMapViewRoot != null) campaignMapViewRoot.SetActive(false);
             if (upgradeViewRoot != null) upgradeViewRoot.SetActive(false);
-            if (encyclopediaViewRoot != null) encyclopediaViewRoot.SetActive(false);
-            if (resetConfirmModalRoot != null) resetConfirmModalRoot.SetActive(false);
             RefreshAll();
         }
 
@@ -387,7 +341,6 @@ namespace AvianBastion.UI
             if (aviaryViewRoot != null) aviaryViewRoot.SetActive(false);
             if (campaignMapViewRoot != null) campaignMapViewRoot.SetActive(false);
             if (upgradeViewRoot != null) upgradeViewRoot.SetActive(false);
-            if (encyclopediaViewRoot != null) encyclopediaViewRoot.SetActive(false);
             RefreshSquadSelection();
         }
 
@@ -398,7 +351,6 @@ namespace AvianBastion.UI
             if (aviaryViewRoot != null) aviaryViewRoot.SetActive(true);
             if (campaignMapViewRoot != null) campaignMapViewRoot.SetActive(false);
             if (upgradeViewRoot != null) upgradeViewRoot.SetActive(false);
-            if (encyclopediaViewRoot != null) encyclopediaViewRoot.SetActive(false);
             RefreshAviary();
         }
 
@@ -409,7 +361,6 @@ namespace AvianBastion.UI
             if (aviaryViewRoot != null) aviaryViewRoot.SetActive(false);
             if (campaignMapViewRoot != null) campaignMapViewRoot.SetActive(true);
             if (upgradeViewRoot != null) upgradeViewRoot.SetActive(false);
-            if (encyclopediaViewRoot != null) encyclopediaViewRoot.SetActive(false);
             RefreshCampaignMap();
         }
 
@@ -420,19 +371,7 @@ namespace AvianBastion.UI
             if (aviaryViewRoot != null) aviaryViewRoot.SetActive(false);
             if (campaignMapViewRoot != null) campaignMapViewRoot.SetActive(false);
             if (upgradeViewRoot != null) upgradeViewRoot.SetActive(true);
-            if (encyclopediaViewRoot != null) encyclopediaViewRoot.SetActive(false);
             RefreshUpgradeRows();
-        }
-
-        private void ShowEncyclopediaView()
-        {
-            if (homeViewRoot != null) homeViewRoot.SetActive(false);
-            if (squadSelectViewRoot != null) squadSelectViewRoot.SetActive(false);
-            if (aviaryViewRoot != null) aviaryViewRoot.SetActive(false);
-            if (campaignMapViewRoot != null) campaignMapViewRoot.SetActive(false);
-            if (upgradeViewRoot != null) upgradeViewRoot.SetActive(false);
-            if (encyclopediaViewRoot != null) encyclopediaViewRoot.SetActive(true);
-            RefreshEncyclopedia();
         }
 
         private void BindButtons()
@@ -479,12 +418,6 @@ namespace AvianBastion.UI
                 openUpgradesButton.onClick.AddListener(ShowUpgradeView);
             }
 
-            if (openEncyclopediaButton != null)
-            {
-                openEncyclopediaButton.onClick.RemoveAllListeners();
-                openEncyclopediaButton.onClick.AddListener(ShowEncyclopediaView);
-            }
-
             if (closeAviaryButton != null)
             {
                 closeAviaryButton.onClick.RemoveAllListeners();
@@ -501,12 +434,6 @@ namespace AvianBastion.UI
             {
                 closeUpgradesButton.onClick.RemoveAllListeners();
                 closeUpgradesButton.onClick.AddListener(ShowHomeView);
-            }
-
-            if (closeEncyclopediaButton != null)
-            {
-                closeEncyclopediaButton.onClick.RemoveAllListeners();
-                closeEncyclopediaButton.onClick.AddListener(ShowHomeView);
             }
 
             if (trunkUpgradeRow != null && trunkUpgradeRow.buyButton != null)
@@ -556,65 +483,6 @@ namespace AvianBastion.UI
                 soundToggleButton.onClick.RemoveAllListeners();
                 soundToggleButton.onClick.AddListener(() => SoundManager.Instance?.ToggleMute());
             }
-
-            if (resetProgressButton != null)
-            {
-                resetProgressButton.onClick.RemoveAllListeners();
-                resetProgressButton.onClick.AddListener(OpenResetConfirmModal);
-            }
-
-            if (resetConfirmYesButton != null)
-            {
-                resetConfirmYesButton.onClick.RemoveAllListeners();
-                resetConfirmYesButton.onClick.AddListener(ConfirmResetAllProgress);
-            }
-
-            if (resetConfirmNoButton != null)
-            {
-                resetConfirmNoButton.onClick.RemoveAllListeners();
-                resetConfirmNoButton.onClick.AddListener(CloseResetConfirmModal);
-            }
-        }
-
-        private void OpenResetConfirmModal()
-        {
-            if (resetConfirmModalRoot != null)
-            {
-                resetConfirmModalRoot.SetActive(true);
-                resetConfirmModalRoot.transform.SetAsLastSibling();
-            }
-        }
-
-        private void CloseResetConfirmModal()
-        {
-            if (resetConfirmModalRoot != null)
-            {
-                resetConfirmModalRoot.SetActive(false);
-            }
-        }
-
-        private void ConfirmResetAllProgress()
-        {
-            CloseResetConfirmModal();
-            if (metaProgression != null)
-            {
-                metaProgression.ResetAllMetaProgress();
-            }
-            else
-            {
-                PlayerPrefs.DeleteAll();
-                PlayerPrefs.Save();
-                SpeciesDiscoveryBook.ResetAll();
-            }
-
-            if (stageManager != null)
-            {
-                stageManager.EnterMainHub();
-            }
-            else
-            {
-                ShowHomeView();
-            }
         }
 
         private void HandleMuteStateChanged(bool isMuted)
@@ -630,21 +498,13 @@ namespace AvianBastion.UI
             soundToggleIconImage.color = Color.white;
         }
 
-        private void HandleSpeciesDiscovered(BirdDataSO bird)
-        {
-            if (encyclopediaViewRoot != null && encyclopediaViewRoot.activeInHierarchy)
-            {
-                RefreshEncyclopedia();
-            }
-        }
-
         private void RefreshAll()
         {
             if (metaProgression == null) return;
 
             if (eraTitleText != null)
             {
-                eraTitleText.text = metaProgression.CurrentEraName.ToUpperInvariant();
+                eraTitleText.text = TurkishText.ToUpper(metaProgression.CurrentEraName);
             }
 
             if (amberAmountText != null)
@@ -655,24 +515,22 @@ namespace AvianBastion.UI
             int stage = metaProgression.CurrentStage;
             if (stageInfoText != null)
             {
-                string biomeName = StageManager.GetBiomeName(stage).ToUpperInvariant();
-                string bossTag = WaveManager.HasStageBoss(stage) ? " + BOSS" : string.Empty;
+                string bossTag = WaveManager.HasStageBoss(stage) ? " • BOSS" : string.Empty;
                 int stageReward = StageManager.CalculateStageAmberReward(stage);
-                stageInfoText.text = $"{biomeName} • BÖLÜM {stage}{bossTag} • +{stageReward} KEHRİBAR";
+                stageInfoText.text = $"BÖLÜM {stage}{bossTag}  •  +{stageReward} KEHRİBAR";
             }
 
             if (startStageButtonLabel != null)
             {
-                startStageButtonLabel.text = $"BÖLÜM {stage} - SAVAŞA GİR";
+                startStageButtonLabel.text = $"BÖLÜM {stage} • SAVAŞ";
             }
 
             if (treeStatsSummaryText != null)
             {
                 int maxHp = 90 + metaProgression.MaxTreeHpBonus;
-                int hatchPct = Mathf.RoundToInt(metaProgression.HatchRegenSpeedBonus * 100f);
                 int unlockedBirds = metaProgression.UnlockedBaseBirdCount;
                 int totalBirds = MetaProgressionManager.BaseBirdProgression.Length;
-                treeStatsSummaryText.text = $"Kuşlar: {unlockedBirds}/{totalBirds}  •  Ağaç Canı: {maxHp}  •  Kuluçka: +%{hatchPct}";
+                treeStatsSummaryText.text = $"Kuşlar {unlockedBirds}/{totalBirds}  •  Can {maxHp}";
             }
 
             RefreshPerchBirds();
@@ -681,7 +539,6 @@ namespace AvianBastion.UI
             RefreshAviary();
             RefreshCampaignMap();
             RefreshUpgradeRows();
-            RefreshEncyclopedia();
             RefreshSoundToggleIcon(SoundManager.Instance != null && SoundManager.Instance.IsMuted);
         }
 
@@ -719,13 +576,13 @@ namespace AvianBastion.UI
                 {
                     RecipeDataSO recipe = mergeResolver != null ? mergeResolver.FindRecipeByIds(bird1.BirdId, bird2.BirdId) : null;
                     string hybridName = (recipe != null && recipe.ResultBird != null)
-                        ? recipe.ResultBird.BirdName.ToUpperInvariant()
-                        : "İKİLİ TAKIM";
-                    homeSquadSummaryText.text = $"KADRO: {bird1.BirdName} + {bird2.BirdName}\nHİBRİT: {hybridName}";
+                        ? recipe.ResultBird.BirdName
+                        : "İkili Takım";
+                    homeSquadSummaryText.text = $"{bird1.BirdName} + {bird2.BirdName}\nHibrit: {hybridName}";
                 }
                 else if (bird1 != null)
                 {
-                    homeSquadSummaryText.text = $"KADRO: {bird1.BirdName} (1/2)\n2. KUŞU AÇ & TAKIM KUR";
+                    homeSquadSummaryText.text = $"{bird1.BirdName} (1/2)\n2. Kuşu Seç";
                 }
             }
         }
@@ -764,17 +621,23 @@ namespace AvianBastion.UI
                 if (card.iconImage != null && data != null)
                 {
                     card.iconImage.sprite = data.Sprite;
-                    card.iconImage.color = unlocked ? Color.white : new Color(0.18f, 0.14f, 0.10f, 0.72f);
+                    card.iconImage.color = unlocked ? Color.white : new Color(0.22f, 0.20f, 0.20f, 0.72f);
                 }
 
                 if (card.nameText != null)
                 {
-                    card.nameText.text = def.DisplayName.ToUpperInvariant();
+                    card.nameText.text = TurkishText.ToUpper(def.DisplayName);
+                    card.nameText.color = unlocked
+                        ? new Color32(0x2B, 0x18, 0x10, 0xFF)
+                        : new Color(0.32f, 0.30f, 0.30f, 0.90f);
                 }
 
                 if (card.roleText != null)
                 {
                     card.roleText.text = unlocked ? def.ElementTitle : $"KİLİTLİ ({def.Cost})";
+                    card.roleText.color = unlocked
+                        ? new Color32(0x52, 0x33, 0x1E, 0xFF)
+                        : new Color(0.38f, 0.36f, 0.36f, 0.90f);
                 }
 
                 if (card.selectionBadgeText != null)
@@ -782,25 +645,25 @@ namespace AvianBastion.UI
                     if (selected)
                     {
                         card.selectionBadgeText.text = $"★ SEÇİLİ #{slotNum}";
-                        card.selectionBadgeText.color = new Color(0.14f, 0.48f, 0.16f, 1f);
+                        card.selectionBadgeText.color = new Color(0.09f, 0.44f, 0.16f, 1f);
                     }
                     else if (unlocked)
                     {
-                        card.selectionBadgeText.text = "SEÇ";
-                        card.selectionBadgeText.color = new Color(0.32f, 0.20f, 0.10f, 1f);
+                        card.selectionBadgeText.text = "AÇIK • SEÇ";
+                        card.selectionBadgeText.color = new Color(0.16f, 0.48f, 0.24f, 1f);
                     }
                     else
                     {
                         card.selectionBadgeText.text = "KİLİTLİ";
-                        card.selectionBadgeText.color = new Color(0.48f, 0.36f, 0.28f, 1f);
+                        card.selectionBadgeText.color = new Color(0.36f, 0.36f, 0.40f, 1f);
                     }
                 }
 
                 if (card.cardBackground != null)
                 {
-                    if (selected) card.cardBackground.color = new Color(1.00f, 0.94f, 0.64f, 1f);
-                    else if (unlocked) card.cardBackground.color = new Color(0.97f, 0.93f, 0.84f, 0.96f);
-                    else card.cardBackground.color = new Color(0.76f, 0.70f, 0.62f, 0.88f);
+                    if (selected) card.cardBackground.color = new Color(0.84f, 0.97f, 0.85f, 1f);
+                    else if (unlocked) card.cardBackground.color = new Color(0.99f, 0.96f, 0.88f, 0.98f);
+                    else card.cardBackground.color = new Color(0.68f, 0.68f, 0.71f, 0.86f);
                 }
 
                 if (card.selectButton != null)
@@ -834,7 +697,7 @@ namespace AvianBastion.UI
 
                 if (squadHybridTitleText != null)
                 {
-                    squadHybridTitleText.text = $"AKTİF HİBRİT: {hyb.BirdName.ToUpperInvariant()}";
+                    squadHybridTitleText.text = $"AKTİF HİBRİT: {TurkishText.ToUpper(hyb.BirdName)}";
                 }
 
                 if (squadHybridDescText != null)
@@ -857,7 +720,7 @@ namespace AvianBastion.UI
 
                 if (squadHybridDescText != null)
                 {
-                    squadHybridDescText.text = "İki farklı temel kuş seçildiğinde özel ikili hibrit tarifi maçta aktif olur!";
+                    squadHybridDescText.text = "2 farklı kuş seçerek özel hibrit aç.";
                 }
             }
         }
@@ -887,7 +750,7 @@ namespace AvianBastion.UI
 
                 if (node.stageTitleText != null)
                 {
-                    node.stageTitleText.text = $"BÖLÜM {stageNum} • {StageManager.GetBiomeName(stageNum).ToUpperInvariant()}";
+                    node.stageTitleText.text = $"BÖLÜM {stageNum} • {TurkishText.ToUpper(StageManager.GetBiomeName(stageNum))}";
                     node.stageTitleText.color = unlocked
                         ? new Color32(0x2B, 0x18, 0x10, 0xFF)
                         : new Color(0.35f, 0.28f, 0.22f, 0.85f);
@@ -1024,25 +887,55 @@ namespace AvianBastion.UI
 
                 view.rootObject.SetActive(true);
 
+                Image cardBg = view.cardBackground != null ? view.cardBackground : view.rootObject.GetComponent<Image>();
+                if (cardBg != null)
+                {
+                    if (unlocked)
+                    {
+                        cardBg.color = new Color(0.90f, 0.98f, 0.91f, 1f);
+                    }
+                    else if (canAfford)
+                    {
+                        cardBg.color = new Color(1.00f, 0.96f, 0.84f, 1f);
+                    }
+                    else
+                    {
+                        cardBg.color = new Color(0.73f, 0.72f, 0.72f, 0.90f);
+                    }
+                }
+
                 if (view.iconImage != null && birdData != null)
                 {
                     view.iconImage.sprite = birdData.Sprite;
                     view.iconImage.color = unlocked
                         ? Color.white
-                        : (isNext ? new Color(0.55f, 0.50f, 0.45f, 0.92f) : new Color(0.16f, 0.12f, 0.10f, 0.85f));
+                        : (canAfford
+                            ? new Color(0.82f, 0.78f, 0.72f, 0.96f)
+                            : (isNext ? new Color(0.45f, 0.44f, 0.45f, 0.88f) : new Color(0.22f, 0.21f, 0.23f, 0.80f)));
                 }
 
                 if (view.titleText != null)
                 {
+                    string upperName = TurkishText.ToUpper(def.DisplayName);
                     view.titleText.text = unlocked
-                        ? $"{def.DisplayName.ToUpperInvariant()} ({def.ElementTitle})"
-                        : $"{def.DisplayName.ToUpperInvariant()} — KİLİTLİ";
+                        ? $"{upperName} ({def.ElementTitle})"
+                        : $"{upperName} — KİLİTLİ";
+                    view.titleText.color = unlocked
+                        ? new Color(0.10f, 0.36f, 0.16f, 1f)
+                        : (canAfford ? new Color32(0x2B, 0x18, 0x10, 0xFF) : new Color(0.32f, 0.31f, 0.33f, 0.92f));
                 }
 
                 if (view.abilityText != null)
                 {
                     view.abilityText.text = def.ShortAbilityText;
+                    view.abilityText.color = unlocked
+                        ? new Color(0.22f, 0.34f, 0.22f, 1f)
+                        : (canAfford ? new Color32(0x52, 0x33, 0x1E, 0xFF) : new Color(0.36f, 0.35f, 0.37f, 0.88f));
                 }
+
+                Image btnImg = view.unlockButtonImage != null
+                    ? view.unlockButtonImage
+                    : (view.unlockButton != null ? view.unlockButton.GetComponent<Image>() : null);
 
                 if (view.unlockButton != null)
                 {
@@ -1050,6 +943,26 @@ namespace AvianBastion.UI
                     view.unlockButton.onClick.RemoveAllListeners();
                     view.unlockButton.onClick.AddListener(() => metaProgression?.TryUnlockBird(capturedBirdId));
                     view.unlockButton.interactable = !unlocked && canAfford;
+
+                    ColorBlock cb = view.unlockButton.colors;
+                    cb.disabledColor = Color.white;
+                    view.unlockButton.colors = cb;
+                }
+
+                if (btnImg != null)
+                {
+                    if (unlocked)
+                    {
+                        btnImg.color = new Color(0.20f, 0.62f, 0.30f, 1f);
+                    }
+                    else if (canAfford)
+                    {
+                        btnImg.color = new Color(0.96f, 0.72f, 0.20f, 1f);
+                    }
+                    else
+                    {
+                        btnImg.color = new Color(0.42f, 0.44f, 0.49f, 0.96f);
+                    }
                 }
 
                 if (view.unlockButtonLabel != null)
@@ -1057,14 +970,19 @@ namespace AvianBastion.UI
                     if (unlocked)
                     {
                         view.unlockButtonLabel.text = "AÇIK ✓";
+                        view.unlockButtonLabel.color = Color.white;
                     }
                     else if (isNext)
                     {
                         view.unlockButtonLabel.text = canAfford ? $"AÇ ({def.Cost})" : $"{def.Cost} KEHRİBAR";
+                        view.unlockButtonLabel.color = canAfford
+                            ? new Color32(0x2B, 0x18, 0x10, 0xFF)
+                            : new Color(0.92f, 0.93f, 0.96f, 1f);
                     }
                     else
                     {
                         view.unlockButtonLabel.text = $"KİLİTLİ\n({def.Cost})";
+                        view.unlockButtonLabel.color = new Color(0.88f, 0.89f, 0.93f, 1f);
                     }
                 }
             }
@@ -1188,93 +1106,6 @@ namespace AvianBastion.UI
 
                     if (eraUpgradeRow.buyButton != null) eraUpgradeRow.buyButton.interactable = meetsReq && amber >= cost;
                     if (eraUpgradeRow.buyButtonLabel != null) eraUpgradeRow.buyButtonLabel.text = meetsReq ? $"{cost} KEHRİBAR" : $"KİLİTLİ {curTotal}/{req}";
-                }
-            }
-        }
-
-        private void RefreshEncyclopedia()
-        {
-            if (encyclopediaEntries == null || encyclopediaEntries.Count == 0) return;
-
-            int totalHybrids = (mergeResolver != null && mergeResolver.Recipes != null) ? mergeResolver.Recipes.Count : 6;
-            int discoveredHybrids = SpeciesDiscoveryBook.DiscoveredCount;
-            if (encyclopediaHeaderText != null)
-            {
-                encyclopediaHeaderText.text = $"ANSİKLOPEDİ ({discoveredHybrids}/{totalHybrids})";
-            }
-
-            int slotIndex = 0;
-
-            if (gridManager != null && gridManager.BaseBirds != null)
-            {
-                for (int i = 0; i < gridManager.BaseBirds.Count && slotIndex < encyclopediaEntries.Count; i++)
-                {
-                    BirdDataSO bird = gridManager.BaseBirds[i];
-                    EncyclopediaEntryView view = encyclopediaEntries[slotIndex++];
-                    if (view == null || view.rootObject == null || bird == null) continue;
-
-                    bool unlocked = metaProgression == null || metaProgression.IsBirdUnlocked(bird.BirdId);
-                    view.rootObject.SetActive(true);
-                    if (view.iconImage != null)
-                    {
-                        view.iconImage.sprite = bird.Sprite;
-                        view.iconImage.color = unlocked ? Color.white : new Color(0.14f, 0.10f, 0.08f, 0.85f);
-                    }
-
-                    if (view.titleText != null)
-                    {
-                        view.titleText.text = unlocked
-                            ? $"{bird.BirdName.ToUpperInvariant()}"
-                            : $"{bird.BirdName.ToUpperInvariant()} (KİLİTLİ)";
-                    }
-
-                    if (view.subtitleText != null)
-                    {
-                        view.subtitleText.text = unlocked
-                            ? $"{GetElementLabel(bird.Element).ToUpperInvariant()} • HASAR {bird.BaseDamage:0} • HIZ {bird.AttackSpeed:0.0}"
-                            : "KUŞHANE SEKMESİNDEN KEHRİBAR İLE AÇ!";
-                    }
-                }
-            }
-
-            if (mergeResolver != null && mergeResolver.Recipes != null)
-            {
-                for (int i = 0; i < mergeResolver.Recipes.Count && slotIndex < encyclopediaEntries.Count; i++)
-                {
-                    RecipeDataSO recipe = mergeResolver.Recipes[i];
-                    EncyclopediaEntryView view = encyclopediaEntries[slotIndex++];
-                    if (view == null || view.rootObject == null || recipe == null || recipe.ResultBird == null) continue;
-
-                    BirdDataSO hybrid = recipe.ResultBird;
-                    bool discovered = SpeciesDiscoveryBook.IsDiscovered(hybrid);
-
-                    view.rootObject.SetActive(true);
-                    if (view.iconImage != null)
-                    {
-                        view.iconImage.sprite = hybrid.Sprite;
-                        view.iconImage.color = discovered ? Color.white : new Color(0.12f, 0.10f, 0.08f, 0.85f);
-                    }
-
-                    if (!discovered)
-                    {
-                        if (view.titleText != null) view.titleText.text = "??? (HİBRİT)";
-                        if (view.subtitleText != null) view.subtitleText.text = "BİRLEŞTİR VE KEŞFET!";
-                    }
-                    else
-                    {
-                        string elemA = recipe.BirdA != null ? GetElementLabel(recipe.BirdA.Element).ToUpperInvariant() : "?";
-                        string elemB = recipe.BirdB != null ? GetElementLabel(recipe.BirdB.Element).ToUpperInvariant() : "?";
-                        if (view.titleText != null) view.titleText.text = $"{hybrid.BirdName.ToUpperInvariant()}";
-                        if (view.subtitleText != null) view.subtitleText.text = $"{elemA} + {elemB} • HASAR {hybrid.BaseDamage:0}";
-                    }
-                }
-            }
-
-            for (int i = slotIndex; i < encyclopediaEntries.Count; i++)
-            {
-                if (encyclopediaEntries[i] != null && encyclopediaEntries[i].rootObject != null)
-                {
-                    encyclopediaEntries[i].rootObject.SetActive(false);
                 }
             }
         }

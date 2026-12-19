@@ -1071,7 +1071,21 @@ namespace AvianBastion.EditorTools
             RectTransform canvasRect = labelCanvasObj.GetComponent<RectTransform>();
             canvasRect.sizeDelta = new Vector2(140f, 134f);
 
-            TextMeshProUGUI levelText = CreateTmpText("LevelText", labelCanvasObj.transform, tmpFont, "Lv.1", 22f, GoldBright, FontStyles.Bold, TextAlignmentOptions.Bottom);
+            GameObject levelPillObj = new GameObject("LevelPillBackdrop");
+            levelPillObj.transform.SetParent(labelCanvasObj.transform, false);
+            Image levelPillImg = levelPillObj.AddComponent<Image>();
+            levelPillImg.color = new Color(0.08f, 0.05f, 0.03f, 0.84f);
+            levelPillImg.raycastTarget = false;
+            RectTransform levelPillRect = levelPillImg.rectTransform;
+            levelPillRect.anchorMin = new Vector2(0.18f, 0.00f);
+            levelPillRect.anchorMax = new Vector2(0.82f, 0.27f);
+            levelPillRect.offsetMin = Vector2.zero;
+            levelPillRect.offsetMax = Vector2.zero;
+
+            TextMeshProUGUI levelText = CreateTmpText("LevelText", labelCanvasObj.transform, tmpFont, "Lv.1", 24f, new Color(1.00f, 0.98f, 0.90f, 1f), FontStyles.Bold, TextAlignmentOptions.Center);
+            levelText.overflowMode = TextOverflowModes.Overflow;
+            levelText.outlineWidth = 0.28f;
+            levelText.outlineColor = new Color32(18, 10, 6, 255);
             RectTransform levelRect = levelText.rectTransform;
             levelRect.anchorMin = new Vector2(0.12f, 0.0f);
             levelRect.anchorMax = new Vector2(0.88f, 0.28f);
@@ -1430,6 +1444,9 @@ namespace AvianBastion.EditorTools
 
             Image sacredTreeHpFill = CreateHorizontalFillImage("SacredTreeHpFill", hpBarContainer.transform, uiArt.ProgressBarFill, new Color(0.22f, 0.78f, 0.36f, 1f), 1f, new Vector2(10f, 9f), new Vector2(-10f, -8f));
             TextMeshProUGUI sacredTreeHpText = CreateTmpText("SacredTreeHpText", hpBarContainer.transform, font, "♥ 90/90", 24f, CreamLight, FontStyles.Bold, TextAlignmentOptions.Center);
+            sacredTreeHpText.enableAutoSizing = true;
+            sacredTreeHpText.fontSizeMin = 14f;
+            sacredTreeHpText.fontSizeMax = 24f;
             StretchFull(sacredTreeHpText.rectTransform);
 
             // Center: Parchment Stage / Wave Plaque (0.325 .. 0.510)
@@ -1442,7 +1459,7 @@ namespace AvianBastion.EditorTools
 
             TextMeshProUGUI waveAndKillText = CreateTmpText("StageWaveText", wavePlaque.transform, font, "BÖLÜM 1\nD 1/6", 22f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
             waveAndKillText.enableAutoSizing = true;
-            waveAndKillText.fontSizeMin = 20f;
+            waveAndKillText.fontSizeMin = 14f;
             waveAndKillText.fontSizeMax = 24f;
             StretchFull(waveAndKillText.rectTransform);
 
@@ -1455,6 +1472,9 @@ namespace AvianBastion.EditorTools
             lvlBadgeRect.offsetMax = Vector2.zero;
 
             TextMeshProUGUI playerLevelText = CreateTmpText("PlayerLevelText", lvlBadge.transform, font, "LVL 1", 23f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+            playerLevelText.enableAutoSizing = true;
+            playerLevelText.fontSizeMin = 14f;
+            playerLevelText.fontSizeMax = 23f;
             StretchFull(playerLevelText.rectTransform);
 
             GameObject xpBarContainer = CreateSlicedImage("XpBarFrame", topBar.transform, uiArt.ProgressBarFrame, Color.white);
@@ -1466,6 +1486,9 @@ namespace AvianBastion.EditorTools
 
             Image xpBarFill = CreateHorizontalFillImage("XpBarFill", xpBarContainer.transform, uiArt.ProgressBarFill, GoldBright, 0f, new Vector2(9f, 9f), new Vector2(-9f, -8f));
             TextMeshProUGUI xpValueText = CreateTmpText("XpValueText", xpBarContainer.transform, font, "0/35", 22f, CreamLight, FontStyles.Bold, TextAlignmentOptions.Center);
+            xpValueText.enableAutoSizing = true;
+            xpValueText.fontSizeMin = 13f;
+            xpValueText.fontSizeMax = 22f;
             StretchFull(xpValueText.rectTransform);
 
             // Compact Sound Mute/Unmute Toggle Button (0.812 .. 0.892)
@@ -1476,28 +1499,33 @@ namespace AvianBastion.EditorTools
             combatSoundRect.offsetMin = Vector2.zero;
             combatSoundRect.offsetMax = Vector2.zero;
 
-            // Far-Right: Tactile Hub Button (0.900 .. 0.980)
-            Button returnHubBtn = CreateDoodleButton("ReturnHubButton", topBar.transform, uiArt.WoodButton, font, "ÜS", 24f, InkBrown, out _);
-            RectTransform hubBtnRect = returnHubBtn.GetComponent<RectTransform>();
-            hubBtnRect.anchorMin = new Vector2(0.900f, 0.14f);
-            hubBtnRect.anchorMax = new Vector2(0.980f, 0.86f);
-            hubBtnRect.offsetMin = Vector2.zero;
-            hubBtnRect.offsetMax = Vector2.zero;
+            // Far-Right: Tactile Pause Button ("||") (0.900 .. 0.980)
+            Button pauseBtn = CreateDoodleButton("PauseButton", topBar.transform, uiArt.WoodButton, font, "||", 26f, InkBrown, out TextMeshProUGUI pauseBtnLbl);
+            pauseBtnLbl.enableAutoSizing = true;
+            pauseBtnLbl.fontSizeMin = 18f;
+            pauseBtnLbl.fontSizeMax = 28f;
+            RectTransform pauseBtnRect = pauseBtn.GetComponent<RectTransform>();
+            pauseBtnRect.anchorMin = new Vector2(0.900f, 0.14f);
+            pauseBtnRect.anchorMax = new Vector2(0.980f, 0.86f);
+            pauseBtnRect.offsetMin = Vector2.zero;
+            pauseBtnRect.offsetMax = Vector2.zero;
 
-            // Transient Compact Status Toast Ribbon tucked cleanly right below TopHUD
-            GameObject statusPanel = CreateSlicedImage("StatusToastRibbon", combatHudRoot.transform, uiArt.ParchmentPanel, Color.white);
-            statusPanel.GetComponent<Image>().raycastTarget = false;
-            RectTransform statusPanelRect = statusPanel.GetComponent<RectTransform>();
-            statusPanelRect.anchorMin = new Vector2(0.08f, 1f);
-            statusPanelRect.anchorMax = new Vector2(0.92f, 1f);
+            // Transient Clean Floating Wave/Status Notification (NO wooden/parchment box behind text!)
+            GameObject statusPanel = new GameObject("StatusToastRibbon");
+            statusPanel.transform.SetParent(combatHudRoot.transform, false);
+            RectTransform statusPanelRect = statusPanel.AddComponent<RectTransform>();
+            statusPanelRect.anchorMin = new Vector2(0.06f, 1f);
+            statusPanelRect.anchorMax = new Vector2(0.94f, 1f);
             statusPanelRect.pivot = new Vector2(0.5f, 1f);
-            statusPanelRect.sizeDelta = new Vector2(0f, 64f);
-            statusPanelRect.anchoredPosition = new Vector2(0f, -118f);
+            statusPanelRect.sizeDelta = new Vector2(0f, 68f);
+            statusPanelRect.anchoredPosition = new Vector2(0f, -122f);
 
-            TextMeshProUGUI statusFeedText = CreateTmpText("StatusFeedText", statusPanel.transform, font, "Bölüm 1 Başladı!", 24f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+            TextMeshProUGUI statusFeedText = CreateTmpText("StatusFeedText", statusPanel.transform, font, "Dalga 1", 34f, new Color(1.00f, 0.98f, 0.92f, 1f), FontStyles.Bold, TextAlignmentOptions.Center);
             statusFeedText.enableAutoSizing = true;
             statusFeedText.fontSizeMin = 22f;
-            statusFeedText.fontSizeMax = 26f;
+            statusFeedText.fontSizeMax = 38f;
+            statusFeedText.outlineWidth = 0.26f;
+            statusFeedText.outlineColor = new Color32(20, 12, 6, 255);
             StretchFull(statusFeedText.rectTransform);
             statusPanel.SetActive(false);
 
@@ -1510,7 +1538,10 @@ namespace AvianBastion.EditorTools
             bannerRect.offsetMin = Vector2.zero;
             bannerRect.offsetMax = Vector2.zero;
 
-            TextMeshProUGUI discoveryBannerText = CreateTmpText("DiscoveryBannerText", discoveryBanner.transform, font, "YENİ TÜR KEŞFEDİLDİ!", 38f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+            TextMeshProUGUI discoveryBannerText = CreateTmpText("DiscoveryBannerText", discoveryBanner.transform, font, "YENİ TÜR KEŞFEDİLDİ!", 36f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+            discoveryBannerText.enableAutoSizing = true;
+            discoveryBannerText.fontSizeMin = 20f;
+            discoveryBannerText.fontSizeMax = 38f;
             RectTransform bannerTextRect = discoveryBannerText.rectTransform;
             bannerTextRect.anchorMin = new Vector2(0.05f, 0.1f);
             bannerTextRect.anchorMax = new Vector2(0.95f, 0.9f);
@@ -1527,7 +1558,10 @@ namespace AvianBastion.EditorTools
             energyBgRect.offsetMax = Vector2.zero;
 
             Image energyBarFill = CreateHorizontalFillImage("EnergyBarFill", energyBarBg.transform, uiArt.ProgressBarFill, new Color(0.24f, 0.76f, 0.98f, 1f), 0.8f, new Vector2(10f, 8f), new Vector2(-10f, -7f));
-            TextMeshProUGUI energyText = CreateTmpText("EnergyText", energyBarBg.transform, font, "ENERJİ 80/100", 28f, CreamLight, FontStyles.Bold, TextAlignmentOptions.Center);
+            TextMeshProUGUI energyText = CreateTmpText("EnergyText", energyBarBg.transform, font, "ENERJİ 80/100", 26f, CreamLight, FontStyles.Bold, TextAlignmentOptions.Center);
+            energyText.enableAutoSizing = true;
+            energyText.fontSizeMin = 15f;
+            energyText.fontSizeMax = 26f;
             StretchFull(energyText.rectTransform);
 
             Button hatchButton = CreateDoodleButton("HatchButton", combatHudRoot.transform, uiArt.WoodButton, font, "KULUÇKA (-20)", 44f, InkBrown, out TextMeshProUGUI hatchButtonLabel);
@@ -1597,6 +1631,60 @@ namespace AvianBastion.EditorTools
 
             gameOverOverlay.SetActive(false);
 
+            // === B2. DEDICATED PAUSE MODAL CANVAS (sortingOrder = 200) ===
+            GameObject pauseCanvasObj = CreateOverlayCanvas("PauseCanvas", sortingOrder: 200);
+            Canvas pauseCanvas = pauseCanvasObj.GetComponent<Canvas>();
+
+            GameObject pauseOverlay = new GameObject("PauseModal");
+            pauseOverlay.transform.SetParent(pauseCanvasObj.transform, false);
+            CanvasGroup pauseCanvasGroup = pauseOverlay.AddComponent<CanvasGroup>();
+            Image pauseDimBg = pauseOverlay.AddComponent<Image>();
+            pauseDimBg.color = new Color32(0, 0, 0, 0xD4);
+            StretchFull(pauseDimBg.rectTransform);
+
+            GameObject pauseCard = CreateSlicedImage("PauseCard", pauseOverlay.transform, uiArt.ParchmentCard, Color.white);
+            RectTransform pauseCardRect = pauseCard.GetComponent<RectTransform>();
+            pauseCardRect.anchorMin = new Vector2(0.10f, 0.28f);
+            pauseCardRect.anchorMax = new Vector2(0.90f, 0.72f);
+            pauseCardRect.offsetMin = Vector2.zero;
+            pauseCardRect.offsetMax = Vector2.zero;
+
+            GameObject pauseHeader = CreateSlicedImage("PauseHeader", pauseCard.transform, uiArt.WoodButton, Color.white);
+            RectTransform pauseHeaderRect = pauseHeader.GetComponent<RectTransform>();
+            pauseHeaderRect.anchorMin = new Vector2(0.08f, 0.77f);
+            pauseHeaderRect.anchorMax = new Vector2(0.92f, 0.94f);
+            pauseHeaderRect.offsetMin = Vector2.zero;
+            pauseHeaderRect.offsetMax = Vector2.zero;
+
+            TextMeshProUGUI pauseTitle = CreateTmpText("PauseTitle", pauseHeader.transform, font, "DURAKLATILDI", 48f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+            pauseTitle.enableAutoSizing = true;
+            pauseTitle.fontSizeMin = 24f;
+            pauseTitle.fontSizeMax = 48f;
+            StretchFull(pauseTitle.rectTransform);
+
+            Button pauseResumeBtn = CreateDoodleButton("PauseResumeButton", pauseCard.transform, uiArt.WoodButton, font, "DEVAM ET", 36f, InkBrown, out _);
+            RectTransform prRect = pauseResumeBtn.GetComponent<RectTransform>();
+            prRect.anchorMin = new Vector2(0.10f, 0.53f);
+            prRect.anchorMax = new Vector2(0.90f, 0.71f);
+            prRect.offsetMin = Vector2.zero;
+            prRect.offsetMax = Vector2.zero;
+
+            Button pauseRestartBtn = CreateDoodleButton("PauseRestartButton", pauseCard.transform, uiArt.WoodButton, font, "YENİDEN BAŞLAT", 34f, InkBrown, out _);
+            RectTransform prsRect = pauseRestartBtn.GetComponent<RectTransform>();
+            prsRect.anchorMin = new Vector2(0.10f, 0.31f);
+            prsRect.anchorMax = new Vector2(0.90f, 0.49f);
+            prsRect.offsetMin = Vector2.zero;
+            prsRect.offsetMax = Vector2.zero;
+
+            Button pauseHubBtn = CreateDoodleButton("PauseMainHubButton", pauseCard.transform, uiArt.WoodButton, font, "ANA MENÜ / KUŞHANE", 32f, InkBrown, out _);
+            RectTransform phRect = pauseHubBtn.GetComponent<RectTransform>();
+            phRect.anchorMin = new Vector2(0.10f, 0.09f);
+            phRect.anchorMax = new Vector2(0.90f, 0.27f);
+            phRect.offsetMin = Vector2.zero;
+            phRect.offsetMax = Vector2.zero;
+
+            pauseOverlay.SetActive(false);
+
             // === C. DEDICATED STAGE VICTORY CANVAS (sortingOrder = 200) ===
             StageVictoryUI stageVictoryUI = BuildStageVictoryModal(uiArt);
 
@@ -1624,7 +1712,7 @@ namespace AvianBastion.EditorTools
                 combatHudRoot,
                 hatchButton,
                 hatchButtonLabel,
-                returnHubBtn,
+                null,
                 restartButton,
                 gameOverHubButton,
                 playerLevelText,
@@ -1645,6 +1733,7 @@ namespace AvianBastion.EditorTools
                 gameOverSummaryText);
             hudController.ConfigureSoundToggle(combatSoundToggleBtn, combatSoundToggleIcon, uiArt.IconSoundOn, uiArt.IconSoundOff);
             hudController.ConfigureTopHud(topRect);
+            hudController.ConfigurePauseModal(pauseBtn, pauseCanvas, pauseOverlay, pauseCanvasGroup, pauseResumeBtn, pauseRestartBtn, pauseHubBtn);
             EditorUtility.SetDirty(hudController);
 
             experienceManager.ConfigureReferences(
@@ -1718,13 +1807,17 @@ namespace AvianBastion.EditorTools
             bannerRect.offsetMin = Vector2.zero;
             bannerRect.offsetMax = Vector2.zero;
 
-            TextMeshProUGUI titleText = CreateTmpText("VictoryTitle", banner.transform, font, "BÖLÜM 1 TAMAMLANDI!", 54f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+            TextMeshProUGUI titleText = CreateTmpText("VictoryTitle", banner.transform, font, "BÖLÜM 1 TAMAMLANDI!", 48f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
             titleText.enableAutoSizing = true;
-            titleText.fontSizeMin = 38f;
-            titleText.fontSizeMax = 56f;
+            titleText.fontSizeMin = 22f;
+            titleText.fontSizeMax = 50f;
+            titleText.margin = new Vector4(14f, 6f, 14f, 6f);
             StretchFull(titleText.rectTransform);
 
-            TextMeshProUGUI rewardText = CreateTmpText("RewardSummary", card.transform, font, "KAZANILAN KEHRİBAR: +90", 38f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+            TextMeshProUGUI rewardText = CreateTmpText("RewardSummary", card.transform, font, "KAZANILAN KEHRİBAR: +90", 36f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+            rewardText.enableAutoSizing = true;
+            rewardText.fontSizeMin = 20f;
+            rewardText.fontSizeMax = 38f;
             RectTransform rewardRect = rewardText.rectTransform;
             rewardRect.anchorMin = new Vector2(0.06f, 0.36f);
             rewardRect.anchorMax = new Vector2(0.94f, 0.72f);
@@ -1796,15 +1889,15 @@ namespace AvianBastion.EditorTools
             eraText.fontSizeMin = 18f;
             eraText.fontSizeMax = 28f;
             RectTransform eraRect = eraText.rectTransform;
-            eraRect.anchorMin = new Vector2(0.025f, 0.10f);
-            eraRect.anchorMax = new Vector2(0.435f, 0.90f);
+            eraRect.anchorMin = new Vector2(0.030f, 0.10f);
+            eraRect.anchorMax = new Vector2(0.515f, 0.90f);
             eraRect.offsetMin = Vector2.zero;
             eraRect.offsetMax = Vector2.zero;
 
             GameObject amberBadge = CreateSlicedImage("AmberGoldBadge", topBar.transform, hubBtnSprite, Color.white);
             RectTransform amberBadgeRect = amberBadge.GetComponent<RectTransform>();
-            amberBadgeRect.anchorMin = new Vector2(0.445f, 0.14f);
-            amberBadgeRect.anchorMax = new Vector2(0.718f, 0.86f);
+            amberBadgeRect.anchorMin = new Vector2(0.530f, 0.14f);
+            amberBadgeRect.anchorMax = new Vector2(0.860f, 0.86f);
             amberBadgeRect.offsetMin = Vector2.zero;
             amberBadgeRect.offsetMax = Vector2.zero;
 
@@ -1812,24 +1905,15 @@ namespace AvianBastion.EditorTools
             amberText.enableAutoSizing = true;
             amberText.fontSizeMin = 18f;
             amberText.fontSizeMax = 28f;
+            amberText.margin = new Vector4(10f, 4f, 10f, 4f);
             StretchFull(amberText.rectTransform);
 
             Button hubSoundToggleBtn = CreateDoodleIconButton("HubSoundToggleButton", topBar.transform, hubBtnSprite, uiArt.IconSoundOn, out Image hubSoundToggleIcon);
             RectTransform hubSoundRect = hubSoundToggleBtn.GetComponent<RectTransform>();
-            hubSoundRect.anchorMin = new Vector2(0.728f, 0.14f);
-            hubSoundRect.anchorMax = new Vector2(0.808f, 0.86f);
+            hubSoundRect.anchorMin = new Vector2(0.875f, 0.14f);
+            hubSoundRect.anchorMax = new Vector2(0.975f, 0.86f);
             hubSoundRect.offsetMin = Vector2.zero;
             hubSoundRect.offsetMax = Vector2.zero;
-
-            Button hubResetBtn = CreateDoodleButton("HubResetProgressButton", topBar.transform, hubBtnSprite, font, "SIFIRLA", 22f, InkBrown, out TextMeshProUGUI hubResetLbl);
-            hubResetLbl.enableAutoSizing = true;
-            hubResetLbl.fontSizeMin = 16f;
-            hubResetLbl.fontSizeMax = 23f;
-            RectTransform hubResetRect = hubResetBtn.GetComponent<RectTransform>();
-            hubResetRect.anchorMin = new Vector2(0.818f, 0.14f);
-            hubResetRect.anchorMax = new Vector2(0.978f, 0.86f);
-            hubResetRect.offsetMin = Vector2.zero;
-            hubResetRect.offsetMax = Vector2.zero;
 
             // === 1. HOME VIEW (Hand-Drawn Sacred Oak Sanctuary + Animated Perched Birds + Clean Parchment UI) ===
             GameObject homeView = new GameObject("HomeView");
@@ -1876,32 +1960,32 @@ namespace AvianBastion.EditorTools
             parchmentRect.offsetMin = Vector2.zero;
             parchmentRect.offsetMax = Vector2.zero;
 
-            // Stage & Stats ink typography directly on the hand-drawn parchment (no boxy signboard!)
-            TextMeshProUGUI stageInfoText = CreateTmpText("StageInfoText", parchmentArea.transform, font, "KADİM ORMAN • BÖLÜM 1 + BOSS • +35 KEHRİBAR", 27f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+            // Stage & Stats ink typography directly on the hand-drawn parchment (clean, uncluttered)
+            TextMeshProUGUI stageInfoText = CreateTmpText("StageInfoText", parchmentArea.transform, font, "BÖLÜM 1  •  +35 KEHRİBAR", 28f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
             stageInfoText.enableAutoSizing = true;
             stageInfoText.fontSizeMin = 20f;
-            stageInfoText.fontSizeMax = 28f;
+            stageInfoText.fontSizeMax = 29f;
             RectTransform stInfoRect = stageInfoText.rectTransform;
-            stInfoRect.anchorMin = new Vector2(0.02f, 0.895f);
-            stInfoRect.anchorMax = new Vector2(0.98f, 0.995f);
+            stInfoRect.anchorMin = new Vector2(0.02f, 0.875f);
+            stInfoRect.anchorMax = new Vector2(0.98f, 0.985f);
             stInfoRect.offsetMin = Vector2.zero;
             stInfoRect.offsetMax = Vector2.zero;
 
-            TextMeshProUGUI treeStatsSummaryText = CreateTmpText("TreeStatsSummary", parchmentArea.transform, font, "Kuşlar: 1/6 • Ağaç Canı: 90 • Kuluçka: +%0", 22f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.Center);
+            TextMeshProUGUI treeStatsSummaryText = CreateTmpText("TreeStatsSummary", parchmentArea.transform, font, "Kuşlar 1/6  •  Can 90", 22f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.Center);
             treeStatsSummaryText.enableAutoSizing = true;
             treeStatsSummaryText.fontSizeMin = 17f;
-            treeStatsSummaryText.fontSizeMax = 23f;
+            treeStatsSummaryText.fontSizeMax = 24f;
             RectTransform statsRect = treeStatsSummaryText.rectTransform;
-            statsRect.anchorMin = new Vector2(0.02f, 0.812f);
-            statsRect.anchorMax = new Vector2(0.98f, 0.895f);
+            statsRect.anchorMin = new Vector2(0.02f, 0.785f);
+            statsRect.anchorMax = new Vector2(0.98f, 0.875f);
             statsRect.offsetMin = Vector2.zero;
             statsRect.offsetMax = Vector2.zero;
 
             // Tactical 2-Bird Squad Preview Strip (hand-drawn parchment panel, Color.white)
             GameObject squadStrip = CreateSlicedImage("HomeSquadStrip", parchmentArea.transform, hubCardSprite, Color.white);
             RectTransform squadStripRect = squadStrip.GetComponent<RectTransform>();
-            squadStripRect.anchorMin = new Vector2(0.01f, 0.600f);
-            squadStripRect.anchorMax = new Vector2(0.99f, 0.798f);
+            squadStripRect.anchorMin = new Vector2(0.01f, 0.530f);
+            squadStripRect.anchorMax = new Vector2(0.99f, 0.765f);
             squadStripRect.offsetMin = Vector2.zero;
             squadStripRect.offsetMax = Vector2.zero;
 
@@ -1927,7 +2011,7 @@ namespace AvianBastion.EditorTools
             sq2Rect.offsetMin = Vector2.zero;
             sq2Rect.offsetMax = Vector2.zero;
 
-            TextMeshProUGUI homeSquadSummaryText = CreateTmpText("HomeSquadSummary", squadStrip.transform, font, "KADRO: Kızılgerdan (1/2)\n2. KUŞU AÇ & TAKIM KUR", 22f, InkBrown, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI homeSquadSummaryText = CreateTmpText("HomeSquadSummary", squadStrip.transform, font, "Kızılgerdan (1/2)\n2. Kuşu Seç", 22f, InkBrown, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             homeSquadSummaryText.enableAutoSizing = true;
             homeSquadSummaryText.fontSizeMin = 16f;
             homeSquadSummaryText.fontSizeMax = 24f;
@@ -1937,67 +2021,57 @@ namespace AvianBastion.EditorTools
             sqSumRect.offsetMin = Vector2.zero;
             sqSumRect.offsetMax = Vector2.zero;
 
-            Button openSquadSelectBtn = CreateDoodleButton("OpenSquadSelectButton", squadStrip.transform, hubBtnSprite, font, "KADRO SEÇ\n(2 KUŞ)", 22f, InkBrown, out TextMeshProUGUI openSqLbl);
+            Button openSquadSelectBtn = CreateDoodleButton("OpenSquadSelectButton", squadStrip.transform, hubBtnSprite, font, "KADRO", 24f, InkBrown, out TextMeshProUGUI openSqLbl);
             openSqLbl.enableAutoSizing = true;
             openSqLbl.fontSizeMin = 16f;
-            openSqLbl.fontSizeMax = 23f;
+            openSqLbl.fontSizeMax = 26f;
             RectTransform openSqRect = openSquadSelectBtn.GetComponent<RectTransform>();
-            openSqRect.anchorMin = new Vector2(0.710f, 0.12f);
+            openSqRect.anchorMin = new Vector2(0.715f, 0.12f);
             openSqRect.anchorMax = new Vector2(0.980f, 0.88f);
             openSqRect.offsetMin = Vector2.zero;
             openSqRect.offsetMax = Vector2.zero;
 
             // Primary Battle CTA Button (Hand-Drawn Wood Button, Color.white, #2B1810 ink)
-            Button startStageBtn = CreateDoodleButton("StartStageButton", parchmentArea.transform, hubBtnSprite, font, "BÖLÜM 1 - SAVAŞA GİR", 38f, InkBrown, out TextMeshProUGUI startStageBtnLabel);
+            Button startStageBtn = CreateDoodleButton("StartStageButton", parchmentArea.transform, hubBtnSprite, font, "BÖLÜM 1 • SAVAŞ", 38f, InkBrown, out TextMeshProUGUI startStageBtnLabel);
             startStageBtnLabel.enableAutoSizing = true;
             startStageBtnLabel.fontSizeMin = 26f;
-            startStageBtnLabel.fontSizeMax = 38f;
+            startStageBtnLabel.fontSizeMax = 40f;
             RectTransform startRect = startStageBtn.GetComponent<RectTransform>();
-            startRect.anchorMin = new Vector2(0.01f, 0.395f);
-            startRect.anchorMax = new Vector2(0.99f, 0.580f);
+            startRect.anchorMin = new Vector2(0.01f, 0.275f);
+            startRect.anchorMax = new Vector2(0.99f, 0.500f);
             startRect.offsetMin = Vector2.zero;
             startRect.offsetMax = Vector2.zero;
 
-            // 4 Hand-Drawn Wooden Navigation Buttons (2x2 grid, Color.white, #2B1810 ink)
-            Button openAviaryBtn = CreateDoodleButton("OpenAviaryButton", parchmentArea.transform, hubBtnSprite, font, "KUŞHANE", 28f, InkBrown, out TextMeshProUGUI aviaryBtnLbl);
+            // 3 Evenly Spaced Hand-Drawn Wooden Navigation Buttons (KUŞHANE, YOL HARİTASI, AĞACI GELİŞTİR)
+            Button openAviaryBtn = CreateDoodleButton("OpenAviaryButton", parchmentArea.transform, hubBtnSprite, font, "KUŞHANE", 26f, InkBrown, out TextMeshProUGUI aviaryBtnLbl);
             aviaryBtnLbl.enableAutoSizing = true;
-            aviaryBtnLbl.fontSizeMin = 22f;
-            aviaryBtnLbl.fontSizeMax = 30f;
+            aviaryBtnLbl.fontSizeMin = 18f;
+            aviaryBtnLbl.fontSizeMax = 28f;
             RectTransform aviaryBtnRect = openAviaryBtn.GetComponent<RectTransform>();
-            aviaryBtnRect.anchorMin = new Vector2(0.01f, 0.205f);
-            aviaryBtnRect.anchorMax = new Vector2(0.49f, 0.375f);
+            aviaryBtnRect.anchorMin = new Vector2(0.010f, 0.025f);
+            aviaryBtnRect.anchorMax = new Vector2(0.323f, 0.240f);
             aviaryBtnRect.offsetMin = Vector2.zero;
             aviaryBtnRect.offsetMax = Vector2.zero;
 
-            Button openCampaignMapBtn = CreateDoodleButton("OpenCampaignMapButton", parchmentArea.transform, hubBtnSprite, font, "YOL HARİTASI", 28f, InkBrown, out TextMeshProUGUI mapBtnLbl);
+            Button openCampaignMapBtn = CreateDoodleButton("OpenCampaignMapButton", parchmentArea.transform, hubBtnSprite, font, "YOL\nHARİTASI", 24f, InkBrown, out TextMeshProUGUI mapBtnLbl);
             mapBtnLbl.enableAutoSizing = true;
-            mapBtnLbl.fontSizeMin = 22f;
-            mapBtnLbl.fontSizeMax = 30f;
+            mapBtnLbl.fontSizeMin = 17f;
+            mapBtnLbl.fontSizeMax = 26f;
             RectTransform mapBtnRect = openCampaignMapBtn.GetComponent<RectTransform>();
-            mapBtnRect.anchorMin = new Vector2(0.51f, 0.205f);
-            mapBtnRect.anchorMax = new Vector2(0.99f, 0.375f);
+            mapBtnRect.anchorMin = new Vector2(0.340f, 0.025f);
+            mapBtnRect.anchorMax = new Vector2(0.660f, 0.240f);
             mapBtnRect.offsetMin = Vector2.zero;
             mapBtnRect.offsetMax = Vector2.zero;
 
-            Button openUpgradesBtn = CreateDoodleButton("OpenUpgradesButton", parchmentArea.transform, hubBtnSprite, font, "AĞACI GELİŞTİR", 26f, InkBrown, out TextMeshProUGUI upgBtnLbl);
+            Button openUpgradesBtn = CreateDoodleButton("OpenUpgradesButton", parchmentArea.transform, hubBtnSprite, font, "AĞACI\nGELİŞTİR", 24f, InkBrown, out TextMeshProUGUI upgBtnLbl);
             upgBtnLbl.enableAutoSizing = true;
-            upgBtnLbl.fontSizeMin = 20f;
-            upgBtnLbl.fontSizeMax = 28f;
+            upgBtnLbl.fontSizeMin = 17f;
+            upgBtnLbl.fontSizeMax = 26f;
             RectTransform upgBtnRect = openUpgradesBtn.GetComponent<RectTransform>();
-            upgBtnRect.anchorMin = new Vector2(0.01f, 0.015f);
-            upgBtnRect.anchorMax = new Vector2(0.49f, 0.185f);
+            upgBtnRect.anchorMin = new Vector2(0.677f, 0.025f);
+            upgBtnRect.anchorMax = new Vector2(0.990f, 0.240f);
             upgBtnRect.offsetMin = Vector2.zero;
             upgBtnRect.offsetMax = Vector2.zero;
-
-            Button openEncyclopediaBtn = CreateDoodleButton("OpenEncyclopediaButton", parchmentArea.transform, hubBtnSprite, font, "ANSİKLOPEDİ", 26f, InkBrown, out TextMeshProUGUI encBtnLbl);
-            encBtnLbl.enableAutoSizing = true;
-            encBtnLbl.fontSizeMin = 20f;
-            encBtnLbl.fontSizeMax = 28f;
-            RectTransform encBtnRect = openEncyclopediaBtn.GetComponent<RectTransform>();
-            encBtnRect.anchorMin = new Vector2(0.51f, 0.015f);
-            encBtnRect.anchorMax = new Vector2(0.99f, 0.185f);
-            encBtnRect.offsetMin = Vector2.zero;
-            encBtnRect.offsetMax = Vector2.zero;
 
             // === 1A. KADRO SEÇİMİ (2 KUŞ) VIEW — Pre-Match Tactical Squad Loadout ===
             GameObject squadSelectView = CreateSlicedImage("SquadSelectView", hubRoot.transform, hubCardSprite, Color.white);
@@ -2017,7 +2091,7 @@ namespace AvianBastion.EditorTools
             sqHeaderRect.offsetMin = Vector2.zero;
             sqHeaderRect.offsetMax = Vector2.zero;
 
-            TextMeshProUGUI squadSubHint = CreateTmpText("SquadSelectHint", squadSelectView.transform, font, "Maçta kuluçkalanacak 2 kuşu seç! Seçtiğin ikilinin özel HİBRİT tarifi aktif olur.", 24f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.Center);
+            TextMeshProUGUI squadSubHint = CreateTmpText("SquadSelectHint", squadSelectView.transform, font, "2 kuş seç • İkili hibrit aktif olur", 24f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.Center);
             squadSubHint.enableAutoSizing = true;
             squadSubHint.fontSizeMin = 18f;
             squadSubHint.fontSizeMax = 24f;
@@ -2422,10 +2496,12 @@ namespace AvianBastion.EditorTools
                 aviaryEntries.Add(new MainHubUI.AviaryEntryView
                 {
                     rootObject = card,
+                    cardBackground = card.GetComponent<Image>(),
                     iconImage = iconImg,
                     titleText = birdTitle,
                     abilityText = birdAbility,
                     unlockButton = unlockBtn,
+                    unlockButtonImage = unlockBtn.GetComponent<Image>(),
                     unlockButtonLabel = unlockLbl
                 });
             }
@@ -2514,191 +2590,6 @@ namespace AvianBastion.EditorTools
             closeUpgRect.offsetMax = Vector2.zero;
             upgradeView.SetActive(false);
 
-            // === 3. KUŞ ANSİKLOPEDİSİ VIEW (56pt header, 40pt titles, 34pt stats!) ===
-            GameObject encyclopediaView = CreateSlicedImage("EncyclopediaView", hubRoot.transform, hubCardSprite, Color.white);
-            RectTransform encViewRect = encyclopediaView.GetComponent<RectTransform>();
-            encViewRect.anchorMin = new Vector2(0.02f, 0.02f);
-            encViewRect.anchorMax = new Vector2(0.98f, 0.902f);
-            encViewRect.offsetMin = Vector2.zero;
-            encViewRect.offsetMax = Vector2.zero;
-
-            TextMeshProUGUI encHeader = CreateTmpText("EncyclopediaHeader", encyclopediaView.transform, font, "ANSİKLOPEDİ (0/6)", 54f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
-            encHeader.enableAutoSizing = true;
-            encHeader.fontSizeMin = 42f;
-            encHeader.fontSizeMax = 56f;
-            RectTransform encHeaderRect = encHeader.rectTransform;
-            encHeaderRect.anchorMin = new Vector2(0.04f, 0.89f);
-            encHeaderRect.anchorMax = new Vector2(0.96f, 0.978f);
-            encHeaderRect.offsetMin = Vector2.zero;
-            encHeaderRect.offsetMax = Vector2.zero;
-
-            GameObject scrollObj = new GameObject("EncyclopediaScrollView");
-            scrollObj.transform.SetParent(encyclopediaView.transform, false);
-            RectTransform scrollRectTransform = scrollObj.AddComponent<RectTransform>();
-            scrollRectTransform.anchorMin = new Vector2(0.03f, 0.135f);
-            scrollRectTransform.anchorMax = new Vector2(0.97f, 0.880f);
-            scrollRectTransform.offsetMin = Vector2.zero;
-            scrollRectTransform.offsetMax = Vector2.zero;
-
-            ScrollRect scrollRect = scrollObj.AddComponent<ScrollRect>();
-            scrollRect.horizontal = false;
-            scrollRect.vertical = true;
-            scrollRect.movementType = ScrollRect.MovementType.Elastic;
-            scrollRect.scrollSensitivity = 35f;
-
-            GameObject viewport = new GameObject("Viewport");
-            viewport.transform.SetParent(scrollObj.transform, false);
-            RectTransform vpRect = viewport.AddComponent<RectTransform>();
-            StretchFull(vpRect);
-            Image vpImg = viewport.AddComponent<Image>();
-            vpImg.sprite = solidWhiteSprite;
-            vpImg.color = new Color(0f, 0f, 0f, 0f);
-            viewport.AddComponent<RectMask2D>();
-            scrollRect.viewport = vpRect;
-
-            GameObject content = new GameObject("Content");
-            content.transform.SetParent(viewport.transform, false);
-            RectTransform contentRect = content.AddComponent<RectTransform>();
-            contentRect.anchorMin = new Vector2(0f, 1f);
-            contentRect.anchorMax = new Vector2(1f, 1f);
-            contentRect.pivot = new Vector2(0.5f, 1f);
-            contentRect.offsetMin = Vector2.zero;
-            contentRect.offsetMax = Vector2.zero;
-
-            VerticalLayoutGroup vlg = content.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(14, 14, 14, 14);
-            vlg.spacing = 16f;
-            vlg.childControlWidth = true;
-            vlg.childControlHeight = false;
-            vlg.childForceExpandWidth = true;
-            vlg.childForceExpandHeight = false;
-
-            ContentSizeFitter csf = content.AddComponent<ContentSizeFitter>();
-            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            scrollRect.content = contentRect;
-
-            List<MainHubUI.EncyclopediaEntryView> encEntries = new List<MainHubUI.EncyclopediaEntryView>();
-            for (int i = 0; i < 24; i++)
-            {
-                GameObject row = CreateSlicedImage($"BirdEntry_{i}", content.transform, uiArt.ParchmentCard, Color.white);
-                RectTransform rowRect = row.GetComponent<RectTransform>();
-                rowRect.sizeDelta = new Vector2(0f, 196f);
-
-                GameObject iconObj = new GameObject("BirdIcon");
-                iconObj.transform.SetParent(row.transform, false);
-                Image iconImg = iconObj.AddComponent<Image>();
-                iconImg.preserveAspect = true;
-                iconImg.raycastTarget = false;
-                RectTransform iconRect = iconImg.rectTransform;
-                iconRect.anchorMin = new Vector2(0.025f, 0.12f);
-                iconRect.anchorMax = new Vector2(0.21f, 0.88f);
-                iconRect.offsetMin = Vector2.zero;
-                iconRect.offsetMax = Vector2.zero;
-
-                TextMeshProUGUI entryTitle = CreateTmpText("EntryTitle", row.transform, font, "KUŞ ADI", 42f, InkBrown, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
-                entryTitle.enableAutoSizing = true;
-                entryTitle.fontSizeMin = 34f;
-                entryTitle.fontSizeMax = 44f;
-                RectTransform etRect = entryTitle.rectTransform;
-                etRect.anchorMin = new Vector2(0.23f, 0.54f);
-                etRect.anchorMax = new Vector2(0.96f, 0.90f);
-                etRect.offsetMin = Vector2.zero;
-                etRect.offsetMax = Vector2.zero;
-
-                TextMeshProUGUI entryDesc = CreateTmpText("EntrySubtitle", row.transform, font, "ATEŞ • HASAR 12", 34f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
-                entryDesc.enableAutoSizing = true;
-                entryDesc.fontSizeMin = 28f;
-                entryDesc.fontSizeMax = 36f;
-                RectTransform edRect = entryDesc.rectTransform;
-                edRect.anchorMin = new Vector2(0.23f, 0.12f);
-                edRect.anchorMax = new Vector2(0.96f, 0.52f);
-                edRect.offsetMin = Vector2.zero;
-                edRect.offsetMax = Vector2.zero;
-
-                encEntries.Add(new MainHubUI.EncyclopediaEntryView
-                {
-                    rootObject = row,
-                    iconImage = iconImg,
-                    titleText = entryTitle,
-                    subtitleText = entryDesc
-                });
-            }
-
-            Button closeEncyclopediaBtn = CreateDoodleButton("CloseEncyclopediaButton", encyclopediaView.transform, hubBtnSprite, font, "GERİ DÖN", 44f, InkBrown, out _);
-            RectTransform closeEncRect = closeEncyclopediaBtn.GetComponent<RectTransform>();
-            closeEncRect.anchorMin = new Vector2(0.18f, 0.025f);
-            closeEncRect.anchorMax = new Vector2(0.82f, 0.120f);
-            closeEncRect.offsetMin = Vector2.zero;
-            closeEncRect.offsetMax = Vector2.zero;
-            encyclopediaView.SetActive(false);
-
-            // === 4. FULL PROGRESS RESET CONFIRMATION MODAL ("Tüm ilerleme silinsin mi?") ===
-            GameObject resetConfirmModal = new GameObject("ResetConfirmModal");
-            resetConfirmModal.transform.SetParent(hubRoot.transform, false);
-            Image resetDim = resetConfirmModal.AddComponent<Image>();
-            resetDim.color = new Color32(0, 0, 0, 0xD4);
-            StretchFull(resetDim.rectTransform);
-
-            GameObject resetCard = CreateSlicedImage("ResetConfirmCard", resetConfirmModal.transform, hubCardSprite, Color.white);
-            RectTransform resetCardRect = resetCard.GetComponent<RectTransform>();
-            resetCardRect.anchorMin = new Vector2(0.08f, 0.32f);
-            resetCardRect.anchorMax = new Vector2(0.92f, 0.68f);
-            resetCardRect.offsetMin = Vector2.zero;
-            resetCardRect.offsetMax = Vector2.zero;
-
-            GameObject resetHeader = CreateSlicedImage("ResetConfirmHeader", resetCard.transform, hubBtnSprite, Color.white);
-            RectTransform resetHeaderRect = resetHeader.GetComponent<RectTransform>();
-            resetHeaderRect.anchorMin = new Vector2(0.06f, 0.74f);
-            resetHeaderRect.anchorMax = new Vector2(0.94f, 0.94f);
-            resetHeaderRect.offsetMin = Vector2.zero;
-            resetHeaderRect.offsetMax = Vector2.zero;
-
-            TextMeshProUGUI resetTitle = CreateTmpText("ResetConfirmTitle", resetHeader.transform, font, "İLERLEMEYİ SIFIRLA", 42f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
-            resetTitle.enableAutoSizing = true;
-            resetTitle.fontSizeMin = 30f;
-            resetTitle.fontSizeMax = 44f;
-            StretchFull(resetTitle.rectTransform);
-
-            TextMeshProUGUI resetPrompt = CreateTmpText(
-                "ResetConfirmPrompt",
-                resetCard.transform,
-                font,
-                "Tüm ilerleme silinsin mi?\n\nBölüm 1, 0 Kehribar ve yalnızca Kızılgerdan açık başlangıç durumuna dönülecek.",
-                32f,
-                InkBrown,
-                FontStyles.Bold,
-                TextAlignmentOptions.Center);
-            resetPrompt.enableAutoSizing = true;
-            resetPrompt.fontSizeMin = 24f;
-            resetPrompt.fontSizeMax = 34f;
-            RectTransform resetPromptRect = resetPrompt.rectTransform;
-            resetPromptRect.anchorMin = new Vector2(0.06f, 0.34f);
-            resetPromptRect.anchorMax = new Vector2(0.94f, 0.72f);
-            resetPromptRect.offsetMin = Vector2.zero;
-            resetPromptRect.offsetMax = Vector2.zero;
-
-            Button resetYesBtn = CreateDoodleButton("ResetConfirmYesButton", resetCard.transform, hubBtnSprite, font, "EVET, SIFIRLA", 34f, InkBrown, out TextMeshProUGUI resetYesLbl);
-            resetYesLbl.enableAutoSizing = true;
-            resetYesLbl.fontSizeMin = 24f;
-            resetYesLbl.fontSizeMax = 36f;
-            RectTransform resetYesRect = resetYesBtn.GetComponent<RectTransform>();
-            resetYesRect.anchorMin = new Vector2(0.05f, 0.08f);
-            resetYesRect.anchorMax = new Vector2(0.49f, 0.30f);
-            resetYesRect.offsetMin = Vector2.zero;
-            resetYesRect.offsetMax = Vector2.zero;
-
-            Button resetNoBtn = CreateDoodleButton("ResetConfirmNoButton", resetCard.transform, hubBtnSprite, font, "VAZGEÇ", 34f, InkBrown, out TextMeshProUGUI resetNoLbl);
-            resetNoLbl.enableAutoSizing = true;
-            resetNoLbl.fontSizeMin = 24f;
-            resetNoLbl.fontSizeMax = 36f;
-            RectTransform resetNoRect = resetNoBtn.GetComponent<RectTransform>();
-            resetNoRect.anchorMin = new Vector2(0.51f, 0.08f);
-            resetNoRect.anchorMax = new Vector2(0.95f, 0.30f);
-            resetNoRect.offsetMin = Vector2.zero;
-            resetNoRect.offsetMax = Vector2.zero;
-
-            resetConfirmModal.SetActive(false);
-
             hubUI.ConfigureReferences(
                 stageManager,
                 metaProgression,
@@ -2715,7 +2606,6 @@ namespace AvianBastion.EditorTools
                 startStageBtnLabel,
                 openAviaryBtn,
                 openUpgradesBtn,
-                openEncyclopediaBtn,
                 perchBirdIcons,
                 aviaryView,
                 aviaryHeader,
@@ -2726,14 +2616,9 @@ namespace AvianBastion.EditorTools
                 hatchRow,
                 beehiveRow,
                 eraRow,
-                closeUpgradesBtn,
-                encyclopediaView,
-                encHeader,
-                encEntries,
-                closeEncyclopediaBtn);
+                closeUpgradesBtn);
             hubUI.ConfigureSoundToggle(hubSoundToggleBtn, hubSoundToggleIcon, uiArt.IconSoundOn, uiArt.IconSoundOff);
             hubUI.ConfigureExtendedUpgradeRows(thornRow, crystalRow, windTotemRow);
-            hubUI.ConfigureResetControls(hubResetBtn, resetConfirmModal, resetYesBtn, resetNoBtn);
             hubUI.ConfigureCampaignMap(openCampaignMapBtn, campaignMapView, mapHeader, mapScrollRect, campaignNodes, closeCampaignMapBtn);
             hubUI.ConfigureSquadLoadout(
                 openSquadSelectBtn,
@@ -2769,32 +2654,32 @@ namespace AvianBastion.EditorTools
             rowLayout.preferredHeight = 188f;
 
             // Bold 36pt Title + 30pt Punchy Detail
-            TextMeshProUGUI title = CreateTmpText("Title", row.transform, font, "YÜKSELTME", 36f, InkBrown, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI title = CreateTmpText("Title", row.transform, font, "YÜKSELTME", 34f, InkBrown, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             title.enableAutoSizing = true;
-            title.fontSizeMin = 24f;
-            title.fontSizeMax = 38f;
+            title.fontSizeMin = 18f;
+            title.fontSizeMax = 36f;
             RectTransform titleRect = title.rectTransform;
             titleRect.anchorMin = new Vector2(0f, 0.54f);
             titleRect.anchorMax = new Vector2(1f, 0.90f);
             titleRect.offsetMin = new Vector2(26f, 0f);
             titleRect.offsetMax = new Vector2(-315f, 0f);
 
-            TextMeshProUGUI detail = CreateTmpText("Detail", row.transform, font, "+25 MAKS CAN", 30f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI detail = CreateTmpText("Detail", row.transform, font, "+25 MAKS CAN", 28f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             detail.enableAutoSizing = true;
-            detail.fontSizeMin = 22f;
-            detail.fontSizeMax = 32f;
+            detail.fontSizeMin = 16f;
+            detail.fontSizeMax = 30f;
             RectTransform detailRect = detail.rectTransform;
             detailRect.anchorMin = new Vector2(0f, 0.12f);
             detailRect.anchorMax = new Vector2(1f, 0.52f);
             detailRect.offsetMin = new Vector2(28f, 0f);
             detailRect.offsetMax = new Vector2(-315f, 0f);
 
-            // Wide 275px Tactile Buy Button so "40 KEHRİBAR" fits crisp in 36-40pt Bold on ONE line!
-            Button buyBtn = CreateDoodleButton("BuyButton", row.transform, buttonSprite, font, "40 KEHRİBAR", 38f, buttonTextColor, out TextMeshProUGUI buyLabel);
+            // Wide 278px Tactile Buy Button so "40 KEHRİBAR" fits crisp on ONE line!
+            Button buyBtn = CreateDoodleButton("BuyButton", row.transform, buttonSprite, font, "40 KEHRİBAR", 34f, buttonTextColor, out TextMeshProUGUI buyLabel);
             buyLabel.textWrappingMode = TextWrappingModes.NoWrap;
             buyLabel.enableAutoSizing = true;
-            buyLabel.fontSizeMin = 28f;
-            buyLabel.fontSizeMax = 38f;
+            buyLabel.fontSizeMin = 18f;
+            buyLabel.fontSizeMax = 34f;
 
             RectTransform btnRect = buyBtn.GetComponent<RectTransform>();
             btnRect.anchorMin = new Vector2(1f, 0.14f);
@@ -2837,10 +2722,10 @@ namespace AvianBastion.EditorTools
             headerRect.offsetMin = Vector2.zero;
             headerRect.offsetMax = Vector2.zero;
 
-            TextMeshProUGUI headerText = CreateTmpText("LevelUpHeaderText", headerPanel.transform, font, "SEVİYE ATLADIN! (LVL 2)\nBİR GÜÇLENDİRME SEÇ", 54f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+            TextMeshProUGUI headerText = CreateTmpText("LevelUpHeaderText", headerPanel.transform, font, "SEVİYE ATLADIN! (LVL 2)\nBİR GÜÇLENDİRME SEÇ", 48f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
             headerText.enableAutoSizing = true;
-            headerText.fontSizeMin = 40f;
-            headerText.fontSizeMax = 54f;
+            headerText.fontSizeMin = 24f;
+            headerText.fontSizeMax = 50f;
             RectTransform headerTextRect = headerText.rectTransform;
             headerTextRect.anchorMin = new Vector2(0.04f, 0.08f);
             headerTextRect.anchorMax = new Vector2(0.96f, 0.92f);
@@ -2879,7 +2764,11 @@ namespace AvianBastion.EditorTools
                 catRect.offsetMin = Vector2.zero;
                 catRect.offsetMax = Vector2.zero;
 
-                TextMeshProUGUI catText = CreateTmpText("CategoryText", catStrip.transform, font, "ELEMENT", 26f, CreamLight, FontStyles.Bold, TextAlignmentOptions.Center);
+                TextMeshProUGUI catText = CreateTmpText("CategoryText", catStrip.transform, font, "ELEMENT", 24f, CreamLight, FontStyles.Bold, TextAlignmentOptions.Center);
+                catText.enableAutoSizing = true;
+                catText.fontSizeMin = 13f;
+                catText.fontSizeMax = 24f;
+                catText.margin = new Vector4(6f, 2f, 6f, 2f);
                 StretchFull(catText.rectTransform);
 
                 // Big Bird / Element Icon
@@ -2894,29 +2783,31 @@ namespace AvianBastion.EditorTools
                 iconRect.offsetMin = Vector2.zero;
                 iconRect.offsetMax = Vector2.zero;
 
-                // 42 pt Bold Card Title
-                TextMeshProUGUI cardTitle = CreateTmpText("TitleText", cardObj.transform, font, "GÜÇLENDİRME", 42f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+                // Crisp Auto-Sized Card Title
+                TextMeshProUGUI cardTitle = CreateTmpText("TitleText", cardObj.transform, font, "GÜÇLENDİRME", 36f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
                 cardTitle.enableAutoSizing = true;
-                cardTitle.fontSizeMin = 32f;
-                cardTitle.fontSizeMax = 44f;
+                cardTitle.fontSizeMin = 17f;
+                cardTitle.fontSizeMax = 38f;
+                cardTitle.margin = new Vector4(8f, 4f, 8f, 4f);
                 RectTransform titleRect = cardTitle.rectTransform;
                 titleRect.anchorMin = new Vector2(0.05f, 0.43f);
                 titleRect.anchorMax = new Vector2(0.95f, 0.58f);
                 titleRect.offsetMin = Vector2.zero;
                 titleRect.offsetMax = Vector2.zero;
 
-                // 36 pt Bold Punchy Description
-                TextMeshProUGUI cardDesc = CreateTmpText("DescriptionText", cardObj.transform, font, "+%30 HASAR", 36f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.Center);
+                // Crisp Auto-Sized Description
+                TextMeshProUGUI cardDesc = CreateTmpText("DescriptionText", cardObj.transform, font, "+%30 HASAR", 30f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.Center);
                 cardDesc.enableAutoSizing = true;
-                cardDesc.fontSizeMin = 28f;
-                cardDesc.fontSizeMax = 38f;
+                cardDesc.fontSizeMin = 15f;
+                cardDesc.fontSizeMax = 32f;
+                cardDesc.margin = new Vector4(8f, 4f, 8f, 4f);
                 RectTransform descRect = cardDesc.rectTransform;
                 descRect.anchorMin = new Vector2(0.06f, 0.17f);
                 descRect.anchorMax = new Vector2(0.94f, 0.42f);
                 descRect.offsetMin = Vector2.zero;
                 descRect.offsetMax = Vector2.zero;
 
-                // Tactile Wooden SEÇ Pill (40 pt Bold, #2B1810 ink)
+                // Tactile Wooden SEÇ Pill (Auto-sized, #2B1810 ink)
                 GameObject pickPill = CreateSlicedImage("SelectPill", cardObj.transform, uiArt.WoodButton, Color.white);
                 pickPill.GetComponent<Image>().raycastTarget = false;
                 RectTransform pillRect = pickPill.GetComponent<RectTransform>();
@@ -2925,7 +2816,10 @@ namespace AvianBastion.EditorTools
                 pillRect.offsetMin = Vector2.zero;
                 pillRect.offsetMax = Vector2.zero;
 
-                TextMeshProUGUI pillText = CreateTmpText("SelectLabel", pickPill.transform, font, "SEÇ", 40f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+                TextMeshProUGUI pillText = CreateTmpText("SelectLabel", pickPill.transform, font, "SEÇ", 36f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+                pillText.enableAutoSizing = true;
+                pillText.fontSizeMin = 18f;
+                pillText.fontSizeMax = 36f;
                 StretchFull(pillText.rectTransform);
 
                 slots[i] = new LevelUpUI.UpgradeCardSlotView
@@ -3017,13 +2911,14 @@ namespace AvianBastion.EditorTools
 
             labelComponent = CreateTmpText("Label", btnObj.transform, font, label, fontSize, textColor, FontStyles.Bold, TextAlignmentOptions.Center);
             labelComponent.enableAutoSizing = true;
-            labelComponent.fontSizeMin = 22f;
+            labelComponent.fontSizeMin = Mathf.Max(12f, Mathf.Min(18f, fontSize * 0.55f));
             labelComponent.fontSizeMax = fontSize;
+            labelComponent.margin = new Vector4(6f, 2f, 6f, 2f);
             RectTransform rect = labelComponent.rectTransform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(12f, 12f);
-            rect.offsetMax = new Vector2(-12f, -6f);
+            rect.offsetMin = new Vector2(14f, 10f);
+            rect.offsetMax = new Vector2(-14f, -8f);
 
             return button;
         }
@@ -3090,9 +2985,10 @@ namespace AvianBastion.EditorTools
             tmp.fontStyle = style;
             tmp.color = color;
             tmp.alignment = alignment;
-            tmp.lineSpacing = 8f;
+            tmp.lineSpacing = 4f;
+            tmp.margin = new Vector4(4f, 2f, 4f, 2f);
             tmp.textWrappingMode = TextWrappingModes.Normal;
-            tmp.overflowMode = TextOverflowModes.Overflow;
+            tmp.overflowMode = TextOverflowModes.Ellipsis;
             tmp.raycastTarget = false;
             return tmp;
         }

@@ -206,7 +206,7 @@ namespace AvianBastion.Core
                     levelUpUI.Hide();
                 }
 
-                if (stageManager == null || stageManager.IsCombatActive)
+                if (stageManager == null || (stageManager.IsCombatActive && !stageManager.IsPaused))
                 {
                     Time.timeScale = 1f;
                     Time.fixedDeltaTime = 0.02f;

@@ -67,6 +67,15 @@ namespace AvianBastion.UI
         [SerializeField] private CanvasGroup gameOverCanvasGroup;
         [SerializeField] private TextMeshProUGUI gameOverSummaryText;
 
+        [Header("Dedicated Pause Modal (sortingOrder = 200)")]
+        [SerializeField] private Button pauseButton;
+        [SerializeField] private Canvas pauseCanvas;
+        [SerializeField] private GameObject pausePanelRoot;
+        [SerializeField] private CanvasGroup pauseCanvasGroup;
+        [SerializeField] private Button pauseResumeButton;
+        [SerializeField] private Button pauseRestartButton;
+        [SerializeField] private Button pauseMainHubButton;
+
         private Coroutine _bannerRoutine;
         private Coroutine _statusRoutine;
         private int _currentStage = 1;
@@ -147,6 +156,24 @@ namespace AvianBastion.UI
             LockTopHudToTopEdge();
         }
 
+        public void ConfigurePauseModal(
+            Button openPauseBtn,
+            Canvas modalCanvas,
+            GameObject modalRoot,
+            CanvasGroup modalGroup,
+            Button resumeBtn,
+            Button restartBtn,
+            Button mainHubBtn)
+        {
+            pauseButton = openPauseBtn;
+            pauseCanvas = modalCanvas;
+            pausePanelRoot = modalRoot;
+            pauseCanvasGroup = modalGroup;
+            pauseResumeButton = resumeBtn;
+            pauseRestartButton = restartBtn;
+            pauseMainHubButton = mainHubBtn;
+        }
+
         private void LockTopHudToTopEdge()
         {
             if (topHudRect == null && combatHudRoot != null)
@@ -198,8 +225,37 @@ namespace AvianBastion.UI
             LockTopHudToTopEdge();
 
             if (discoveryBannerRoot != null) discoveryBannerRoot.SetActive(false);
-            if (statusFeedRoot != null) statusFeedRoot.SetActive(false);
+            if (statusFeedRoot != null)
+            {
+                // Keep wave/status notifications clean floating text with no wooden/parchment frame behind them.
+                Image statusBg = statusFeedRoot.GetComponent<Image>();
+                if (statusBg != null) statusBg.enabled = false;
+                statusFeedRoot.SetActive(false);
+            }
+            if (statusFeedText != null)
+            {
+                statusFeedText.color = new Color(1.00f, 0.98f, 0.92f, 1f);
+                statusFeedText.outlineWidth = 0.26f;
+                statusFeedText.outlineColor = new Color32(20, 12, 6, 255);
+            }
+
             HideGameOver();
+            HidePauseModal();
+        }
+
+        private void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape) && stageManager != null && stageManager.IsCombatActive)
+            {
+                if (stageManager.IsPaused)
+                {
+                    HandlePauseResumeClicked();
+                }
+                else
+                {
+                    HandlePauseClicked();
+                }
+            }
         }
 
         private void OnEnable()
@@ -209,6 +265,10 @@ namespace AvianBastion.UI
             if (restartButton != null) restartButton.onClick.AddListener(HandleRestartClicked);
             if (gameOverHubButton != null) gameOverHubButton.onClick.AddListener(HandleGameOverToUpgradesClicked);
             if (soundToggleButton != null) soundToggleButton.onClick.AddListener(HandleSoundToggleClicked);
+            if (pauseButton != null) pauseButton.onClick.AddListener(HandlePauseClicked);
+            if (pauseResumeButton != null) pauseResumeButton.onClick.AddListener(HandlePauseResumeClicked);
+            if (pauseRestartButton != null) pauseRestartButton.onClick.AddListener(HandlePauseRestartClicked);
+            if (pauseMainHubButton != null) pauseMainHubButton.onClick.AddListener(HandlePauseMainHubClicked);
 
             if (gridManager != null) gridManager.OnGridSizeChanged += HandleGridSizeChanged;
             SoundManager.OnMuteStateChanged += HandleMuteStateChanged;
@@ -234,6 +294,10 @@ namespace AvianBastion.UI
             if (restartButton != null) restartButton.onClick.RemoveListener(HandleRestartClicked);
             if (gameOverHubButton != null) gameOverHubButton.onClick.RemoveListener(HandleGameOverToUpgradesClicked);
             if (soundToggleButton != null) soundToggleButton.onClick.RemoveListener(HandleSoundToggleClicked);
+            if (pauseButton != null) pauseButton.onClick.RemoveListener(HandlePauseClicked);
+            if (pauseResumeButton != null) pauseResumeButton.onClick.RemoveListener(HandlePauseResumeClicked);
+            if (pauseRestartButton != null) pauseRestartButton.onClick.RemoveListener(HandlePauseRestartClicked);
+            if (pauseMainHubButton != null) pauseMainHubButton.onClick.RemoveListener(HandlePauseMainHubClicked);
 
             if (gridManager != null) gridManager.OnGridSizeChanged -= HandleGridSizeChanged;
             SoundManager.OnMuteStateChanged -= HandleMuteStateChanged;
@@ -263,6 +327,7 @@ namespace AvianBastion.UI
             else
             {
                 HideGameOver();
+                HidePauseModal();
                 if (discoveryBannerRoot != null) discoveryBannerRoot.SetActive(false);
                 if (statusFeedRoot != null) statusFeedRoot.SetActive(false);
             }
@@ -275,15 +340,16 @@ namespace AvianBastion.UI
             _killedCount = 0;
 
             HideGameOver();
+            HidePauseModal();
             if (discoveryBannerRoot != null) discoveryBannerRoot.SetActive(false);
 
             RefreshAllUI();
-            string biomeName = StageManager.GetBiomeName(_currentStage).ToUpperInvariant();
-            ShowTransientStatus($"BÖLÜM {_currentStage} • {biomeName} BAŞLADI!");
+            ShowTransientStatus($"Dalga 1");
         }
 
         public bool ForceShowGameOver(int stageNumber, int kills, int consolationAmber = 0)
         {
+            HidePauseModal();
             _currentStage = stageNumber;
             _killedCount = kills;
             RefreshHatchButtonState();
@@ -340,10 +406,93 @@ namespace AvianBastion.UI
             }
         }
 
+        public void HidePauseModal()
+        {
+            if (pauseCanvasGroup != null)
+            {
+                pauseCanvasGroup.alpha = 0f;
+                pauseCanvasGroup.interactable = false;
+                pauseCanvasGroup.blocksRaycasts = false;
+            }
+
+            if (pausePanelRoot != null)
+            {
+                pausePanelRoot.SetActive(false);
+            }
+        }
+
+        private void HandlePauseClicked()
+        {
+            if (stageManager == null || !stageManager.IsCombatActive) return;
+            if (sacredTree != null && sacredTree.IsDefeated) return;
+            if (experienceManager != null && experienceManager.IsChoosingUpgrade) return;
+            if (pausePanelRoot == null) return;
+
+            stageManager.SetPaused(true);
+
+            if (pauseCanvas != null)
+            {
+                if (!pauseCanvas.gameObject.activeSelf) pauseCanvas.gameObject.SetActive(true);
+                pauseCanvas.enabled = true;
+                pauseCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                pauseCanvas.overrideSorting = true;
+                pauseCanvas.sortingOrder = 200;
+            }
+
+            pausePanelRoot.SetActive(true);
+            pausePanelRoot.transform.SetAsLastSibling();
+
+            if (pauseCanvasGroup == null)
+            {
+                pauseCanvasGroup = pausePanelRoot.GetComponent<CanvasGroup>();
+                if (pauseCanvasGroup == null) pauseCanvasGroup = pausePanelRoot.AddComponent<CanvasGroup>();
+            }
+
+            pauseCanvasGroup.alpha = 1f;
+            pauseCanvasGroup.interactable = true;
+            pauseCanvasGroup.blocksRaycasts = true;
+        }
+
+        private void HandlePauseResumeClicked()
+        {
+            HidePauseModal();
+            if (stageManager != null)
+            {
+                stageManager.SetPaused(false);
+            }
+            else
+            {
+                Time.timeScale = 1f;
+                Time.fixedDeltaTime = 0.02f;
+            }
+        }
+
+        private void HandlePauseRestartClicked()
+        {
+            HidePauseModal();
+            HideGameOver();
+            if (stageManager != null)
+            {
+                stageManager.SetPaused(false);
+                stageManager.RetryCurrentStage();
+            }
+        }
+
+        private void HandlePauseMainHubClicked()
+        {
+            HidePauseModal();
+            HideGameOver();
+            if (stageManager != null)
+            {
+                stageManager.SetPaused(false);
+                stageManager.EnterMainHub();
+            }
+        }
+
         private void HandleHatchClicked()
         {
             if (gridManager == null) return;
-            if (stageManager != null && !stageManager.IsCombatActive) return;
+            if (stageManager != null && (!stageManager.IsCombatActive || stageManager.IsPaused)) return;
             if (sacredTree != null && sacredTree.IsDefeated) return;
 
             if (!gridManager.HasEmptySlot)
@@ -442,7 +591,7 @@ namespace AvianBastion.UI
         private void HandleNewSpeciesDiscovered(BirdDataSO discoveredBird)
         {
             if (discoveredBird == null) return;
-            ShowDiscoveryBanner($"YENİ TÜR KEŞFEDİLDİ!\n{discoveredBird.BirdName.ToUpperInvariant()}");
+            ShowDiscoveryBanner($"YENİ TÜR KEŞFEDİLDİ!\n{TurkishText.ToUpper(discoveredBird.BirdName)}");
         }
 
         private void HandleBaseDamaged(int damageAmount, int remainingHp) => RefreshSacredTreeHp();
@@ -468,19 +617,11 @@ namespace AvianBastion.UI
             if (waveNumber >= WaveManager.WavesPerStage && WaveManager.HasStageBoss(_currentStage))
             {
                 string bossName = WaveManager.GetStageBossName(_currentStage);
-                ShowTransientStatus($"FİNAL DALGA ({waveNumber}/{WaveManager.WavesPerStage})! {bossName} yaklaşıyor!");
-            }
-            else if (waveNumber == 3 || waveNumber == 5)
-            {
-                ShowTransientStatus($"DALGA {waveNumber}/{WaveManager.WavesPerStage}: ELİT BASKIN (+%45 CAN) + ZIRHLI ÖNCÜ!");
-            }
-            else if (waveNumber >= 4)
-            {
-                ShowTransientStatus($"DALGA {waveNumber}/{WaveManager.WavesPerStage}: YOĞUN ÇOKLU ŞERİT AKINI!");
+                ShowTransientStatus($"Dalga {waveNumber} • {bossName}");
             }
             else if (waveNumber > 1)
             {
-                ShowTransientStatus($"Bölüm {_currentStage} — Dalga {waveNumber}/{WaveManager.WavesPerStage}");
+                ShowTransientStatus($"Dalga {waveNumber}");
             }
         }
 
