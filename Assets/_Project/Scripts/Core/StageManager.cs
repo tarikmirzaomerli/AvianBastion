@@ -47,6 +47,7 @@ namespace AvianBastion.Core
         [SerializeField] private Phase1HUDController combatHud;
 
         private GameFlowState _flowState = GameFlowState.MainHub;
+        private bool _isPaused;
         private int _activeStageNumber = 1;
         private int _killsThisStage;
         private SpriteRenderer _vignetteRenderer;
@@ -64,6 +65,31 @@ namespace AvianBastion.Core
         public GameFlowState FlowState => _flowState;
         public int ActiveStageNumber => _activeStageNumber;
         public bool IsCombatActive => _flowState == GameFlowState.Playing;
+        public bool IsPaused => _isPaused;
+
+        public void SetPaused(bool paused)
+        {
+            if (paused && _flowState != GameFlowState.Playing)
+            {
+                return;
+            }
+
+            _isPaused = paused;
+            if (_isPaused)
+            {
+                Time.timeScale = 0f;
+                Time.fixedDeltaTime = 0.02f;
+            }
+            else
+            {
+                bool levelUpOpen = experienceManager != null && experienceManager.IsChoosingUpgrade;
+                if (!levelUpOpen && _flowState == GameFlowState.Playing)
+                {
+                    Time.timeScale = 1f;
+                    Time.fixedDeltaTime = 0.02f;
+                }
+            }
+        }
 
         public void ConfigureReferences(
             MetaProgressionManager meta,
@@ -153,6 +179,7 @@ namespace AvianBastion.Core
 
         public void EnterMainHub()
         {
+            _isPaused = false;
             Time.timeScale = 1f;
             Time.fixedDeltaTime = 0.02f;
             _flowState = GameFlowState.MainHub;
@@ -220,6 +247,7 @@ namespace AvianBastion.Core
 
         public void StartStage(int stage)
         {
+            _isPaused = false;
             Time.timeScale = 1f;
             Time.fixedDeltaTime = 0.02f;
             _flowState = GameFlowState.Playing;
@@ -342,9 +370,9 @@ namespace AvianBastion.Core
             if (combatBackgroundRenderer == null) return;
 
             Sprite targetSprite = forestBiomeSprite;
-            Color bgCalmTint = new Color(0.97f, 0.97f, 0.95f, 1f);
-            Color charAmbientTint = new Color(1.00f, 0.99f, 0.97f, 1f);
-            Color vignetteColor = new Color(0.08f, 0.06f, 0.04f, 0.24f);
+            Color bgCalmTint = Color.white;
+            Color charAmbientTint = new Color(1.00f, 0.99f, 0.98f, 1f);
+            Color vignetteColor = new Color(0.08f, 0.06f, 0.04f, 0.16f);
 
             if (stage >= 21 && snowBiomeSprite != null)
             {
@@ -436,21 +464,22 @@ namespace AvianBastion.Core
         {
             if (_flowState == GameFlowState.Playing && remainingHp <= 0)
             {
+                _isPaused = false;
                 _flowState = GameFlowState.GameOver;
                 if (waveManager != null) waveManager.StopStage();
                 if (energyManager != null) energyManager.SetCombatActive(false);
                 if (sacredTree != null) sacredTree.SetCombatActive(false);
                 if (levelUpUI != null) levelUpUI.Hide();
 
-                // Award consolation Amber (35% - 60% of full stage reward, minimum 15 Amber)
-                // so every defeat still fuels meaningful upgrades back at the Sacred Tree Hub!
+                // Award rewarding consolation Amber (42% - 68% of full stage reward, minimum 18 Amber)
+                // so 2-4 defeat/retry cycles fuel meaningful upgrades & bird unlocks back at the Hub!
                 int fullReward = CalculateStageAmberReward(_activeStageNumber);
                 int currentWave = waveManager != null ? Mathf.Clamp(waveManager.CurrentWave, 1, WaveManager.WavesPerStage) : 1;
                 float waveRatio = Mathf.Clamp01((float)(currentWave - 1) / Mathf.Max(1, WaveManager.WavesPerStage - 1));
                 float killRatio = Mathf.Clamp01(_killsThisStage / 45f);
                 float progress = Mathf.Clamp01(waveRatio * 0.65f + killRatio * 0.35f);
-                float factor = Mathf.Lerp(0.35f, 0.60f, progress);
-                int consolationAmber = Mathf.Max(15, Mathf.RoundToInt(fullReward * factor));
+                float factor = Mathf.Lerp(0.42f, 0.68f, progress);
+                int consolationAmber = Mathf.Max(18, Mathf.RoundToInt(fullReward * factor));
 
                 if (metaProgression != null)
                 {
@@ -478,6 +507,7 @@ namespace AvianBastion.Core
                 return;
             }
 
+            _isPaused = false;
             _flowState = GameFlowState.StageVictory;
 
             if (waveManager != null) waveManager.StopStage();

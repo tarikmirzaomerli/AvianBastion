@@ -228,6 +228,23 @@ namespace AvianBastion.EditorTools
             int[] squadTotalWins = new int[squads.Length];
             int[] squadTotalRuns = new int[squads.Length];
 
+            // Also test 0-Upgrade Baseline (Stages 1-10) vs Organic Mid-Upgraded Progression
+            SimMetaState zeroUpgradeMeta = new SimMetaState();
+            StageSquadSummary[] zeroUpgradePyroFrost = new StageSquadSummary[11];
+            for (int st = 1; st <= 10; st++)
+            {
+                SquadSpec baseSquad = st <= 2
+                    ? new SquadSpec("Sadece Pyro", "base_kizilgerdan", null)
+                    : new SquadSpec("Pyro + Frost", "base_kizilgerdan", "base_kar_baykusu");
+                zeroUpgradePyroFrost[st] = RunBatchForStage(
+                    catalog,
+                    st,
+                    baseSquad,
+                    zeroUpgradeMeta,
+                    RunsPerStagePerSquad,
+                    seedBase: 77000 + st * 100);
+            }
+
             // Also test Stage 1-3 Pyro-only onboarding (before unlocking 2nd bird)
             StageSquadSummary[] pyroOnlyEarly = new StageSquadSummary[4];
             for (int st = 1; st <= 3; st++)
@@ -313,6 +330,29 @@ namespace AvianBastion.EditorTools
                 else eval = "Zayıf / Buff Adayı (C-Tier)";
 
                 md.AppendLine($"| **{squads[sq].Label}** | {hybridName} | {squadTotalWins[sq]}/{squadTotalRuns[sq]} | **%{overallPct:F1}** | %{b1_10:F1} | %{b11_20:F1} | %{b21_30:F1} | {eval} |");
+            }
+            md.AppendLine();
+
+            // 0-Upgrade Baseline vs Organic Upgraded Progression (Stages 1-10)
+            md.AppendLine("### 0-Geliştirme Tabanı vs. Organik Üs Geliştirmeli Karşılaştırma (Bölüm 1 – 10)");
+            md.AppendLine();
+            md.AppendLine("| Bölüm | Boss | 0-Upgrade Kazanma | 0-Upgrade Ort. Dalga | Organik Üs Sv. | Organik En İyi Kadro | Organik 15-Kadro Ort. |");
+            md.AppendLine("|---|---|---:|---:|---:|---|---:|");
+            for (int st = 1; st <= 10; st++)
+            {
+                var z = zeroUpgradePyroFrost[st];
+                float zWr = 100f * z.Wins / RunsPerStagePerSquad;
+                float bestWr = -1f;
+                int bestSq = 0;
+                float sumWr = 0f;
+                for (int sq = 0; sq < squads.Length; sq++)
+                {
+                    float wr = 100f * results[st, sq].Wins / RunsPerStagePerSquad;
+                    if (wr > bestWr) { bestWr = wr; bestSq = sq; }
+                    sumWr += wr;
+                }
+                float avgWr = sumWr / squads.Length;
+                md.AppendLine($"| **B{st}** | {GetShortBossTag(st)} | %{zWr:F0} ({z.Wins}G/{z.Losses}M) | {z.AvgReachedWave:F1}/6 | {stageSnapshots[st].TotalUpgradeLevels} | **{squads[bestSq].Label}** (%{bestWr:F0}) | %{avgWr:F1} |");
             }
             md.AppendLine();
 
@@ -442,7 +482,7 @@ namespace AvianBastion.EditorTools
                         float waveRatio = Mathf.Clamp01((res.ReachedWave - 1f) / 5f);
                         float killRatio = Mathf.Clamp01(res.Kills / 45f);
                         float prog = Mathf.Clamp01(waveRatio * 0.65f + killRatio * 0.35f);
-                        int consolation = Mathf.Max(15, Mathf.RoundToInt(full * Mathf.Lerp(0.35f, 0.60f, prog)));
+                        int consolation = Mathf.Max(18, Mathf.RoundToInt(full * Mathf.Lerp(0.42f, 0.68f, prog)));
                         meta.Amber += consolation;
                         meta.TotalAmberEarned += consolation;
                         earnedHere += consolation;
@@ -658,12 +698,12 @@ namespace AvianBastion.EditorTools
             int targetForWave = CalculateWaveEnemyCount(stage, 1, birds);
             int primaryLane = rng.Next(0, activeCols);
             int secondaryLane = (primaryLane + 1) % activeCols;
-            float spawnTimer = 1.8f;
+            float spawnTimer = 1.6f;
             bool waitingNextWave = false;
             bool bossPending = false;
             bool allSpawnsDone = false;
             SimEnemy activeBoss = null;
-            float bossGuardTimer = stage >= 3 ? 4.5f : 8.5f;
+            float bossGuardTimer = stage >= 3 ? 4.0f : 6.5f;
             int swarmBurstsDone = 0;
 
             int kills = 0;
@@ -909,10 +949,10 @@ namespace AvianBastion.EditorTools
                         {
                             EnemyArchetype bossArch = WaveManager.GetStageBossArchetype(stage);
                             EnemyDataSO bossData = catalog.EnemiesByArch[bossArch];
-                            float bossHpScale = (1f + Mathf.Max(0, stage - 1) * 0.24f) * CalculateDynamicPowerMult(birds);
+                            float bossHpScale = WaveManager.GetStageBaseHpMultiplier(stage) * WaveManager.GetBossToughnessMultiplier(stage) * CalculateDynamicPowerMult(birds);
                             bool hasAntiAir = squadPool.Any(b => (b.AttackTags & BirdAttackTag.AntiAirChain) != 0);
                             bool swoopLow = bossData.IsFlying && stage < 6 && !hasAntiAir;
-                            int shieldOv = stage <= 1 ? 4 : -1;
+                            int shieldOv = WaveManager.GetBossMagicShieldHits(stage);
                             SpawnEnemy(bossData, rng.Next(0, activeCols), bossHpScale, CalculateSpeedMultiplier(stage), swoopLow, shieldOv);
                             bossPending = false;
                             allSpawnsDone = true;
@@ -982,14 +1022,14 @@ namespace AvianBastion.EditorTools
                                 else
                                 {
                                     waitingNextWave = true;
-                                    spawnTimer = 2.8f;
+                                    spawnTimer = 2.5f;
                                 }
                             }
                             else
                             {
-                                float waveOff = (currentWave - 1) * 0.11f;
-                                float stageOff = (stage - 1) * 0.025f;
-                                spawnTimer = Mathf.Clamp(2.30f - waveOff - stageOff, 1.65f, 2.30f);
+                                float waveOff = (currentWave - 1) * 0.12f;
+                                float stageOff = (stage - 1) * 0.028f;
+                                spawnTimer = Mathf.Clamp(2.15f - waveOff - stageOff, 1.50f, 2.15f);
                             }
                         }
                     }
@@ -1002,7 +1042,7 @@ namespace AvianBastion.EditorTools
                         bossGuardTimer -= SimDt;
                         if (bossGuardTimer <= 0f)
                         {
-                            bossGuardTimer = stage >= 3 ? 4.5f : 8.5f;
+                            bossGuardTimer = stage >= 3 ? 4.0f : 6.5f;
                             int gCount = stage >= 3 ? 2 : 1;
                             float gHp = CalculateHpMultiplier(stage, 3, birds) * 0.90f;
                             for (int g = 0; g < gCount; g++)
@@ -1538,25 +1578,23 @@ namespace AvianBastion.EditorTools
             return baseCount + stageExtra + dynExtra;
         }
 
-        private static float CalculateSpeedMultiplier(int stage) => Mathf.Min(1.75f, 1f + Mathf.Max(0, stage - 1) * 0.028f);
+        private static float CalculateSpeedMultiplier(int stage) => Mathf.Min(1.80f, 1f + Mathf.Max(0, stage - 1) * 0.030f);
 
         private static float CalculateHpMultiplier(int stage, int wave, List<SimBird> birds)
         {
-            float stageMult = stage <= 15
-                ? (1f + Mathf.Max(0, stage - 1) * 0.24f)
-                : (1f + 14f * 0.24f + (stage - 15) * 0.19f);
+            float stageMult = WaveManager.GetStageBaseHpMultiplier(stage);
             float waveMult;
             if (stage <= 1)
             {
-                waveMult = wave switch { 1 => 1.00f, 2 => 1.06f, 3 => 1.15f, 4 => 1.26f, 5 => 1.38f, _ => 1.48f };
+                waveMult = wave switch { 1 => 1.00f, 2 => 1.06f, 3 => 1.16f, 4 => 1.28f, 5 => 1.40f, _ => 1.52f };
             }
             else if (stage == 2)
             {
-                waveMult = wave switch { 1 => 1.00f, 2 => 1.12f, 3 => 1.28f, 4 => 1.48f, 5 => 1.65f, _ => 1.78f };
+                waveMult = wave switch { 1 => 1.00f, 2 => 1.10f, 3 => 1.22f, 4 => 1.38f, 5 => 1.52f, _ => 1.65f };
             }
             else
             {
-                waveMult = wave switch { 1 => 1.00f, 2 => 1.25f, 3 => 1.70f, 4 => 2.30f, 5 => 2.85f, _ => 3.10f };
+                waveMult = wave switch { 1 => 1.22f, 2 => 1.55f, 3 => 2.15f, 4 => 2.85f, 5 => 3.45f, _ => 3.80f };
             }
             return stageMult * waveMult * CalculateDynamicPowerMult(birds);
         }

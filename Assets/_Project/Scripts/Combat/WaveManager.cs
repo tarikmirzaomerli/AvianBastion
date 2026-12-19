@@ -41,10 +41,10 @@ namespace AvianBastion.Combat
 
         [Header("Stage Pacing")]
         [SerializeField] private float spawnY = 3.65f;
-        [SerializeField] private float initialGraceDelay = 1.8f;
-        [SerializeField] private float baseSpawnInterval = 2.30f;
-        [SerializeField] private float minSpawnInterval = 1.65f;
-        [SerializeField] private float delayBetweenWaves = 2.8f;
+        [SerializeField] private float initialGraceDelay = 1.6f;
+        [SerializeField] private float baseSpawnInterval = 2.15f;
+        [SerializeField] private float minSpawnInterval = 1.50f;
+        [SerializeField] private float delayBetweenWaves = 2.5f;
         [SerializeField] private int baseEnemiesPerWave = 11;
 
         private int _currentStage = 1;
@@ -157,7 +157,7 @@ namespace AvianBastion.Combat
                 case 24: return "YENİ: VAMPİR YARASA";
                 case 30: return "BOSS & YENİ: SPOR MANTARI";
                 default:
-                    if (stage % 3 == 0) return $"BOSS: {GetStageBossName(stage).ToUpperInvariant()}";
+                    if (stage % 3 == 0) return $"BOSS: {TurkishText.ToUpper(GetStageBossName(stage))}";
                     return string.Empty;
             }
         }
@@ -253,7 +253,7 @@ namespace AvianBastion.Combat
                         _bossGuardTimer -= Time.deltaTime;
                         if (_bossGuardTimer <= 0f)
                         {
-                            _bossGuardTimer = _currentStage >= 3 ? 4.5f : 8.5f;
+                            _bossGuardTimer = _currentStage >= 3 ? 4.0f : 6.5f;
                             SpawnBossSideLaneGuards(_currentStage >= 3 ? 2 : 1);
                         }
                     }
@@ -441,67 +441,102 @@ namespace AvianBastion.Combat
 
         private float CalculateSpawnInterval(int stage, int wave)
         {
-            // Sweet-Spot breathing room: 1.65 - 2.30s spawn interval band!
-            float waveOffset = (wave - 1) * 0.11f;
-            float stageOffset = (stage - 1) * 0.025f;
-            return Mathf.Clamp(baseSpawnInterval - waveOffset - stageOffset, minSpawnInterval, 2.30f);
+            // Tighter roguelite pressure: 1.50 - 2.15s spawn interval band
+            float waveOffset = (wave - 1) * 0.12f;
+            float stageOffset = (stage - 1) * 0.028f;
+            return Mathf.Clamp(baseSpawnInterval - waveOffset - stageOffset, minSpawnInterval, 2.15f);
         }
 
         private float CalculateSpeedMultiplier(int stage)
         {
-            // Balanced 30-Stage Speed Scaling: +2.8% per stage, capped at 1.75x
-            return Mathf.Min(1.75f, 1f + Mathf.Max(0, stage - 1) * 0.028f);
+            // Balanced 30-Stage Speed Scaling: +3.0% per stage, capped at 1.80x
+            return Mathf.Min(1.80f, 1f + Mathf.Max(0, stage - 1) * 0.030f);
+        }
+
+        public static float GetStageBaseHpMultiplier(int stage)
+        {
+            // Verified 30-stage Roguelite difficulty curve:
+            // Stage 1: 1.00x (clean onboarding), Stage 2: 1.12x (first friction),
+            // Stages 3-10: steeper 1.80x -> 4.18x (+34%/stage) for genuine Amber grind loop,
+            // Stages 11-20: +16%/stage, Stages 21-30: +12%/stage (zero impossible walls).
+            if (stage <= 1) return 1.00f;
+            if (stage == 2) return 1.12f;
+            if (stage <= 10)
+            {
+                return 1.80f + (stage - 3) * 0.34f;
+            }
+            if (stage <= 20)
+            {
+                return 1.80f + 7f * 0.34f + (stage - 10) * 0.16f;
+            }
+            return 1.80f + 7f * 0.34f + 10f * 0.16f + (stage - 20) * 0.12f;
+        }
+
+        public static float GetBossToughnessMultiplier(int stage)
+        {
+            if (stage <= 1) return 1.45f;
+            if (stage == 2) return 1.60f;
+            bool isMajorMilestoneBoss = (stage % 3 == 0) || (stage % 5 == 0);
+            if (stage >= 20)
+            {
+                return isMajorMilestoneBoss ? 2.45f : 2.10f;
+            }
+            return isMajorMilestoneBoss ? 2.75f : 2.35f;
+        }
+
+        public static int GetBossMagicShieldHits(int stage)
+        {
+            if (stage <= 1) return 5;
+            if (stage == 2) return 6;
+            if (stage >= 10 && (stage % 5 == 0 || stage % 3 == 0)) return 9;
+            return 8;
         }
 
         private static float GetIntraWaveHpMultiplier(int stage, int wave)
         {
-            // Stage 1 Onboarding Shield (Pyro-only start): gentle 1.0x -> 1.48x curve!
+            // Stage 1 Onboarding (Pyro-only start): fair 1.00x -> 1.52x curve
             if (stage <= 1)
             {
                 switch (wave)
                 {
                     case 1: return 1.00f;
                     case 2: return 1.06f;
-                    case 3: return 1.15f;
-                    case 4: return 1.26f;
-                    case 5: return 1.38f;
-                    default: return 1.48f;
+                    case 3: return 1.16f;
+                    case 4: return 1.28f;
+                    case 5: return 1.40f;
+                    default: return 1.52f;
                 }
             }
 
-            // Stage 2 Warmup Ramp: caps at 1.78x
+            // Stage 2 Ramp: first real friction (pushes player toward upgrades/2nd bird)
             if (stage == 2)
             {
                 switch (wave)
                 {
                     case 1: return 1.00f;
-                    case 2: return 1.12f;
-                    case 3: return 1.28f;
-                    case 4: return 1.48f;
-                    case 5: return 1.65f;
-                    default: return 1.78f;
+                    case 2: return 1.10f;
+                    case 3: return 1.22f;
+                    case 4: return 1.38f;
+                    case 5: return 1.52f;
+                    default: return 1.65f;
                 }
             }
 
-            // Stage 3+ Balanced Intra-Wave Threat Curve (verified across 30 stages):
-            // Wave 1: 1.00x, Wave 2: 1.25x, Wave 3: 1.70x, Wave 4: 2.30x, Wave 5: 2.85x, Wave 6: 3.10x
+            // Stage 3+ Roguelite Threat Curve (1-2 notches harder than original)
             switch (wave)
             {
-                case 1: return 1.00f;
-                case 2: return 1.25f;
-                case 3: return 1.70f;
-                case 4: return 2.30f;
-                case 5: return 2.85f;
-                default: return 3.10f;
+                case 1: return 1.22f;
+                case 2: return 1.55f;
+                case 3: return 2.15f;
+                case 4: return 2.85f;
+                case 5: return 3.45f;
+                default: return 3.80f;
             }
         }
 
         private float CalculateHpMultiplier(int stage, int wave)
         {
-            // Stage HP Scaling (+24%/stage up to B15, then smoother +19%/stage for B16-B30) * Intra-Wave Curve * Capped Dynamic Power
-            float stageMult = stage <= 15
-                ? (1f + Mathf.Max(0, stage - 1) * 0.24f)
-                : (1f + 14f * 0.24f + (stage - 15) * 0.19f);
+            float stageMult = GetStageBaseHpMultiplier(stage);
             float waveMult = GetIntraWaveHpMultiplier(stage, wave);
             return stageMult * waveMult * CalculateDynamicPowerHpMultiplier();
         }
@@ -830,7 +865,7 @@ namespace AvianBastion.Combat
             int laneColumn = Random.Range(0, activeCols);
             float laneX = gridManager.GetColumnWorldX(laneColumn);
             Vector3 spawnPos = new Vector3(laneX, spawnY, 0f);
-            float bossHpScale = (1f + Mathf.Max(0, _currentStage - 1) * 0.24f) * CalculateDynamicPowerHpMultiplier();
+            float bossHpScale = GetStageBaseHpMultiplier(_currentStage) * GetBossToughnessMultiplier(_currentStage) * CalculateDynamicPowerHpMultiplier();
             float speedScale = CalculateSpeedMultiplier(_currentStage);
 
             // Prevent soft-lock on early flying bosses if player hasn't unlocked AntiAir Volt yet
@@ -838,12 +873,12 @@ namespace AvianBastion.Combat
             bool hasAntiAirUnlocked = _metaProgression != null && _metaProgression.IsBirdUnlocked("base_simsek_ispinozu");
             bool swoopLow = bossData.IsFlying && _currentStage < 6 && !hasAntiAirUnlocked;
 
-            // Stage 1 Boss (Kadim Orman Golemi) gets a fairer 4-hit Magic Shield (6 hits on Stage 2+)
-            int shieldOverride = _currentStage <= 1 ? 4 : -1;
+            // Boss Magic Shield scales up so Bosses feel like climactic defensive checks!
+            int shieldOverride = GetBossMagicShieldHits(_currentStage);
             EnemyBase boss = Instantiate(enemyPrefab, spawnPos, Quaternion.identity, enemiesRoot);
             boss.Initialize(bossData, laneColumn, bossHpScale, gridManager, sacredTree, this, speedScale, isSplitChild: false, laneOffsetX: 0f, isElite: false, forceGroundTargetable: swoopLow, magicShieldHitsOverride: shieldOverride);
             _activeStageBoss = boss;
-            _bossGuardTimer = _currentStage >= 3 ? 4.5f : 8.5f;
+            _bossGuardTimer = _currentStage >= 3 ? 4.0f : 6.5f;
             CameraShaker.TriggerShake(0.22f, 0.12f);
 
             if (bossArchetype == EnemyArchetype.QueenHornetBoss) SoundManager.PlayHornetBuzz();
