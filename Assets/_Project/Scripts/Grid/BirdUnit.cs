@@ -4,6 +4,7 @@ using AvianBastion.Core;
 using AvianBastion.Data;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace AvianBastion.Grid
 {
@@ -757,6 +758,14 @@ namespace AvianBastion.Grid
             {
                 levelText.gameObject.SetActive(true);
                 levelText.text = $"Lv.{_level}";
+                levelText.alignment = TextAlignmentOptions.Center;
+                levelText.overflowMode = TextOverflowModes.Overflow;
+                levelText.color = _level >= 2
+                    ? new Color(1.00f, 0.91f, 0.36f, 1f)
+                    : new Color(1.00f, 0.98f, 0.90f, 1f);
+                levelText.outlineWidth = 0.28f;
+                levelText.outlineColor = new Color32(18, 10, 6, 255);
+                EnsureLevelBadgePill();
             }
 
             if (nameText != null)
@@ -764,6 +773,27 @@ namespace AvianBastion.Grid
                 nameText.text = string.Empty;
                 nameText.gameObject.SetActive(false);
             }
+        }
+
+        private void EnsureLevelBadgePill()
+        {
+            if (levelText == null || labelCanvas == null) return;
+            Transform existing = labelCanvas.transform.Find("LevelPillBackdrop");
+            if (existing != null) return;
+
+            GameObject pillObj = new GameObject("LevelPillBackdrop");
+            pillObj.transform.SetParent(labelCanvas.transform, false);
+            pillObj.transform.SetAsFirstSibling();
+
+            Image pillImg = pillObj.AddComponent<Image>();
+            pillImg.color = new Color(0.08f, 0.05f, 0.03f, 0.84f);
+            pillImg.raycastTarget = false;
+
+            RectTransform pillRect = pillImg.rectTransform;
+            pillRect.anchorMin = new Vector2(0.18f, 0.00f);
+            pillRect.anchorMax = new Vector2(0.82f, 0.27f);
+            pillRect.offsetMin = Vector2.zero;
+            pillRect.offsetMax = Vector2.zero;
         }
 
         public void PlayPopAnimation(float peakMultiplier = 1.2f)

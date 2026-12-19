@@ -1,3 +1,4 @@
+using AvianBastion.Core;
 using TMPro;
 using UnityEngine;
 
@@ -59,7 +60,7 @@ namespace AvianBastion.Combat
                 return;
             }
 
-            string upper = text.ToUpperInvariant();
+            string upper = TurkishText.ToUpper(text);
             if (upper.Contains("CRIT"))
             {
                 SpawnCritical(worldPosition, "CRIT!");

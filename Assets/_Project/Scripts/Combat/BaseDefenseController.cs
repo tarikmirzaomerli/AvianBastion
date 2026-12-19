@@ -460,24 +460,24 @@ namespace AvianBastion.Combat
         {
             if (thornBarricadeRenderer == null || !thornBarricadeRenderer.gameObject.activeSelf) return;
 
-            AnimPose6 pose;
+            // Keep the Thorn Barricade fence completely stationary (zero idle sway/wobble).
+            thornBarricadeRenderer.transform.localPosition = _thornBaseLocalPos;
+            thornBarricadeRenderer.transform.localRotation = Quaternion.identity;
+            thornBarricadeRenderer.transform.localScale = _thornBaseLocalScale;
+
+            float ratio = _maxBarricadeHits > 0 ? (float)_remainingBarricadeHits / _maxBarricadeHits : 1f;
+            Color damageTint = Color.Lerp(new Color(0.75f, 0.56f, 0.44f, 0.90f), Color.white, ratio);
+
             if (_thornShakeTimer > 0f)
             {
                 _thornShakeTimer = Mathf.Max(0f, _thornShakeTimer - Time.deltaTime);
-                float progress = 1f - (_thornShakeTimer / 0.36f);
-                pose = ProceduralAnimationController.EvaluateOneShot(AnimClip6Id.StructureThornImpact, progress, out _);
+                float flash = Mathf.Clamp01(_thornShakeTimer / 0.36f);
+                thornBarricadeRenderer.color = Color.Lerp(damageTint, new Color(1.00f, 0.72f, 0.56f, 1f), flash);
             }
             else
             {
-                pose = ProceduralAnimationController.EvaluateLoop(AnimClip6Id.StructureThornIdle, Time.time / 1.45f, out _);
+                thornBarricadeRenderer.color = damageTint;
             }
-
-            thornBarricadeRenderer.transform.localPosition = _thornBaseLocalPos + pose.PositionOffset;
-            thornBarricadeRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, pose.RotationZ);
-            thornBarricadeRenderer.transform.localScale = new Vector3(
-                _thornBaseLocalScale.x * pose.ScaleMultiplier.x,
-                _thornBaseLocalScale.y * pose.ScaleMultiplier.y,
-                _thornBaseLocalScale.z);
         }
 
         private static EnemyBase FindFrontMostEnemy()

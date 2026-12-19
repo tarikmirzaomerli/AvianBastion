@@ -361,14 +361,17 @@ namespace AvianBastion.Core
                 new Color(0.18f, 0.66f, 0.30f, 1f),
                 nestFortificationIcon));
 
-            // 4. Chaos Synergy
+            // 4. Chaos Synergy (Birleşme Şimşeği)
+            string chaosTitle = _chaosSynergyRank == 0
+                ? "BİRLEŞME ŞİMŞEĞİ"
+                : $"BİRLEŞME ŞİMŞEĞİ Lv.{_chaosSynergyRank + 1}";
             string chaosDesc = _chaosSynergyRank == 0
-                ? "HER MERGE:\n3 YILDIRIM!"
-                : $"3 YILDIRIM\nGÜÇ Lv.{_chaosSynergyRank + 1}";
+                ? "Her kuş birleştirmede 3 düşmana zincir yıldırım çarpar."
+                : $"Birleştirmede 3 düşmana daha güçlü yıldırım çarpar (Lv.{_chaosSynergyRank + 1}).";
 
             pool.Add(new UpgradeCardData(
                 "card_chaos_synergy",
-                "KAOS SİNERJİSİ",
+                chaosTitle,
                 "SİNERJİ",
                 chaosDesc,
                 UpgradeCardType.ChaosSynergy,

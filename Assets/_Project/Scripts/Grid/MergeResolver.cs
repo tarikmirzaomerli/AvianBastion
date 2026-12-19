@@ -146,7 +146,7 @@ namespace AvianBastion.Grid
                     {
                         FloatingCombatText.SpawnDiscovery(
                             targetSlot.transform.position + Vector3.up * 0.45f,
-                            $"YENİ HİBRİT: {hybridResult.BirdName.ToUpperInvariant()}!");
+                            $"YENİ HİBRİT: {TurkishText.ToUpper(hybridResult.BirdName)}!");
                     }
                     break;
             }

@@ -872,8 +872,7 @@ namespace AvianBastion.Combat
                 }
                 else if (_data.Archetype == EnemyArchetype.SwampLeech)
                 {
-                    traitBadgeText.text = _isSplitChild ? "YAVRU" : "BÖLÜNÜR";
-                    traitBadgeText.color = new Color(0.45f, 1.00f, 0.34f, 1f);
+                    traitBadgeText.text = string.Empty;
                 }
                 else if (_data.Archetype == EnemyArchetype.PorcupineBug)
                 {
