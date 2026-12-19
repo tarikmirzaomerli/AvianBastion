@@ -1405,8 +1405,16 @@ namespace AvianBastion.EditorTools
                         else
                         {
                             treeHp = Mathf.Max(0, treeHp - e.Data.BaseDamage);
-                            e.Alive = false;
-                            enemies.RemoveAt(i);
+                            if (e.Data.IsBoss)
+                            {
+                                // Bosses never die on breach; they rebound up the lane and march again until killed!
+                                e.Y = Mathf.Min(SpawnY, BreachLineY + 2.65f);
+                            }
+                            else
+                            {
+                                e.Alive = false;
+                                enemies.RemoveAt(i);
+                            }
                         }
                     }
                 }

@@ -923,7 +923,6 @@ namespace AvianBastion.Combat
                 return;
             }
 
-            _isDead = true;
             int dmg = _data != null ? _data.BaseDamage : 10;
 
             if (_sacredTree != null)
@@ -935,6 +934,18 @@ namespace AvianBastion.Combat
                 GameEvents.RaiseBaseDamaged(dmg, 0);
             }
 
+            // Bosses NEVER die on base breach: they slam the Sacred Tree, trigger impact VFX/shake,
+            // and rebound back up the lane to march again until their HP actually reaches 0!
+            if (_data != null && _data.IsBoss)
+            {
+                Vector3 hitPos = transform.position;
+                CameraShaker.TriggerShake(0.24f, 0.14f);
+                CombatVFX.SpawnThornSplinters(hitPos);
+                ApplyStrongKnockback(2.65f);
+                return;
+            }
+
+            _isDead = true;
             Destroy(gameObject);
         }
 
