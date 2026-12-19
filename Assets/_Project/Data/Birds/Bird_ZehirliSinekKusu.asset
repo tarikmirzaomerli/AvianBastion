@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AvianBastion.Data.BirdDataSO
   birdId: base_zehirli_sinek_kusu
   birdName: "Zehirli Sinekku\u015Fu"
-  description: "\xC7ok h\u0131zl\u0131 zehir i\u011Fneleri atar ve saniye ba\u015F\u0131 zehir hasar\u0131 (DoT) verir."
+  description: "\xC7ok h\u0131zl\u0131 zehir i\u011Fneleri atar ve 4 kata kadar biriken ger\xE7ek zehir hasar\u0131 (DoT) verir."
   element: 5
   attackTags: 32
   baseDamage: 7.4

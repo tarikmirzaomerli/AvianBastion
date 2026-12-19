@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AvianBastion.Data.BirdDataSO
   birdId: hybrid_zehirli_sahin
   birdName: "Zehirli \u015Eahin"
-  description: "\u015Eim\u015Fek + Zehir: Hava hedeflerine de 3'l\xFC zehirli \u015Fim\u015Fek zinciri atar!"
+  description: "\u015Eim\u015Fek + Zehir: Hava hedeflerine bonus hasarl\u0131 zehirli \u015Fim\u015Fek zinciri atar!"
   element: 4
   attackTags: 36
   baseDamage: 22

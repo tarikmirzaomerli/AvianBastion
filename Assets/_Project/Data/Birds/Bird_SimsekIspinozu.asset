@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AvianBastion.Data.BirdDataSO
   birdId: base_simsek_ispinozu
   birdName: "\u015Eim\u015Fek \u0130spinozu"
-  description: "Hava Savunmas\u0131: U\xE7an hedefleri vurur, \xE7ok h\u0131zl\u0131 ate\u015F eder ve 3 hedefe g\xFC\xE7l\xFC y\u0131ld\u0131r\u0131m sektirir."
+  description: "Hava Savunmas\u0131: U\xE7an hedeflere +%35 bonus hasar verir, h\u0131zl\u0131 ate\u015F eder ve 2 hedefe y\u0131ld\u0131r\u0131m sektirir."
   element: 2
   attackTags: 4
   baseDamage: 7.8

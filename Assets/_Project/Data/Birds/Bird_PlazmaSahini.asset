@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AvianBastion.Data.BirdDataSO
   birdId: hybrid_plazma_sahini
   birdName: "Plazma \u015Eahini"
-  description: "Ate\u015F + \u015Eim\u015Fek: Patlay\u0131c\u0131 plazma darbesiyle 3 hedefe zincirleme yakar."
+  description: "Ate\u015F + \u015Eim\u015Fek: Patlay\u0131c\u0131 plazma darbesiyle hava hedeflerine bonus hasar ve y\u0131ld\u0131r\u0131m zinciri atar."
   element: 4
   attackTags: 20
   baseDamage: 17.5
