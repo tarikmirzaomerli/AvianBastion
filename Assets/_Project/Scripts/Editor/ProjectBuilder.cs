@@ -1179,6 +1179,7 @@ namespace AvianBastion.EditorTools
             if (backgroundForestLaneSprite != null)
             {
                 bgRenderer.sprite = backgroundForestLaneSprite;
+                bgRenderer.color = Color.white;
                 bgObj.transform.localScale = new Vector3(1.03f, 1.03f, 1f);
             }
             else
@@ -1551,6 +1552,7 @@ namespace AvianBastion.EditorTools
 
             // COMPACT BOTTOM UX (Total height <= 12% of screen: 0.012 .. 0.128)
             GameObject energyBarBg = CreateSlicedImage("CompactEnergyBar", combatHudRoot.transform, uiArt.ProgressBarFrame, Color.white);
+            energyBarBg.GetComponent<Image>().raycastTarget = false;
             RectTransform energyBgRect = energyBarBg.GetComponent<RectTransform>();
             energyBgRect.anchorMin = new Vector2(0.14f, 0.094f);
             energyBgRect.anchorMax = new Vector2(0.86f, 0.128f);
@@ -1629,7 +1631,13 @@ namespace AvianBastion.EditorTools
             goHubRect.offsetMin = Vector2.zero;
             goHubRect.offsetMax = Vector2.zero;
 
+            goCanvasGroup.alpha = 0f;
+            goCanvasGroup.interactable = false;
+            goCanvasGroup.blocksRaycasts = false;
+            dimBg.raycastTarget = false;
             gameOverOverlay.SetActive(false);
+            goCanvas.enabled = false;
+            goCanvasObj.SetActive(false);
 
             // === B2. DEDICATED PAUSE MODAL CANVAS (sortingOrder = 200) ===
             GameObject pauseCanvasObj = CreateOverlayCanvas("PauseCanvas", sortingOrder: 200);
@@ -1683,7 +1691,13 @@ namespace AvianBastion.EditorTools
             phRect.offsetMin = Vector2.zero;
             phRect.offsetMax = Vector2.zero;
 
+            pauseCanvasGroup.alpha = 0f;
+            pauseCanvasGroup.interactable = false;
+            pauseCanvasGroup.blocksRaycasts = false;
+            pauseDimBg.raycastTarget = false;
             pauseOverlay.SetActive(false);
+            pauseCanvas.enabled = false;
+            pauseCanvasObj.SetActive(false);
 
             // === C. DEDICATED STAGE VICTORY CANVAS (sortingOrder = 200) ===
             StageVictoryUI stageVictoryUI = BuildStageVictoryModal(uiArt);
@@ -1884,27 +1898,32 @@ namespace AvianBastion.EditorTools
             topRect.offsetMin = Vector2.zero;
             topRect.offsetMax = Vector2.zero;
 
-            TextMeshProUGUI eraText = CreateTmpText("EraTitleText", topBar.transform, font, "ÇAĞ 1: ÇALI YUVASI", 28f, InkBrown, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI eraText = CreateTmpText("EraTitleText", topBar.transform, font, "ÇAĞ 1: ÇALI YUVASI", 22f, InkBrown, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            eraText.textWrappingMode = TextWrappingModes.NoWrap;
+            eraText.overflowMode = TextOverflowModes.Ellipsis;
             eraText.enableAutoSizing = true;
-            eraText.fontSizeMin = 18f;
-            eraText.fontSizeMax = 28f;
+            eraText.fontSizeMin = 12f;
+            eraText.fontSizeMax = 24f;
+            eraText.margin = new Vector4(8f, 2f, 8f, 2f);
             RectTransform eraRect = eraText.rectTransform;
-            eraRect.anchorMin = new Vector2(0.030f, 0.10f);
-            eraRect.anchorMax = new Vector2(0.515f, 0.90f);
+            eraRect.anchorMin = new Vector2(0.028f, 0.12f);
+            eraRect.anchorMax = new Vector2(0.555f, 0.88f);
             eraRect.offsetMin = Vector2.zero;
             eraRect.offsetMax = Vector2.zero;
 
             GameObject amberBadge = CreateSlicedImage("AmberGoldBadge", topBar.transform, hubBtnSprite, Color.white);
             RectTransform amberBadgeRect = amberBadge.GetComponent<RectTransform>();
-            amberBadgeRect.anchorMin = new Vector2(0.530f, 0.14f);
-            amberBadgeRect.anchorMax = new Vector2(0.860f, 0.86f);
+            amberBadgeRect.anchorMin = new Vector2(0.565f, 0.14f);
+            amberBadgeRect.anchorMax = new Vector2(0.865f, 0.86f);
             amberBadgeRect.offsetMin = Vector2.zero;
             amberBadgeRect.offsetMax = Vector2.zero;
 
-            TextMeshProUGUI amberText = CreateTmpText("AmberAmountText", amberBadge.transform, font, "0 KEHRİBAR", 26f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+            TextMeshProUGUI amberText = CreateTmpText("AmberAmountText", amberBadge.transform, font, "0 KEHRİBAR", 24f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+            amberText.textWrappingMode = TextWrappingModes.NoWrap;
+            amberText.overflowMode = TextOverflowModes.Ellipsis;
             amberText.enableAutoSizing = true;
-            amberText.fontSizeMin = 18f;
-            amberText.fontSizeMax = 28f;
+            amberText.fontSizeMin = 12f;
+            amberText.fontSizeMax = 24f;
             amberText.margin = new Vector4(10f, 4f, 10f, 4f);
             StretchFull(amberText.rectTransform);
 
@@ -1960,32 +1979,23 @@ namespace AvianBastion.EditorTools
             parchmentRect.offsetMin = Vector2.zero;
             parchmentRect.offsetMax = Vector2.zero;
 
-            // Stage & Stats ink typography directly on the hand-drawn parchment (clean, uncluttered)
-            TextMeshProUGUI stageInfoText = CreateTmpText("StageInfoText", parchmentArea.transform, font, "BÖLÜM 1  •  +35 KEHRİBAR", 28f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
-            stageInfoText.enableAutoSizing = true;
-            stageInfoText.fontSizeMin = 20f;
-            stageInfoText.fontSizeMax = 29f;
-            RectTransform stInfoRect = stageInfoText.rectTransform;
-            stInfoRect.anchorMin = new Vector2(0.02f, 0.875f);
-            stInfoRect.anchorMax = new Vector2(0.98f, 0.985f);
-            stInfoRect.offsetMin = Vector2.zero;
-            stInfoRect.offsetMax = Vector2.zero;
-
-            TextMeshProUGUI treeStatsSummaryText = CreateTmpText("TreeStatsSummary", parchmentArea.transform, font, "Kuşlar 1/6  •  Can 90", 22f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.Center);
+            // Clean compact stats line directly on the hand-drawn parchment (Stage/Boss preview text removed)
+            TextMeshProUGUI stageInfoText = null;
+            TextMeshProUGUI treeStatsSummaryText = CreateTmpText("TreeStatsSummary", parchmentArea.transform, font, "Kuşlar 1/6  •  Can 90", 24f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.Center);
             treeStatsSummaryText.enableAutoSizing = true;
-            treeStatsSummaryText.fontSizeMin = 17f;
-            treeStatsSummaryText.fontSizeMax = 24f;
+            treeStatsSummaryText.fontSizeMin = 16f;
+            treeStatsSummaryText.fontSizeMax = 26f;
             RectTransform statsRect = treeStatsSummaryText.rectTransform;
-            statsRect.anchorMin = new Vector2(0.02f, 0.785f);
-            statsRect.anchorMax = new Vector2(0.98f, 0.875f);
+            statsRect.anchorMin = new Vector2(0.02f, 0.855f);
+            statsRect.anchorMax = new Vector2(0.98f, 0.965f);
             statsRect.offsetMin = Vector2.zero;
             statsRect.offsetMax = Vector2.zero;
 
             // Tactical 2-Bird Squad Preview Strip (hand-drawn parchment panel, Color.white)
             GameObject squadStrip = CreateSlicedImage("HomeSquadStrip", parchmentArea.transform, hubCardSprite, Color.white);
             RectTransform squadStripRect = squadStrip.GetComponent<RectTransform>();
-            squadStripRect.anchorMin = new Vector2(0.01f, 0.530f);
-            squadStripRect.anchorMax = new Vector2(0.99f, 0.765f);
+            squadStripRect.anchorMin = new Vector2(0.01f, 0.580f);
+            squadStripRect.anchorMax = new Vector2(0.99f, 0.830f);
             squadStripRect.offsetMin = Vector2.zero;
             squadStripRect.offsetMax = Vector2.zero;
 
@@ -2037,8 +2047,8 @@ namespace AvianBastion.EditorTools
             startStageBtnLabel.fontSizeMin = 26f;
             startStageBtnLabel.fontSizeMax = 40f;
             RectTransform startRect = startStageBtn.GetComponent<RectTransform>();
-            startRect.anchorMin = new Vector2(0.01f, 0.275f);
-            startRect.anchorMax = new Vector2(0.99f, 0.500f);
+            startRect.anchorMin = new Vector2(0.01f, 0.305f);
+            startRect.anchorMax = new Vector2(0.99f, 0.545f);
             startRect.offsetMin = Vector2.zero;
             startRect.offsetMax = Vector2.zero;
 
@@ -2048,8 +2058,8 @@ namespace AvianBastion.EditorTools
             aviaryBtnLbl.fontSizeMin = 18f;
             aviaryBtnLbl.fontSizeMax = 28f;
             RectTransform aviaryBtnRect = openAviaryBtn.GetComponent<RectTransform>();
-            aviaryBtnRect.anchorMin = new Vector2(0.010f, 0.025f);
-            aviaryBtnRect.anchorMax = new Vector2(0.323f, 0.240f);
+            aviaryBtnRect.anchorMin = new Vector2(0.010f, 0.030f);
+            aviaryBtnRect.anchorMax = new Vector2(0.323f, 0.265f);
             aviaryBtnRect.offsetMin = Vector2.zero;
             aviaryBtnRect.offsetMax = Vector2.zero;
 
@@ -2058,8 +2068,8 @@ namespace AvianBastion.EditorTools
             mapBtnLbl.fontSizeMin = 17f;
             mapBtnLbl.fontSizeMax = 26f;
             RectTransform mapBtnRect = openCampaignMapBtn.GetComponent<RectTransform>();
-            mapBtnRect.anchorMin = new Vector2(0.340f, 0.025f);
-            mapBtnRect.anchorMax = new Vector2(0.660f, 0.240f);
+            mapBtnRect.anchorMin = new Vector2(0.340f, 0.030f);
+            mapBtnRect.anchorMax = new Vector2(0.660f, 0.265f);
             mapBtnRect.offsetMin = Vector2.zero;
             mapBtnRect.offsetMax = Vector2.zero;
 
@@ -2068,8 +2078,8 @@ namespace AvianBastion.EditorTools
             upgBtnLbl.fontSizeMin = 17f;
             upgBtnLbl.fontSizeMax = 26f;
             RectTransform upgBtnRect = openUpgradesBtn.GetComponent<RectTransform>();
-            upgBtnRect.anchorMin = new Vector2(0.677f, 0.025f);
-            upgBtnRect.anchorMax = new Vector2(0.990f, 0.240f);
+            upgBtnRect.anchorMin = new Vector2(0.677f, 0.030f);
+            upgBtnRect.anchorMax = new Vector2(0.990f, 0.265f);
             upgBtnRect.offsetMin = Vector2.zero;
             upgBtnRect.offsetMax = Vector2.zero;
 

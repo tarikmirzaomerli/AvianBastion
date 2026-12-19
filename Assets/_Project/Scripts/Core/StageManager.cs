@@ -371,8 +371,8 @@ namespace AvianBastion.Core
 
             Sprite targetSprite = forestBiomeSprite;
             Color bgCalmTint = Color.white;
-            Color charAmbientTint = new Color(1.00f, 0.99f, 0.98f, 1f);
-            Color vignetteColor = new Color(0.08f, 0.06f, 0.04f, 0.16f);
+            Color charAmbientTint = Color.white;
+            Color vignetteColor = new Color(0.08f, 0.06f, 0.04f, 0.06f);
 
             if (stage >= 21 && snowBiomeSprite != null)
             {

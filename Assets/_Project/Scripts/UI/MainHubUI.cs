@@ -253,6 +253,20 @@ namespace AvianBastion.UI
             if (mergeResolver == null) mergeResolver = FindAnyObjectByType<MergeResolver>();
 
             EnsureCanvasGroup();
+            if (stageInfoText != null)
+            {
+                stageInfoText.text = string.Empty;
+                stageInfoText.gameObject.SetActive(false);
+            }
+            if (eraTitleText != null)
+            {
+                eraTitleText.textWrappingMode = TextWrappingModes.NoWrap;
+                eraTitleText.overflowMode = TextOverflowModes.Ellipsis;
+                eraTitleText.enableAutoSizing = true;
+                eraTitleText.fontSizeMin = 12f;
+                eraTitleText.fontSizeMax = 24f;
+                eraTitleText.margin = new Vector4(6f, 2f, 8f, 2f);
+            }
             BindButtons();
         }
 
@@ -504,6 +518,11 @@ namespace AvianBastion.UI
 
             if (eraTitleText != null)
             {
+                eraTitleText.textWrappingMode = TextWrappingModes.NoWrap;
+                eraTitleText.overflowMode = TextOverflowModes.Ellipsis;
+                eraTitleText.enableAutoSizing = true;
+                eraTitleText.fontSizeMin = 12f;
+                eraTitleText.fontSizeMax = 24f;
                 eraTitleText.text = TurkishText.ToUpper(metaProgression.CurrentEraName);
             }
 
@@ -515,9 +534,8 @@ namespace AvianBastion.UI
             int stage = metaProgression.CurrentStage;
             if (stageInfoText != null)
             {
-                string bossTag = WaveManager.HasStageBoss(stage) ? " • BOSS" : string.Empty;
-                int stageReward = StageManager.CalculateStageAmberReward(stage);
-                stageInfoText.text = $"BÖLÜM {stage}{bossTag}  •  +{stageReward} KEHRİBAR";
+                stageInfoText.text = string.Empty;
+                stageInfoText.gameObject.SetActive(false);
             }
 
             if (startStageButtonLabel != null)
@@ -776,7 +794,7 @@ namespace AvianBastion.UI
                 {
                     if (completed)
                     {
-                        node.statusText.text = "✓ TEKRAR OYNA";
+                        node.statusText.text = "TEKRAR OYNA";
                         node.statusText.color = new Color(0.14f, 0.44f, 0.16f, 1f);
                     }
                     else if (isCurrent)
@@ -969,7 +987,7 @@ namespace AvianBastion.UI
                 {
                     if (unlocked)
                     {
-                        view.unlockButtonLabel.text = "AÇIK ✓";
+                        view.unlockButtonLabel.text = "AÇIK";
                         view.unlockButtonLabel.color = Color.white;
                     }
                     else if (isNext)

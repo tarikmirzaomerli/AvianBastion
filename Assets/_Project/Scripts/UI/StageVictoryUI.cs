@@ -100,6 +100,8 @@ namespace AvianBastion.UI
 
             if (panelRoot != null)
             {
+                Image bg = panelRoot.GetComponent<Image>();
+                if (bg != null) bg.raycastTarget = true;
                 panelRoot.SetActive(true);
                 panelRoot.transform.SetAsLastSibling();
             }
@@ -125,7 +127,14 @@ namespace AvianBastion.UI
 
             if (panelRoot != null)
             {
+                Image bg = panelRoot.GetComponent<Image>();
+                if (bg != null) bg.raycastTarget = false;
                 panelRoot.SetActive(false);
+            }
+
+            if (modalCanvas != null)
+            {
+                modalCanvas.enabled = false;
             }
         }
 

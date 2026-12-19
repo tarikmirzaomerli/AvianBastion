@@ -6,6 +6,9 @@ using AvianBastion.Grid;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace AvianBastion.UI
 {
@@ -224,28 +227,53 @@ namespace AvianBastion.UI
 
             LockTopHudToTopEdge();
 
-            if (discoveryBannerRoot != null) discoveryBannerRoot.SetActive(false);
+            if (discoveryBannerRoot != null)
+            {
+                DisableRaycastsInHierarchy(discoveryBannerRoot);
+                discoveryBannerRoot.SetActive(false);
+            }
             if (statusFeedRoot != null)
             {
-                // Keep wave/status notifications clean floating text with no wooden/parchment frame behind them.
+                // Keep wave/status notifications clean floating text with no wooden/parchment frame and zero raycast blocking.
                 Image statusBg = statusFeedRoot.GetComponent<Image>();
-                if (statusBg != null) statusBg.enabled = false;
+                if (statusBg != null)
+                {
+                    statusBg.raycastTarget = false;
+                    statusBg.enabled = false;
+                }
+                DisableRaycastsInHierarchy(statusFeedRoot);
                 statusFeedRoot.SetActive(false);
             }
             if (statusFeedText != null)
             {
+                statusFeedText.raycastTarget = false;
                 statusFeedText.color = new Color(1.00f, 0.98f, 0.92f, 1f);
                 statusFeedText.outlineWidth = 0.26f;
                 statusFeedText.outlineColor = new Color32(20, 12, 6, 255);
             }
 
+            EnsureHatchButtonWired();
             HideGameOver();
             HidePauseModal();
         }
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape) && stageManager != null && stageManager.IsCombatActive)
+            if (stageManager == null || !stageManager.IsCombatActive) return;
+
+            bool escapePressed = false;
+#if ENABLE_INPUT_SYSTEM
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                escapePressed = true;
+            }
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                escapePressed = true;
+            }
+#endif
+            if (escapePressed)
             {
                 if (stageManager.IsPaused)
                 {
@@ -258,17 +286,49 @@ namespace AvianBastion.UI
             }
         }
 
+        private void EnsureHatchButtonWired()
+        {
+            if (hatchButton == null && combatHudRoot != null)
+            {
+                Transform found = combatHudRoot.transform.Find("HatchButton");
+                if (found != null) hatchButton = found.GetComponent<Button>();
+            }
+
+            if (hatchButton != null)
+            {
+                Image btnImg = hatchButton.GetComponent<Image>();
+                if (btnImg != null)
+                {
+                    btnImg.raycastTarget = true;
+                    if (hatchButton.targetGraphic == null) hatchButton.targetGraphic = btnImg;
+                }
+
+                hatchButton.onClick.RemoveListener(HandleHatchClicked);
+                hatchButton.onClick.AddListener(HandleHatchClicked);
+            }
+        }
+
+        private static void DisableRaycastsInHierarchy(GameObject root)
+        {
+            if (root == null) return;
+            Graphic[] graphics = root.GetComponentsInChildren<Graphic>(true);
+            for (int i = 0; i < graphics.Length; i++)
+            {
+                if (graphics[i] != null) graphics[i].raycastTarget = false;
+            }
+        }
+
         private void OnEnable()
         {
-            if (hatchButton != null) hatchButton.onClick.AddListener(HandleHatchClicked);
-            if (returnHubButton != null) returnHubButton.onClick.AddListener(HandleReturnHubClicked);
-            if (restartButton != null) restartButton.onClick.AddListener(HandleRestartClicked);
-            if (gameOverHubButton != null) gameOverHubButton.onClick.AddListener(HandleGameOverToUpgradesClicked);
-            if (soundToggleButton != null) soundToggleButton.onClick.AddListener(HandleSoundToggleClicked);
-            if (pauseButton != null) pauseButton.onClick.AddListener(HandlePauseClicked);
-            if (pauseResumeButton != null) pauseResumeButton.onClick.AddListener(HandlePauseResumeClicked);
-            if (pauseRestartButton != null) pauseRestartButton.onClick.AddListener(HandlePauseRestartClicked);
-            if (pauseMainHubButton != null) pauseMainHubButton.onClick.AddListener(HandlePauseMainHubClicked);
+            EnsureHatchButtonWired();
+            if (returnHubButton != null) { returnHubButton.onClick.RemoveListener(HandleReturnHubClicked); returnHubButton.onClick.AddListener(HandleReturnHubClicked); }
+            if (restartButton != null) { restartButton.onClick.RemoveListener(HandleRestartClicked); restartButton.onClick.AddListener(HandleRestartClicked); }
+            if (gameOverHubButton != null) { gameOverHubButton.onClick.RemoveListener(HandleGameOverToUpgradesClicked); gameOverHubButton.onClick.AddListener(HandleGameOverToUpgradesClicked); }
+            if (soundToggleButton != null) { soundToggleButton.onClick.RemoveListener(HandleSoundToggleClicked); soundToggleButton.onClick.AddListener(HandleSoundToggleClicked); }
+            if (pauseButton != null) { pauseButton.onClick.RemoveListener(HandlePauseClicked); pauseButton.onClick.AddListener(HandlePauseClicked); }
+            if (pauseResumeButton != null) { pauseResumeButton.onClick.RemoveListener(HandlePauseResumeClicked); pauseResumeButton.onClick.AddListener(HandlePauseResumeClicked); }
+            if (pauseRestartButton != null) { pauseRestartButton.onClick.RemoveListener(HandlePauseRestartClicked); pauseRestartButton.onClick.AddListener(HandlePauseRestartClicked); }
+            if (pauseMainHubButton != null) { pauseMainHubButton.onClick.RemoveListener(HandlePauseMainHubClicked); pauseMainHubButton.onClick.AddListener(HandlePauseMainHubClicked); }
 
             if (gridManager != null) gridManager.OnGridSizeChanged += HandleGridSizeChanged;
             SoundManager.OnMuteStateChanged += HandleMuteStateChanged;
@@ -323,6 +383,10 @@ namespace AvianBastion.UI
             if (visible)
             {
                 LockTopHudToTopEdge();
+                EnsureHatchButtonWired();
+                HideGameOver();
+                HidePauseModal();
+                RefreshHatchButtonState();
             }
             else
             {
@@ -339,6 +403,7 @@ namespace AvianBastion.UI
             _currentWave = 1;
             _killedCount = 0;
 
+            EnsureHatchButtonWired();
             HideGameOver();
             HidePauseModal();
             if (discoveryBannerRoot != null) discoveryBannerRoot.SetActive(false);
@@ -365,6 +430,8 @@ namespace AvianBastion.UI
                 gameOverCanvas.sortingOrder = 200;
             }
 
+            Image goBg = gameOverPanelRoot.GetComponent<Image>();
+            if (goBg != null) goBg.raycastTarget = true;
             gameOverPanelRoot.SetActive(true);
             gameOverPanelRoot.transform.SetAsLastSibling();
 
@@ -402,7 +469,15 @@ namespace AvianBastion.UI
 
             if (gameOverPanelRoot != null)
             {
+                Image goBg = gameOverPanelRoot.GetComponent<Image>();
+                if (goBg != null) goBg.raycastTarget = false;
                 gameOverPanelRoot.SetActive(false);
+            }
+
+            if (gameOverCanvas != null)
+            {
+                gameOverCanvas.enabled = false;
+                gameOverCanvas.gameObject.SetActive(false);
             }
         }
 
@@ -417,7 +492,15 @@ namespace AvianBastion.UI
 
             if (pausePanelRoot != null)
             {
+                Image pauseBg = pausePanelRoot.GetComponent<Image>();
+                if (pauseBg != null) pauseBg.raycastTarget = false;
                 pausePanelRoot.SetActive(false);
+            }
+
+            if (pauseCanvas != null)
+            {
+                pauseCanvas.enabled = false;
+                pauseCanvas.gameObject.SetActive(false);
             }
         }
 
@@ -439,6 +522,8 @@ namespace AvianBastion.UI
                 pauseCanvas.sortingOrder = 200;
             }
 
+            Image pauseBg = pausePanelRoot.GetComponent<Image>();
+            if (pauseBg != null) pauseBg.raycastTarget = true;
             pausePanelRoot.SetActive(true);
             pausePanelRoot.transform.SetAsLastSibling();
 
@@ -679,7 +764,7 @@ namespace AvianBastion.UI
         {
             if (hatchButton == null) return;
 
-            bool activeCombat = stageManager == null || stageManager.IsCombatActive;
+            bool activeCombat = stageManager == null || (stageManager.IsCombatActive && !stageManager.IsPaused);
             bool alive = sacredTree == null || !sacredTree.IsDefeated;
             bool canAfford = energyManager == null || energyManager.CanAffordHatch;
             bool hasSpace = gridManager == null || gridManager.HasEmptySlot;
