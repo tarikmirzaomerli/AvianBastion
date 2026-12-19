@@ -94,18 +94,28 @@ namespace AvianBastion.EditorTools
                 ButtonGold = resolvedWoodButton,
                 ButtonRed = resolvedWoodButton,
                 ButtonBlue = resolvedWoodButton,
-                ProgressBarFrame = GenerateProgressBarFrameSprite(ProgressFramePath),
-                ProgressBarFill = GenerateProgressBarFillSprite(ProgressFillPath),
-                IconSlotExpand = GenerateSlotExpandIcon(IconSlotExpandPath),
-                IconHeartShield = GenerateHeartShieldIcon(IconHeartShieldPath),
-                IconChaosBolt = GenerateChaosBoltIcon(IconChaosBoltPath),
-                IconSoundOn = GenerateSpeakerIcon(IconSoundOnPath, muted: false),
-                IconSoundOff = GenerateSpeakerIcon(IconSoundOffPath, muted: true),
+                ProgressBarFrame = LoadExistingOrGenerate(ProgressFramePath, GenerateProgressBarFrameSprite),
+                ProgressBarFill = LoadExistingOrGenerate(ProgressFillPath, GenerateProgressBarFillSprite),
+                IconSlotExpand = LoadExistingOrGenerate(IconSlotExpandPath, GenerateSlotExpandIcon),
+                IconHeartShield = LoadExistingOrGenerate(IconHeartShieldPath, GenerateHeartShieldIcon),
+                IconChaosBolt = LoadExistingOrGenerate(IconChaosBoltPath, GenerateChaosBoltIcon),
+                IconSoundOn = LoadExistingOrGenerate(IconSoundOnPath, p => GenerateSpeakerIcon(p, muted: false)),
+                IconSoundOff = LoadExistingOrGenerate(IconSoundOffPath, p => GenerateSpeakerIcon(p, muted: true)),
                 HubSanctuaryBg = resolvedHubBg,
                 ComicFontAsset = GetOrCreateDynamicTmpFontAsset()
             };
 
             return bundle;
+        }
+
+        private static Sprite LoadExistingOrGenerate(string assetPath, System.Func<string, Sprite> generator)
+        {
+            if (File.Exists(assetPath))
+            {
+                Sprite existing = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+                if (existing != null) return existing;
+            }
+            return generator(assetPath);
         }
 
         private static TMP_FontAsset GetOrCreateDynamicTmpFontAsset()

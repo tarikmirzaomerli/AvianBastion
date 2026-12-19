@@ -106,12 +106,12 @@ namespace AvianBastion.EditorTools
             // 1b. Generate procedural 16-bit PCM .wav SFX & seamless woodland BGM loop
             ProceduralAudioBundle audioBundle = AudioGenerator.GenerateAndLoadAll();
 
-            // 2. Gameplay World Sprites (using converted Raw hand-drawn Structure_*.png with thick-ink fallback)
-            Sprite nestSprite = CreateOrUpdateRealBirdNestSprite(ArtFolder + "/Nest_Sprite.png");
-            Sprite highlightSprite = CreateOrUpdateSolidRoundedSprite(ArtFolder + "/Placeholder_SlotHighlight.png", Color.white, drawOutline: false);
-            Sprite solidWhiteSprite = CreateOrUpdateSolidSquareSprite(ArtFolder + "/Placeholder_SolidWhite.png");
-            Sprite projectileSprite = CreateOrUpdateProjectileSprite(ArtFolder + "/Placeholder_Projectile.png");
-            Sprite xpFeatherSprite = CreateOrUpdateXPFeatherSprite(ArtFolder + "/Placeholder_XPFeather.png");
+            // 2. Gameplay World Sprites (preserve existing Style 2 PNGs; only generate procedural fallbacks if missing)
+            Sprite nestSprite = LoadExistingSpriteOrGenerate(ArtFolder + "/Nest_Sprite.png", CreateOrUpdateRealBirdNestSprite);
+            Sprite highlightSprite = LoadExistingSpriteOrGenerate(ArtFolder + "/Placeholder_SlotHighlight.png", p => CreateOrUpdateSolidRoundedSprite(p, Color.white, drawOutline: false));
+            Sprite solidWhiteSprite = LoadExistingSpriteOrGenerate(ArtFolder + "/Placeholder_SolidWhite.png", CreateOrUpdateSolidSquareSprite);
+            Sprite projectileSprite = LoadExistingSpriteOrGenerate(ArtFolder + "/Placeholder_Projectile.png", CreateOrUpdateProjectileSprite);
+            Sprite xpFeatherSprite = LoadExistingSpriteOrGenerate(ArtFolder + "/Placeholder_XPFeather.png", CreateOrUpdateXPFeatherSprite);
             Sprite beehiveStructureSprite = rawArt.StructureBeehive != null
                 ? rawArt.StructureBeehive
                 : CreateOrUpdateBeehiveSprite(RawArtConverter.StructureBeehivePath);
@@ -140,7 +140,7 @@ namespace AvianBastion.EditorTools
             Sprite crystalTortoiseSprite = rawArt.EnemyCrystalTortoise != null ? rawArt.EnemyCrystalTortoise : CreateOrUpdateArmoredBugSprite(ArtFolder + "/Enemy_CrystalTortoise.png");
             Sprite vampireBatSprite = rawArt.EnemyVampireBat != null ? rawArt.EnemyVampireBat : CreateOrUpdateFlyingCrowSprite(ArtFolder + "/Enemy_VampireBat.png");
             Sprite sporePufferSprite = rawArt.EnemySporePuffer != null ? rawArt.EnemySporePuffer : CreateOrUpdateFastBugSprite(ArtFolder + "/Enemy_SporePuffer.png");
-            Sprite frostWyvernSprite = rawArt.EnemyFrostWyvern != null ? rawArt.EnemyFrostWyvern : CreateOrUpdateFrostWyvernBossSprite(ArtFolder + "/Enemy_FrostWyvern.png");
+            Sprite frostWyvernSprite = rawArt.EnemyFrostWyvern != null ? rawArt.EnemyFrostWyvern : LoadExistingSpriteOrGenerate(ArtFolder + "/Enemy_FrostWyvern.png", CreateOrUpdateFrostWyvernBossSprite);
             Sprite mushroomOverlordSprite = rawArt.EnemyMushroomOverlord != null ? rawArt.EnemyMushroomOverlord : CreateOrUpdateForestGolemBossSprite(ArtFolder + "/Enemy_MushroomOverlord.png");
 
             // Base Bird Colors
@@ -4004,6 +4004,16 @@ namespace AvianBastion.EditorTools
             float outside = Mathf.Sqrt(Mathf.Max(qx, 0f) * Mathf.Max(qx, 0f) + Mathf.Max(qy, 0f) * Mathf.Max(qy, 0f));
             float inside = Mathf.Min(Mathf.Max(qx, qy), 0f);
             return outside + inside - radius;
+        }
+
+        private static Sprite LoadExistingSpriteOrGenerate(string assetPath, System.Func<string, Sprite> generator)
+        {
+            if (File.Exists(assetPath))
+            {
+                Sprite existing = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+                if (existing != null) return existing;
+            }
+            return generator(assetPath);
         }
 
         #endregion
