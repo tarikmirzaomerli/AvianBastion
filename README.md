@@ -77,11 +77,19 @@
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | <img src="Docs/Media/Bird_Pyro.png" alt="Pyro Bird" width="110" /> | <img src="Docs/Media/Bird_Frost.png" alt="Frost Bird" width="110" /> | <img src="Docs/Media/Bird_Volt.png" alt="Volt Bird" width="110" /> | <img src="Docs/Media/Bird_Terra.png" alt="Terra Bird" width="110" /> | <img src="Docs/Media/Bird_Venom.png" alt="Venom Bird" width="110" /> | <img src="Docs/Media/Bird_Solar.png" alt="Solar Bird" width="110" /> |
 
-### ✨ 6 Elemental Hybrid Evolutions / 6 Element Hibrit Evrimi
+### ✨ 15 Unique Elemental Hybrid Evolutions / 15 Benzersiz Element Hibrit Evrimi
 
-| Plazma Şahini (Fire + Volt) | Magma Golem (Fire + Earth) | Buhar Anka (Fire + Ice) | Fırtına Baykuşu (Ice + Volt) | Zehirli Yıldırım (Venom + Volt) | Güneş Turnası (Solar Hybrid) |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| <img src="Docs/Media/Hybrid_PlasmaFalcon.png" alt="Hybrid Plasma Falcon" width="115" /> | <img src="Docs/Media/Hybrid_MagmaGolem.png" alt="Hybrid Magma Golem" width="115" /> | <img src="Docs/Media/Hybrid_SteamPhoenix.png" alt="Hybrid Steam Phoenix" width="115" /> | <img src="Docs/Media/Hybrid_StormOwl.png" alt="Hybrid Storm Owl" width="115" /> | <img src="Docs/Media/Hybrid_ToxicThunder.png" alt="Hybrid Toxic Thunder" width="115" /> | <img src="Docs/Media/Hybrid_SolarCrane.png" alt="Hybrid Solar Crane" width="115" /> |
+| Buhar Anka (Fire + Ice) | Plazma Şahini (Fire + Volt) | Magma Akbabası (Fire + Earth) | Asit Anka (Fire + Venom) | Güneş Anka (Fire + Solar) |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="Docs/Media/Hybrid_SteamPhoenix.png" alt="Steam Phoenix" width="110" /> | <img src="Docs/Media/Hybrid_PlasmaFalcon.png" alt="Plasma Falcon" width="110" /> | <img src="Docs/Media/Hybrid_MagmaGolem.png" alt="Magma Vulture" width="110" /> | <img src="Docs/Media/Hybrid_AcidPhoenix.png" alt="Acid Phoenix" width="110" /> | <img src="Docs/Media/Hybrid_SolarPhoenix.png" alt="Solar Phoenix" width="110" /> |
+
+| Fırtına Kartalı (Ice + Volt) | Buzul Pelikanı (Ice + Earth) | Buzul Engerek (Ice + Venom) | Kutup Turnası (Ice + Solar) | Sismik Kuzgun (Volt + Earth) |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="Docs/Media/Hybrid_StormOwl.png" alt="Storm Eagle" width="110" /> | <img src="Docs/Media/Hybrid_GlacierPelican.png" alt="Glacier Pelican" width="110" /> | <img src="Docs/Media/Hybrid_FrostViper.png" alt="Frost Viper" width="110" /> | <img src="Docs/Media/Hybrid_SolarCrane.png" alt="Aurora Crane" width="110" /> | <img src="Docs/Media/Hybrid_SeismicRaven.png" alt="Seismic Raven" width="110" /> |
+
+| Zehirli Şahin (Volt + Venom) | Yıldız Şahini (Volt + Solar) | Bataklık Akbabası (Earth + Venom) | Güneş Akbabası (Earth + Solar) | Tutulma Turnası (Venom + Solar) |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="Docs/Media/Hybrid_ToxicThunder.png" alt="Toxic Falcon" width="110" /> | <img src="Docs/Media/Hybrid_StarFalcon.png" alt="Star Falcon" width="110" /> | <img src="Docs/Media/Hybrid_SwampVulture.png" alt="Swamp Vulture" width="110" /> | <img src="Docs/Media/Hybrid_SunVulture.png" alt="Sun Vulture" width="110" /> | <img src="Docs/Media/Hybrid_EclipseCrane.png" alt="Eclipse Crane" width="110" /> |
 
 ### 👹 4 Stage Bosses & Key Enemies / 4 Bölüm Sonu Boss'u & Düşmanlar
 
