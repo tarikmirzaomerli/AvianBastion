@@ -21,6 +21,15 @@ namespace AvianBastion.EditorTools
         public Sprite HybridStormOwl;
         public Sprite HybridToxicThunder;
         public Sprite HybridSolarCrane;
+        public Sprite HybridGlacierPelican;
+        public Sprite HybridSeismicRaven;
+        public Sprite HybridSolarPhoenix;
+        public Sprite HybridStarFalcon;
+        public Sprite HybridSunVulture;
+        public Sprite HybridAcidPhoenix;
+        public Sprite HybridFrostViper;
+        public Sprite HybridSwampVulture;
+        public Sprite HybridEclipseCrane;
 
         public Sprite StructureBeehive;
         public Sprite StructureThornBarricade;
@@ -78,6 +87,15 @@ namespace AvianBastion.EditorTools
         public const string HybridStormOwlPath = BirdsArtFolder + "/Hybrid_StormOwl.png";
         public const string HybridToxicThunderPath = BirdsArtFolder + "/Hybrid_ToxicThunder.png";
         public const string HybridSolarCranePath = BirdsArtFolder + "/Hybrid_SolarCrane.png";
+        public const string HybridGlacierPelicanPath = BirdsArtFolder + "/Hybrid_GlacierPelican.png";
+        public const string HybridSeismicRavenPath = BirdsArtFolder + "/Hybrid_SeismicRaven.png";
+        public const string HybridSolarPhoenixPath = BirdsArtFolder + "/Hybrid_SolarPhoenix.png";
+        public const string HybridStarFalconPath = BirdsArtFolder + "/Hybrid_StarFalcon.png";
+        public const string HybridSunVulturePath = BirdsArtFolder + "/Hybrid_SunVulture.png";
+        public const string HybridAcidPhoenixPath = BirdsArtFolder + "/Hybrid_AcidPhoenix.png";
+        public const string HybridFrostViperPath = BirdsArtFolder + "/Hybrid_FrostViper.png";
+        public const string HybridSwampVulturePath = BirdsArtFolder + "/Hybrid_SwampVulture.png";
+        public const string HybridEclipseCranePath = BirdsArtFolder + "/Hybrid_EclipseCrane.png";
 
         public const string StructureBeehivePath = StructuresArtFolder + "/Structure_Beehive.png";
         public const string StructureThornBarricadePath = StructuresArtFolder + "/Structure_ThornBarricade.png";
@@ -230,6 +248,15 @@ namespace AvianBastion.EditorTools
                 HybridStormOwl = AssetDatabase.LoadAssetAtPath<Sprite>(HybridStormOwlPath),
                 HybridToxicThunder = AssetDatabase.LoadAssetAtPath<Sprite>(HybridToxicThunderPath),
                 HybridSolarCrane = AssetDatabase.LoadAssetAtPath<Sprite>(HybridSolarCranePath),
+                HybridGlacierPelican = AssetDatabase.LoadAssetAtPath<Sprite>(HybridGlacierPelicanPath),
+                HybridSeismicRaven = AssetDatabase.LoadAssetAtPath<Sprite>(HybridSeismicRavenPath),
+                HybridSolarPhoenix = AssetDatabase.LoadAssetAtPath<Sprite>(HybridSolarPhoenixPath),
+                HybridStarFalcon = AssetDatabase.LoadAssetAtPath<Sprite>(HybridStarFalconPath),
+                HybridSunVulture = AssetDatabase.LoadAssetAtPath<Sprite>(HybridSunVulturePath),
+                HybridAcidPhoenix = AssetDatabase.LoadAssetAtPath<Sprite>(HybridAcidPhoenixPath),
+                HybridFrostViper = AssetDatabase.LoadAssetAtPath<Sprite>(HybridFrostViperPath),
+                HybridSwampVulture = AssetDatabase.LoadAssetAtPath<Sprite>(HybridSwampVulturePath),
+                HybridEclipseCrane = AssetDatabase.LoadAssetAtPath<Sprite>(HybridEclipseCranePath),
                 StructureBeehive = AssetDatabase.LoadAssetAtPath<Sprite>(StructureBeehivePath),
                 StructureThornBarricade = AssetDatabase.LoadAssetAtPath<Sprite>(StructureThornBarricadePath),
                 StructureAmberCrystal = AssetDatabase.LoadAssetAtPath<Sprite>(StructureAmberCrystalPath),
@@ -408,6 +435,15 @@ namespace AvianBastion.EditorTools
             ConfigureSpriteImporter(HybridStormOwlPath, 512f);
             ConfigureSpriteImporter(HybridToxicThunderPath, 512f);
             ConfigureSpriteImporter(HybridSolarCranePath, 512f);
+            ConfigureSpriteImporter(HybridGlacierPelicanPath, 512f);
+            ConfigureSpriteImporter(HybridSeismicRavenPath, 512f);
+            ConfigureSpriteImporter(HybridSolarPhoenixPath, 512f);
+            ConfigureSpriteImporter(HybridStarFalconPath, 512f);
+            ConfigureSpriteImporter(HybridSunVulturePath, 512f);
+            ConfigureSpriteImporter(HybridAcidPhoenixPath, 512f);
+            ConfigureSpriteImporter(HybridFrostViperPath, 512f);
+            ConfigureSpriteImporter(HybridSwampVulturePath, 512f);
+            ConfigureSpriteImporter(HybridEclipseCranePath, 512f);
             ConfigureSpriteImporter(StructureBeehivePath, 512f);
             ConfigureSpriteImporter(StructureThornBarricadePath, 256f);
             ConfigureSpriteImporter(StructureAmberCrystalPath, 512f);

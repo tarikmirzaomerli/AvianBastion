@@ -21,4 +21,4 @@ MonoBehaviour:
   attackSpeed: 1.42
   projectileColor: {r: 0.46, g: 0.78, b: 0.26, a: 1}
   accentColor: {r: 0.42, g: 0.66, b: 0.24, a: 1}
-  sprite: {fileID: 21300000, guid: 83033620686157a449e74f21b1a3f8cb, type: 3}
+  sprite: {fileID: 21300000, guid: 0e757e125bb35a548cdd3c0a8057a567, type: 3}

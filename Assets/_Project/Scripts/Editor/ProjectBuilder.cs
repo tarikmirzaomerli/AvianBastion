@@ -183,17 +183,17 @@ namespace AvianBastion.EditorTools
             Sprite plasmaSprite = hybridPlasma;
             Sprite magmaSprite = hybridMagma;
             Sprite stormSprite = hybridStorm;
-            Sprite glacierSprite = hybridStorm;
-            Sprite seismicSprite = hybridMagma;
-            Sprite acidPhoenixSprite = hybridToxic;
-            Sprite frostViperSprite = hybridToxic;
-            Sprite starFalconSprite = hybridSolar;
-            Sprite sunVultureSprite = hybridSolar;
-            Sprite eclipseCraneSprite = hybridToxic;
-            Sprite solarPhoenixSprite = hybridPlasma;
+            Sprite glacierSprite = rawArt.HybridGlacierPelican != null ? rawArt.HybridGlacierPelican : hybridStorm;
+            Sprite seismicSprite = rawArt.HybridSeismicRaven != null ? rawArt.HybridSeismicRaven : hybridMagma;
+            Sprite acidPhoenixSprite = rawArt.HybridAcidPhoenix != null ? rawArt.HybridAcidPhoenix : hybridToxic;
+            Sprite frostViperSprite = rawArt.HybridFrostViper != null ? rawArt.HybridFrostViper : hybridToxic;
+            Sprite starFalconSprite = rawArt.HybridStarFalcon != null ? rawArt.HybridStarFalcon : hybridSolar;
+            Sprite sunVultureSprite = rawArt.HybridSunVulture != null ? rawArt.HybridSunVulture : hybridSolar;
+            Sprite eclipseCraneSprite = rawArt.HybridEclipseCrane != null ? rawArt.HybridEclipseCrane : hybridToxic;
+            Sprite solarPhoenixSprite = rawArt.HybridSolarPhoenix != null ? rawArt.HybridSolarPhoenix : hybridPlasma;
             Sprite auroraCraneSprite = hybridSolar;
             Sprite voltViperSprite = hybridToxic;
-            Sprite swampCondorSprite = hybridToxic;
+            Sprite swampCondorSprite = rawArt.HybridSwampVulture != null ? rawArt.HybridSwampVulture : hybridToxic;
 
             // 3. Create/Update 6 Base BirdDataSO Assets (Lv.1 base damage -20% so Merging Lv.2=2.3x, Lv.3=5.0x & Hybrids matter!)
             BirdDataSO robin = CreateOrUpdateBirdData(
