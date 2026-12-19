@@ -253,21 +253,54 @@ namespace AvianBastion.UI
             if (mergeResolver == null) mergeResolver = FindAnyObjectByType<MergeResolver>();
 
             EnsureCanvasGroup();
-            if (stageInfoText != null)
-            {
-                stageInfoText.text = string.Empty;
-                stageInfoText.gameObject.SetActive(false);
-            }
+            HideLegacyHubObjects();
             if (eraTitleText != null)
             {
+                eraTitleText.alignment = TextAlignmentOptions.Center;
                 eraTitleText.textWrappingMode = TextWrappingModes.NoWrap;
                 eraTitleText.overflowMode = TextOverflowModes.Ellipsis;
                 eraTitleText.enableAutoSizing = true;
                 eraTitleText.fontSizeMin = 12f;
                 eraTitleText.fontSizeMax = 24f;
-                eraTitleText.margin = new Vector4(6f, 2f, 8f, 2f);
+                eraTitleText.margin = new Vector4(4f, 2f, 4f, 2f);
+                RectTransform eraRect = eraTitleText.rectTransform;
+                eraRect.offsetMin = new Vector2(Mathf.Max(48f, eraRect.offsetMin.x), eraRect.offsetMin.y);
+                eraRect.offsetMax = new Vector2(Mathf.Min(-48f, eraRect.offsetMax.x), eraRect.offsetMax.y);
             }
             BindButtons();
+        }
+
+        private void HideLegacyHubObjects()
+        {
+            if (stageInfoText != null)
+            {
+                stageInfoText.text = string.Empty;
+                stageInfoText.gameObject.SetActive(false);
+            }
+
+            if (treeStatsSummaryText != null)
+            {
+                treeStatsSummaryText.text = string.Empty;
+                treeStatsSummaryText.gameObject.SetActive(false);
+            }
+
+            Transform searchRoot = panelRoot != null ? panelRoot.transform : transform;
+            Transform[] children = searchRoot.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < children.Length; i++)
+            {
+                Transform child = children[i];
+                if (child == null) continue;
+                string n = child.name;
+                if (n == "HubResetProgressButton"
+                    || n == "ResetConfirmModal"
+                    || n == "OpenEncyclopediaButton"
+                    || n == "EncyclopediaView"
+                    || n == "StageInfoText"
+                    || n == "TreeStatsSummary")
+                {
+                    child.gameObject.SetActive(false);
+                }
+            }
         }
 
         private void OnEnable()
@@ -518,6 +551,7 @@ namespace AvianBastion.UI
 
             if (eraTitleText != null)
             {
+                eraTitleText.alignment = TextAlignmentOptions.Center;
                 eraTitleText.textWrappingMode = TextWrappingModes.NoWrap;
                 eraTitleText.overflowMode = TextOverflowModes.Ellipsis;
                 eraTitleText.enableAutoSizing = true;
@@ -545,10 +579,8 @@ namespace AvianBastion.UI
 
             if (treeStatsSummaryText != null)
             {
-                int maxHp = 90 + metaProgression.MaxTreeHpBonus;
-                int unlockedBirds = metaProgression.UnlockedBaseBirdCount;
-                int totalBirds = MetaProgressionManager.BaseBirdProgression.Length;
-                treeStatsSummaryText.text = $"Kuşlar {unlockedBirds}/{totalBirds}  •  Can {maxHp}";
+                treeStatsSummaryText.text = string.Empty;
+                treeStatsSummaryText.gameObject.SetActive(false);
             }
 
             RefreshPerchBirds();

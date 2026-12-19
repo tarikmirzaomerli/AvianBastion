@@ -253,6 +253,7 @@ namespace AvianBastion.UI
             }
 
             EnsureHatchButtonWired();
+            EnsureEnergyUIRefs();
             HideGameOver();
             HidePauseModal();
         }
@@ -260,6 +261,14 @@ namespace AvianBastion.UI
         private void Update()
         {
             if (stageManager == null || !stageManager.IsCombatActive) return;
+
+            // Live-sync Hatch energy bar & text every frame during combat so refill & spending are always visible
+            if (energyManager == null) energyManager = FindAnyObjectByType<HatchEnergyManager>();
+            if (energyManager != null)
+            {
+                RefreshEnergyUI(energyManager.CurrentEnergy, energyManager.MaxEnergy);
+                RefreshHatchButtonState();
+            }
 
             bool escapePressed = false;
 #if ENABLE_INPUT_SYSTEM
@@ -305,6 +314,33 @@ namespace AvianBastion.UI
 
                 hatchButton.onClick.RemoveListener(HandleHatchClicked);
                 hatchButton.onClick.AddListener(HandleHatchClicked);
+            }
+        }
+
+        private void EnsureEnergyUIRefs()
+        {
+            if (energyManager == null) energyManager = FindAnyObjectByType<HatchEnergyManager>();
+
+            if (combatHudRoot != null)
+            {
+                if (energyBarFill == null)
+                {
+                    Transform fillT = combatHudRoot.transform.Find("CompactEnergyBar/EnergyBarFill");
+                    if (fillT != null) energyBarFill = fillT.GetComponent<Image>();
+                }
+
+                if (energyText == null)
+                {
+                    Transform textT = combatHudRoot.transform.Find("CompactEnergyBar/EnergyText");
+                    if (textT != null) energyText = textT.GetComponent<TextMeshProUGUI>();
+                }
+            }
+
+            if (energyBarFill != null)
+            {
+                energyBarFill.type = Image.Type.Filled;
+                energyBarFill.fillMethod = Image.FillMethod.Horizontal;
+                energyBarFill.fillOrigin = (int)Image.OriginHorizontal.Left;
             }
         }
 
@@ -404,6 +440,7 @@ namespace AvianBastion.UI
             _killedCount = 0;
 
             EnsureHatchButtonWired();
+            EnsureEnergyUIRefs();
             HideGameOver();
             HidePauseModal();
             if (discoveryBannerRoot != null) discoveryBannerRoot.SetActive(false);
@@ -603,6 +640,11 @@ namespace AvianBastion.UI
                 energyManager.AddEnergy(energyManager.HatchCost);
             }
 
+            if (energyManager != null)
+            {
+                RefreshEnergyUI(energyManager.CurrentEnergy, energyManager.MaxEnergy);
+            }
+
             RefreshHatchButtonState();
         }
 
@@ -750,7 +792,25 @@ namespace AvianBastion.UI
 
         private void RefreshEnergyUI(float currentEnergy, float maxEnergy)
         {
-            if (energyBarFill != null && maxEnergy > 0f) energyBarFill.fillAmount = Mathf.Clamp01(currentEnergy / maxEnergy);
+            EnsureEnergyUIRefs();
+
+            if (energyBarFill != null && maxEnergy > 0f)
+            {
+                if (energyBarFill.type != Image.Type.Filled)
+                {
+                    energyBarFill.type = Image.Type.Filled;
+                    energyBarFill.fillMethod = Image.FillMethod.Horizontal;
+                    energyBarFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+                }
+
+                float ratio = Mathf.Clamp01(currentEnergy / maxEnergy);
+                energyBarFill.fillAmount = ratio;
+
+                bool canAfford = energyManager == null || energyManager.CanAffordHatch;
+                energyBarFill.color = canAfford
+                    ? new Color(0.24f, 0.78f, 0.98f, 1f)
+                    : new Color(0.54f, 0.62f, 0.72f, 0.92f);
+            }
 
             if (energyText != null)
             {
