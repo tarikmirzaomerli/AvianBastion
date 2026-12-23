@@ -486,7 +486,7 @@ namespace AvianBastion.UI
             {
                 int lvl = experienceManager != null ? experienceManager.CurrentLevel : 1;
                 string amberLine = consolationAmber > 0
-                    ? $"\n\n<color=#FFD24C>+{consolationAmber} KEHRİBAR KAZANILDI!</color>"
+                    ? $"\n\n<b><color=#A34800>+{consolationAmber} KEHRİBAR KAZANILDI!</color></b>"
                     : string.Empty;
                 gameOverSummaryText.text =
                     $"KUTSAL AĞAÇ DÜŞTÜ!\n\nBölüm {_currentStage} ({StageManager.GetBiomeName(_currentStage)})\nDalga {_currentWave}/{WaveManager.WavesPerStage} • LVL {lvl} • Yok Edilen: {_killedCount}{amberLine}";

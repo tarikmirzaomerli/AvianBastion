@@ -23,6 +23,8 @@ namespace AvianBastion.Grid
         private const float DragScaleMultiplier = 1.15f;
         private const float BulletTimeScale = 0.1f;
         private const float DefaultFixedDeltaTime = 0.02f;
+        private const float TouchDragOffsetY = 0.50f;
+        private const int NoActivePointer = int.MinValue;
 
         [SerializeField] private BirdUnit birdUnit;
         [SerializeField] private Collider2D birdCollider;
@@ -33,6 +35,7 @@ namespace AvianBastion.Grid
         private ExperienceManager _experienceManager;
         private NestSlot _hoveredSlot;
         private bool _isDragging;
+        private int _activePointerId = NoActivePointer;
 
         private void Awake()
         {
@@ -54,13 +57,14 @@ namespace AvianBastion.Grid
         public void OnBeginDrag(PointerEventData eventData)
         {
             EnsureDependencies();
-            if (birdUnit == null) return;
+            if (birdUnit == null || _isDragging) return;
 
             // Never drag while paused, during a pause modal (LevelUp / Victory / GameOver), or when MainHub is open
             if (_stageManager != null && (!_stageManager.IsCombatActive || _stageManager.IsPaused)) return;
             if (_experienceManager != null && _experienceManager.IsChoosingUpgrade) return;
 
             _isDragging = true;
+            _activePointerId = eventData != null ? eventData.pointerId : NoActivePointer;
             if (birdUnit.IsFrozen)
             {
                 birdUnit.BreakFreezeByDrag();
@@ -91,7 +95,7 @@ namespace AvianBastion.Grid
 
         public void OnDrag(PointerEventData eventData)
         {
-            if (!_isDragging) return;
+            if (!_isDragging || eventData == null || eventData.pointerId != _activePointerId) return;
 
             UpdateDragPosition(eventData);
             UpdateHoverHighlight();
@@ -99,13 +103,13 @@ namespace AvianBastion.Grid
 
         public void OnEndDrag(PointerEventData eventData)
         {
-            if (!_isDragging) return;
+            if (!_isDragging || eventData == null || eventData.pointerId != _activePointerId) return;
             FinishDrag();
         }
 
         public void OnPointerUp(PointerEventData eventData)
         {
-            if (_isDragging)
+            if (_isDragging && eventData != null && eventData.pointerId == _activePointerId)
             {
                 FinishDrag();
             }
@@ -142,6 +146,7 @@ namespace AvianBastion.Grid
         private void CancelDragVisuals()
         {
             _isDragging = false;
+            _activePointerId = NoActivePointer;
             _hoveredSlot = null;
 
             if (_gridManager != null)
@@ -191,7 +196,8 @@ namespace AvianBastion.Grid
             float zDistance = Mathf.Abs(cam.transform.position.z);
             Vector3 screenPos = new Vector3(eventData.position.x, eventData.position.y, zDistance);
             Vector3 worldPos = cam.ScreenToWorldPoint(screenPos);
-            transform.position = new Vector3(worldPos.x, worldPos.y, 0f);
+            float touchOffsetY = eventData.pointerId >= 0 ? TouchDragOffsetY : 0f;
+            transform.position = new Vector3(worldPos.x, worldPos.y + touchOffsetY, 0f);
         }
 
         private void UpdateHoverHighlight()

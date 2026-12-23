@@ -127,6 +127,7 @@ namespace AvianBastion.Grid
                     Destroy(draggedBird.gameObject);
 
                     targetBird.UpgradeTo(targetBird.Data, nextLevel);
+                    HapticManager.Light();
                     GameEvents.RaiseBirdMerged(targetBird, targetSlot, MergeType.LevelUp);
                     break;
 
@@ -140,6 +141,7 @@ namespace AvianBastion.Grid
                     Destroy(draggedBird.gameObject);
 
                     targetBird.UpgradeTo(hybridResult, hybridLevel);
+                    HapticManager.Medium();
                     GameEvents.RaiseBirdMerged(targetBird, targetSlot, MergeType.HybridMix);
                     bool firstDiscovery = SpeciesDiscoveryBook.TryRegisterDiscovery(hybridResult);
                     if (firstDiscovery)

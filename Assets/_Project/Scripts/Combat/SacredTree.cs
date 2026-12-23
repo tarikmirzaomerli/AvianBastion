@@ -101,6 +101,7 @@ namespace AvianBastion.Combat
             }
 
             _currentHp = Mathf.Max(0, _currentHp - damageAmount);
+            HapticManager.Heavy();
             GameEvents.RaiseBaseDamaged(damageAmount, _currentHp);
         }
 

@@ -161,6 +161,7 @@ namespace AvianBastion.Grid
             }
 
             FloatingCombatText.SpawnStatus(transform.position + Vector3.up * 0.52f, "DİKEN! SERSEM");
+            HapticManager.Medium();
         }
 
         public void ApplyFreeze(float duration)
@@ -172,6 +173,8 @@ namespace AvianBastion.Grid
             {
                 _freezeOverlayRenderer.gameObject.SetActive(true);
             }
+
+            HapticManager.Medium();
         }
 
         public void BreakFreezeByDrag()

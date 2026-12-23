@@ -471,15 +471,11 @@ namespace AvianBastion.Core
                 if (sacredTree != null) sacredTree.SetCombatActive(false);
                 if (levelUpUI != null) levelUpUI.Hide();
 
-                // Award rewarding consolation Amber (42% - 68% of full stage reward, minimum 18 Amber)
-                // so 2-4 defeat/retry cycles fuel meaningful upgrades & bird unlocks back at the Hub!
-                int fullReward = CalculateStageAmberReward(_activeStageNumber);
+                // Award stepped wave-based consolation Amber (10% / 20% / 35% / 50% / 65% / 80%)
                 int currentWave = waveManager != null ? Mathf.Clamp(waveManager.CurrentWave, 1, WaveManager.WavesPerStage) : 1;
-                float waveRatio = Mathf.Clamp01((float)(currentWave - 1) / Mathf.Max(1, WaveManager.WavesPerStage - 1));
-                float killRatio = Mathf.Clamp01(_killsThisStage / 45f);
-                float progress = Mathf.Clamp01(waveRatio * 0.65f + killRatio * 0.35f);
-                float factor = Mathf.Lerp(0.42f, 0.68f, progress);
-                int consolationAmber = Mathf.Max(18, Mathf.RoundToInt(fullReward * factor));
+                int consolationAmber = CalculateDefeatAmberReward(_activeStageNumber, currentWave);
+
+                HapticManager.Heavy();
 
                 if (metaProgression != null)
                 {
@@ -517,6 +513,8 @@ namespace AvianBastion.Core
 
             int amberEarned = CalculateStageAmberReward(completedStage);
 
+            HapticManager.Success();
+
             if (metaProgression != null)
             {
                 metaProgression.AddAmber(amberEarned);
@@ -535,6 +533,25 @@ namespace AvianBastion.Core
                 Time.timeScale = 1f;
                 Time.fixedDeltaTime = 0.02f;
             }
+        }
+
+        public static int CalculateDefeatAmberReward(int stage, int reachedWave)
+        {
+            int fullReward = CalculateStageAmberReward(stage);
+            int clampedWave = Mathf.Clamp(reachedWave, 1, WaveManager.WavesPerStage);
+            float ratio;
+            switch (clampedWave)
+            {
+                case 1: ratio = 0.10f; break;
+                case 2: ratio = 0.20f; break;
+                case 3: ratio = 0.35f; break;
+                case 4: ratio = 0.50f; break;
+                case 5: ratio = 0.65f; break;
+                default: ratio = 0.80f; break;
+            }
+
+            int amount = Mathf.RoundToInt(fullReward * ratio);
+            return clampedWave == 1 ? Mathf.Max(4, amount) : Mathf.Max(1, amount);
         }
 
         public static int CalculateStageAmberReward(int stage)

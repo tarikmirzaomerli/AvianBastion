@@ -70,7 +70,7 @@ namespace AvianBastion.UI
 
             if (rewardSummaryText != null)
             {
-                rewardSummaryText.text = $"KAZANILAN KEHRİBAR: +{amberEarned}\nYok Edilen Düşman: {enemiesDefeated}";
+                rewardSummaryText.text = $"<b><color=#A34800>+{amberEarned} KEHRİBAR KAZANILDI!</color></b>\nYok Edilen Düşman: {enemiesDefeated}";
             }
 
             if (nextStageButtonLabel != null)
