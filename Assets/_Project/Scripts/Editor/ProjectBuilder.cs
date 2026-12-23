@@ -2241,21 +2241,24 @@ namespace AvianBastion.EditorTools
             mapViewRect.offsetMin = Vector2.zero;
             mapViewRect.offsetMax = Vector2.zero;
 
-            TextMeshProUGUI mapHeader = CreateTmpText("CampaignMapHeader", campaignMapView.transform, font, "ORMAN YOL HARİTASI (BÖLÜM 1/30)", 46f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+            TextMeshProUGUI mapHeader = CreateTmpText("CampaignMapHeader", campaignMapView.transform, font, "ORMAN YOL HARİTASI (BÖLÜM 1/30)", 40f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+            mapHeader.textWrappingMode = TextWrappingModes.NoWrap;
+            mapHeader.overflowMode = TextOverflowModes.Ellipsis;
             mapHeader.enableAutoSizing = true;
-            mapHeader.fontSizeMin = 32f;
-            mapHeader.fontSizeMax = 48f;
+            mapHeader.fontSizeMin = 20f;
+            mapHeader.fontSizeMax = 40f;
+            mapHeader.margin = new Vector4(10f, 4f, 10f, 4f);
             RectTransform mapHeaderRect = mapHeader.rectTransform;
-            mapHeaderRect.anchorMin = new Vector2(0.04f, 0.89f);
-            mapHeaderRect.anchorMax = new Vector2(0.96f, 0.978f);
+            mapHeaderRect.anchorMin = new Vector2(0.08f, 0.875f);
+            mapHeaderRect.anchorMax = new Vector2(0.92f, 0.955f);
             mapHeaderRect.offsetMin = Vector2.zero;
             mapHeaderRect.offsetMax = Vector2.zero;
 
             GameObject mapScrollObj = new GameObject("CampaignMapScrollView");
             mapScrollObj.transform.SetParent(campaignMapView.transform, false);
             RectTransform mapScrollRectT = mapScrollObj.AddComponent<RectTransform>();
-            mapScrollRectT.anchorMin = new Vector2(0.03f, 0.135f);
-            mapScrollRectT.anchorMax = new Vector2(0.97f, 0.880f);
+            mapScrollRectT.anchorMin = new Vector2(0.055f, 0.135f);
+            mapScrollRectT.anchorMax = new Vector2(0.945f, 0.865f);
             mapScrollRectT.offsetMin = Vector2.zero;
             mapScrollRectT.offsetMax = Vector2.zero;
 
@@ -2285,7 +2288,7 @@ namespace AvianBastion.EditorTools
             mapContentRect.offsetMax = Vector2.zero;
 
             VerticalLayoutGroup mapVlg = mapContent.AddComponent<VerticalLayoutGroup>();
-            mapVlg.padding = new RectOffset(16, 16, 16, 16);
+            mapVlg.padding = new RectOffset(22, 22, 16, 16);
             mapVlg.spacing = 12f;
             mapVlg.childControlWidth = true;
             mapVlg.childControlHeight = false;
@@ -2335,33 +2338,42 @@ namespace AvianBastion.EditorTools
                 Image nodeBg = nodeCard.GetComponent<Image>();
                 nodeBtn.targetGraphic = nodeBg;
 
-                TextMeshProUGUI stageTitle = CreateTmpText("StageTitle", nodeCard.transform, font, $"BÖLÜM {s}", 38f, InkBrown, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI stageTitle = CreateTmpText("StageTitle", nodeCard.transform, font, $"BÖLÜM {s}", 32f, InkBrown, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+                stageTitle.textWrappingMode = TextWrappingModes.NoWrap;
+                stageTitle.overflowMode = TextOverflowModes.Ellipsis;
                 stageTitle.enableAutoSizing = true;
-                stageTitle.fontSizeMin = 28f;
-                stageTitle.fontSizeMax = 40f;
+                stageTitle.fontSizeMin = 16f;
+                stageTitle.fontSizeMax = 32f;
+                stageTitle.margin = new Vector4(6f, 2f, 6f, 2f);
                 RectTransform stTRect = stageTitle.rectTransform;
-                stTRect.anchorMin = new Vector2(0.04f, 0.52f);
-                stTRect.anchorMax = new Vector2(0.68f, 0.92f);
+                stTRect.anchorMin = new Vector2(0.08f, 0.52f);
+                stTRect.anchorMax = new Vector2(0.67f, 0.88f);
                 stTRect.offsetMin = Vector2.zero;
                 stTRect.offsetMax = Vector2.zero;
 
-                TextMeshProUGUI milestoneText = CreateTmpText("MilestoneBadge", nodeCard.transform, font, "+35 KEHRİBAR", 26f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI milestoneText = CreateTmpText("MilestoneBadge", nodeCard.transform, font, "+35 KEHRİBAR", 24f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+                milestoneText.textWrappingMode = TextWrappingModes.NoWrap;
+                milestoneText.overflowMode = TextOverflowModes.Ellipsis;
                 milestoneText.enableAutoSizing = true;
-                milestoneText.fontSizeMin = 20f;
-                milestoneText.fontSizeMax = 28f;
+                milestoneText.fontSizeMin = 14f;
+                milestoneText.fontSizeMax = 24f;
+                milestoneText.margin = new Vector4(6f, 2f, 6f, 2f);
                 RectTransform msRect = milestoneText.rectTransform;
-                msRect.anchorMin = new Vector2(0.04f, 0.08f);
-                msRect.anchorMax = new Vector2(0.68f, 0.50f);
+                msRect.anchorMin = new Vector2(0.08f, 0.13f);
+                msRect.anchorMax = new Vector2(0.67f, 0.49f);
                 msRect.offsetMin = Vector2.zero;
                 msRect.offsetMax = Vector2.zero;
 
-                TextMeshProUGUI statusText = CreateTmpText("StatusText", nodeCard.transform, font, "KİLİTLİ", 30f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.MidlineRight);
+                TextMeshProUGUI statusText = CreateTmpText("StatusText", nodeCard.transform, font, "KİLİTLİ", 26f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.MidlineRight);
+                statusText.textWrappingMode = TextWrappingModes.NoWrap;
+                statusText.overflowMode = TextOverflowModes.Ellipsis;
                 statusText.enableAutoSizing = true;
-                statusText.fontSizeMin = 22f;
-                statusText.fontSizeMax = 32f;
+                statusText.fontSizeMin = 15f;
+                statusText.fontSizeMax = 26f;
+                statusText.margin = new Vector4(4f, 2f, 6f, 2f);
                 RectTransform statusR = statusText.rectTransform;
-                statusR.anchorMin = new Vector2(0.69f, 0.14f);
-                statusR.anchorMax = new Vector2(0.96f, 0.86f);
+                statusR.anchorMin = new Vector2(0.68f, 0.16f);
+                statusR.anchorMax = new Vector2(0.92f, 0.84f);
                 statusR.offsetMin = Vector2.zero;
                 statusR.offsetMax = Vector2.zero;
 

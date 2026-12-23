@@ -268,6 +268,7 @@ namespace AvianBastion.UI
                 eraRect.offsetMax = new Vector2(Mathf.Min(-48f, eraRect.offsetMax.x), eraRect.offsetMax.y);
             }
             ApplyAllUpgradeRowSafePadding();
+            ApplyCampaignMapSafePadding();
             BindButtons();
         }
 
@@ -778,6 +779,7 @@ namespace AvianBastion.UI
 
         private void RefreshCampaignMap()
         {
+            ApplyCampaignMapSafePadding();
             if (metaProgression == null || campaignNodes == null || campaignNodes.Count == 0) return;
 
             int maxUnlockedStage = metaProgression.MaxUnlockedStage;
@@ -1194,6 +1196,99 @@ namespace AvianBastion.UI
             ApplyUpgradeRowSafePadding(amberCrystalUpgradeRow);
             ApplyUpgradeRowSafePadding(windTotemUpgradeRow);
             ApplyUpgradeRowSafePadding(eraUpgradeRow);
+        }
+
+        private void ApplyCampaignMapSafePadding()
+        {
+            if (campaignMapHeaderText != null)
+            {
+                campaignMapHeaderText.textWrappingMode = TextWrappingModes.NoWrap;
+                campaignMapHeaderText.overflowMode = TextOverflowModes.Ellipsis;
+                campaignMapHeaderText.enableAutoSizing = true;
+                campaignMapHeaderText.fontSizeMin = 20f;
+                campaignMapHeaderText.fontSizeMax = 40f;
+                campaignMapHeaderText.margin = new Vector4(10f, 4f, 10f, 4f);
+                RectTransform headerRect = campaignMapHeaderText.rectTransform;
+                headerRect.anchorMin = new Vector2(0.08f, 0.875f);
+                headerRect.anchorMax = new Vector2(0.92f, 0.955f);
+                headerRect.offsetMin = Vector2.zero;
+                headerRect.offsetMax = Vector2.zero;
+            }
+
+            if (campaignMapViewRoot != null)
+            {
+                Transform scrollTransform = campaignMapViewRoot.transform.Find("CampaignMapScrollView");
+                if (scrollTransform != null)
+                {
+                    RectTransform scrollRect = scrollTransform.GetComponent<RectTransform>();
+                    if (scrollRect != null)
+                    {
+                        scrollRect.anchorMin = new Vector2(0.055f, 0.135f);
+                        scrollRect.anchorMax = new Vector2(0.945f, 0.865f);
+                        scrollRect.offsetMin = Vector2.zero;
+                        scrollRect.offsetMax = Vector2.zero;
+                    }
+
+                    VerticalLayoutGroup vlg = scrollTransform.GetComponentInChildren<VerticalLayoutGroup>(true);
+                    if (vlg != null)
+                    {
+                        vlg.padding = new RectOffset(22, 22, 16, 16);
+                    }
+                }
+            }
+
+            if (campaignNodes == null) return;
+
+            for (int i = 0; i < campaignNodes.Count; i++)
+            {
+                CampaignNodeView node = campaignNodes[i];
+                if (node == null) continue;
+
+                if (node.stageTitleText != null)
+                {
+                    node.stageTitleText.textWrappingMode = TextWrappingModes.NoWrap;
+                    node.stageTitleText.overflowMode = TextOverflowModes.Ellipsis;
+                    node.stageTitleText.enableAutoSizing = true;
+                    node.stageTitleText.fontSizeMin = 16f;
+                    node.stageTitleText.fontSizeMax = 32f;
+                    node.stageTitleText.margin = new Vector4(6f, 2f, 6f, 2f);
+                    RectTransform stRect = node.stageTitleText.rectTransform;
+                    stRect.anchorMin = new Vector2(0.08f, 0.52f);
+                    stRect.anchorMax = new Vector2(0.67f, 0.88f);
+                    stRect.offsetMin = Vector2.zero;
+                    stRect.offsetMax = Vector2.zero;
+                }
+
+                if (node.milestoneBadgeText != null)
+                {
+                    node.milestoneBadgeText.textWrappingMode = TextWrappingModes.NoWrap;
+                    node.milestoneBadgeText.overflowMode = TextOverflowModes.Ellipsis;
+                    node.milestoneBadgeText.enableAutoSizing = true;
+                    node.milestoneBadgeText.fontSizeMin = 14f;
+                    node.milestoneBadgeText.fontSizeMax = 24f;
+                    node.milestoneBadgeText.margin = new Vector4(6f, 2f, 6f, 2f);
+                    RectTransform msRect = node.milestoneBadgeText.rectTransform;
+                    msRect.anchorMin = new Vector2(0.08f, 0.13f);
+                    msRect.anchorMax = new Vector2(0.67f, 0.49f);
+                    msRect.offsetMin = Vector2.zero;
+                    msRect.offsetMax = Vector2.zero;
+                }
+
+                if (node.statusText != null)
+                {
+                    node.statusText.textWrappingMode = TextWrappingModes.NoWrap;
+                    node.statusText.overflowMode = TextOverflowModes.Ellipsis;
+                    node.statusText.enableAutoSizing = true;
+                    node.statusText.fontSizeMin = 15f;
+                    node.statusText.fontSizeMax = 26f;
+                    node.statusText.margin = new Vector4(4f, 2f, 6f, 2f);
+                    RectTransform statusRect = node.statusText.rectTransform;
+                    statusRect.anchorMin = new Vector2(0.68f, 0.16f);
+                    statusRect.anchorMax = new Vector2(0.92f, 0.84f);
+                    statusRect.offsetMin = Vector2.zero;
+                    statusRect.offsetMax = Vector2.zero;
+                }
+            }
         }
 
         private static void ApplyUpgradeRowSafePadding(UpgradeRowView row)
