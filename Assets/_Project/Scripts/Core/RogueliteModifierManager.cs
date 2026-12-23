@@ -244,7 +244,7 @@ namespace AvianBastion.Core
                 case UpgradeCardType.NestFortification:
                     if (sacredTree != null)
                     {
-                        sacredTree.HealPercentage(card.PrimaryValue);
+                        sacredTree.FortifyMaxHpByPercentage(card.PrimaryValue);
                     }
 
                     if (energyManager != null)

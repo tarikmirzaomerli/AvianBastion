@@ -49,9 +49,14 @@ namespace AvianBastion.Combat
             SpawnInternal(worldPosition, text, new Color(1.00f, 0.92f, 0.32f, 0.88f), scaleMultiplier: 0.86f, duration: 0.78f, maxAlpha: 0.88f);
         }
 
+        public static void SpawnStatus(Vector3 worldPosition, string text)
+        {
+            SpawnInternal(worldPosition, text, new Color(1.00f, 0.48f, 0.16f, 0.96f), scaleMultiplier: 0.80f, duration: 0.65f, maxAlpha: 0.96f);
+        }
+
         /// <summary>
         /// Filters out noisy combat spam (BOOM!, ZAP!, CRACK!, TOK!, VIZZ!, FLASH!, regular damage numbers)
-        /// and only displays compact, fast-fading Critical Hit or New Hybrid Discovery notices.
+        /// and only displays compact, fast-fading Critical Hit, Status Warning, or New Hybrid Discovery notices.
         /// </summary>
         public static void Spawn(Vector3 worldPosition, string text, Color color, float scaleMultiplier = 1f)
         {
@@ -64,6 +69,10 @@ namespace AvianBastion.Combat
             if (upper.Contains("CRIT"))
             {
                 SpawnCritical(worldPosition, "CRIT!");
+            }
+            else if (upper.Contains("SERSEM") || upper.Contains("DİKEN"))
+            {
+                SpawnStatus(worldPosition, text);
             }
             else if (upper.Contains("YENİ") || upper.Contains("HİBRİT"))
             {

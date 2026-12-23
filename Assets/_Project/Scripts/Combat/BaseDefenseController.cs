@@ -54,6 +54,7 @@ namespace AvianBastion.Combat
         private Vector3 _windBaseLocalScale = Vector3.one;
         private Vector3 _windBladesBaseLocalScale = Vector3.one;
         private float _windSpinPhase;
+        private float _crystalChargePhase;
 
         public int RemainingBarricadeHits => _remainingBarricadeHits;
         public int MaxBarricadeHits => _maxBarricadeHits;
@@ -167,6 +168,7 @@ namespace AvianBastion.Combat
             _crystalTimer = Mathf.Min(2.4f, GetCrystalInterval());
             _beehiveShakeTimer = 0f;
             _crystalFlashTimer = 0f;
+            _crystalChargePhase = 0f;
             _thornShakeTimer = 0f;
 
             if (structuresVisualRoot != null)
@@ -363,30 +365,45 @@ namespace AvianBastion.Combat
             if (amberCrystalRenderer != null && amberCrystalRenderer.gameObject.activeSelf)
             {
                 float charge = 1f - Mathf.Clamp01(_crystalTimer / Mathf.Max(0.1f, interval));
-                AnimPose6 pose;
+                float cycleSpeed = Mathf.Lerp(1.80f, 1.05f, charge);
+                _crystalChargePhase += Time.deltaTime / cycleSpeed;
+
+                float hoverWave = Mathf.Sin(_crystalChargePhase * Mathf.PI * 2f);
+                Vector3 posOffset;
+                float scaleMul;
 
                 if (_crystalFlashTimer > 0f)
                 {
                     _crystalFlashTimer = Mathf.Max(0f, _crystalFlashTimer - Time.deltaTime);
                     float progress = 1f - (_crystalFlashTimer / 0.30f);
-                    pose = ProceduralAnimationController.EvaluateOneShot(AnimClip6Id.StructureCrystalZap, progress, out _);
-                    amberCrystalRenderer.color = Color.Lerp(Color.white, new Color(1.00f, 1.00f, 0.78f, 1f), pose.GlowIntensity);
+                    float dischargePulse = Mathf.Sin(progress * Mathf.PI);
+
+                    posOffset = new Vector3(0f, 0.05f + dischargePulse * 0.04f, 0f);
+                    scaleMul = 1f + dischargePulse * 0.14f;
+                    amberCrystalRenderer.color = Color.Lerp(
+                        new Color(0.96f, 0.82f, 0.44f, 1f),
+                        new Color(1.00f, 1.00f, 0.82f, 1f),
+                        dischargePulse);
                 }
                 else
                 {
-                    float cycleSpeed = Mathf.Lerp(1.50f, 0.65f, charge);
-                    pose = ProceduralAnimationController.EvaluateLoop(AnimClip6Id.StructureCrystalCharge, Time.time / cycleSpeed, out _);
+                    // Smooth hover + clean golden glow/scale telegraph in the final ~1s before firing (zero jitter)
+                    float telegraph = 1f - Mathf.Clamp01(_crystalTimer / 1.0f);
+                    float telegraphSmooth = telegraph * telegraph;
+
+                    posOffset = new Vector3(0f, hoverWave * (0.045f + charge * 0.025f) + telegraphSmooth * 0.03f, 0f);
+                    scaleMul = 1f + charge * 0.05f + telegraphSmooth * 0.10f + hoverWave * 0.015f;
                     amberCrystalRenderer.color = Color.Lerp(
-                        new Color(0.94f, 0.76f, 0.32f, 1f),
-                        new Color(1.00f, 0.98f, 0.64f, 1f),
-                        Mathf.Clamp01(charge * 0.65f + pose.GlowIntensity * 0.35f));
+                        new Color(0.94f, 0.78f, 0.36f, 1f),
+                        new Color(1.00f, 0.99f, 0.74f, 1f),
+                        Mathf.Clamp01(charge * 0.45f + telegraphSmooth * 0.55f));
                 }
 
-                amberCrystalRenderer.transform.localPosition = _crystalBaseLocalPos + pose.PositionOffset;
-                amberCrystalRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, pose.RotationZ);
+                amberCrystalRenderer.transform.localPosition = _crystalBaseLocalPos + posOffset;
+                amberCrystalRenderer.transform.localRotation = Quaternion.identity;
                 amberCrystalRenderer.transform.localScale = new Vector3(
-                    _crystalBaseLocalScale.x * pose.ScaleMultiplier.x,
-                    _crystalBaseLocalScale.y * pose.ScaleMultiplier.y,
+                    _crystalBaseLocalScale.x * scaleMul,
+                    _crystalBaseLocalScale.y * scaleMul,
                     _crystalBaseLocalScale.z);
             }
 

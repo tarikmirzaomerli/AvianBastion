@@ -119,6 +119,20 @@ namespace AvianBastion.Combat
             return actualHealed;
         }
 
+        public int FortifyMaxHpByPercentage(float percentage)
+        {
+            if (IsDefeated || percentage <= 0f)
+            {
+                return 0;
+            }
+
+            int bonusHp = Mathf.Max(1, Mathf.RoundToInt(maxHp * percentage));
+            maxHp += bonusHp;
+            _currentHp += bonusHp;
+            GameEvents.RaiseBaseHealed(bonusHp, _currentHp);
+            return bonusHp;
+        }
+
         public void ResetHealth()
         {
             _currentHp = maxHp;

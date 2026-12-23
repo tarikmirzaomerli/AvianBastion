@@ -393,8 +393,14 @@ namespace AvianBastion.Combat
 
             _porcupineSpikeCooldown = 3.0f;
             SoundManager.PlaySpike();
-            CombatVFX.SpawnThornSpike(transform.position, frontBird.transform.position);
-            frontBird.ApplyStun(1.5f);
+            BirdUnit targetBird = frontBird;
+            CombatVFX.SpawnThornSpike(transform.position, targetBird.transform.position, () =>
+            {
+                if (targetBird != null && targetBird.gameObject.activeInHierarchy)
+                {
+                    targetBird.ApplyStun(1.5f);
+                }
+            });
         }
 
         private bool TryCheckSwampLeechSplit()

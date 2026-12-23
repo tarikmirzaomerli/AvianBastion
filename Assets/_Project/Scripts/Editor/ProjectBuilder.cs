@@ -2534,8 +2534,8 @@ namespace AvianBastion.EditorTools
             GameObject upgScrollObj = new GameObject("UpgradesScrollView");
             upgScrollObj.transform.SetParent(upgradeView.transform, false);
             RectTransform upgScrollRectT = upgScrollObj.AddComponent<RectTransform>();
-            upgScrollRectT.anchorMin = new Vector2(0.03f, 0.135f);
-            upgScrollRectT.anchorMax = new Vector2(0.97f, 0.880f);
+            upgScrollRectT.anchorMin = new Vector2(0.055f, 0.135f);
+            upgScrollRectT.anchorMax = new Vector2(0.945f, 0.880f);
             upgScrollRectT.offsetMin = Vector2.zero;
             upgScrollRectT.offsetMax = Vector2.zero;
 
@@ -2565,7 +2565,7 @@ namespace AvianBastion.EditorTools
             upgListRect.offsetMax = Vector2.zero;
 
             VerticalLayoutGroup upgVlg = upgListObj.AddComponent<VerticalLayoutGroup>();
-            upgVlg.padding = new RectOffset(14, 14, 14, 14);
+            upgVlg.padding = new RectOffset(22, 22, 18, 18);
             upgVlg.spacing = 14f;
             upgVlg.childControlWidth = true;
             upgVlg.childControlHeight = false;
@@ -2650,45 +2650,54 @@ namespace AvianBastion.EditorTools
         {
             GameObject row = CreateSlicedImage(name, parent, parchmentSprite, Color.white);
             RectTransform rowRect = row.GetComponent<RectTransform>();
-            rowRect.sizeDelta = new Vector2(0f, 188f);
+            rowRect.sizeDelta = new Vector2(0f, 196f);
             LayoutElement rowLayout = row.AddComponent<LayoutElement>();
-            rowLayout.minHeight = 188f;
-            rowLayout.preferredHeight = 188f;
+            rowLayout.minHeight = 196f;
+            rowLayout.preferredHeight = 196f;
 
-            // Bold 36pt Title + 30pt Punchy Detail
-            TextMeshProUGUI title = CreateTmpText("Title", row.transform, font, "YÜKSELTME", 34f, InkBrown, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            // Bold Title + Punchy Detail with generous 9-slice parchment safe margins
+            TextMeshProUGUI title = CreateTmpText("Title", row.transform, font, "YÜKSELTME", 32f, InkBrown, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             title.enableAutoSizing = true;
-            title.fontSizeMin = 18f;
-            title.fontSizeMax = 36f;
+            title.fontSizeMin = 16f;
+            title.fontSizeMax = 32f;
+            title.margin = new Vector4(10f, 4f, 10f, 4f);
             RectTransform titleRect = title.rectTransform;
-            titleRect.anchorMin = new Vector2(0f, 0.54f);
-            titleRect.anchorMax = new Vector2(1f, 0.90f);
-            titleRect.offsetMin = new Vector2(26f, 0f);
-            titleRect.offsetMax = new Vector2(-315f, 0f);
+            titleRect.anchorMin = new Vector2(0f, 0.52f);
+            titleRect.anchorMax = new Vector2(1f, 0.86f);
+            titleRect.offsetMin = new Vector2(44f, 0f);
+            titleRect.offsetMax = new Vector2(-316f, 0f);
 
-            TextMeshProUGUI detail = CreateTmpText("Detail", row.transform, font, "+25 MAKS CAN", 28f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI detail = CreateTmpText("Detail", row.transform, font, "+25 MAKS CAN", 26f, WoodTextMid, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             detail.enableAutoSizing = true;
-            detail.fontSizeMin = 16f;
-            detail.fontSizeMax = 30f;
+            detail.fontSizeMin = 14f;
+            detail.fontSizeMax = 26f;
+            detail.margin = new Vector4(10f, 4f, 10f, 4f);
             RectTransform detailRect = detail.rectTransform;
-            detailRect.anchorMin = new Vector2(0f, 0.12f);
-            detailRect.anchorMax = new Vector2(1f, 0.52f);
-            detailRect.offsetMin = new Vector2(28f, 0f);
-            detailRect.offsetMax = new Vector2(-315f, 0f);
+            detailRect.anchorMin = new Vector2(0f, 0.16f);
+            detailRect.anchorMax = new Vector2(1f, 0.50f);
+            detailRect.offsetMin = new Vector2(44f, 0f);
+            detailRect.offsetMax = new Vector2(-316f, 0f);
 
-            // Wide 278px Tactile Buy Button so "40 KEHRİBAR" fits crisp on ONE line!
-            Button buyBtn = CreateDoodleButton("BuyButton", row.transform, buttonSprite, font, "40 KEHRİBAR", 34f, buttonTextColor, out TextMeshProUGUI buyLabel);
+            // Tactile Buy Button with safe inner padding so "40 KEHRİBAR" never touches the border
+            Button buyBtn = CreateDoodleButton("BuyButton", row.transform, buttonSprite, font, "40 KEHRİBAR", 30f, buttonTextColor, out TextMeshProUGUI buyLabel);
             buyLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            buyLabel.overflowMode = TextOverflowModes.Ellipsis;
             buyLabel.enableAutoSizing = true;
-            buyLabel.fontSizeMin = 18f;
-            buyLabel.fontSizeMax = 34f;
+            buyLabel.fontSizeMin = 16f;
+            buyLabel.fontSizeMax = 30f;
+            buyLabel.margin = new Vector4(18f, 10f, 18f, 10f);
+            RectTransform buyLabelRect = buyLabel.rectTransform;
+            buyLabelRect.anchorMin = Vector2.zero;
+            buyLabelRect.anchorMax = Vector2.one;
+            buyLabelRect.offsetMin = new Vector2(12f, 8f);
+            buyLabelRect.offsetMax = new Vector2(-12f, -8f);
 
             RectTransform btnRect = buyBtn.GetComponent<RectTransform>();
-            btnRect.anchorMin = new Vector2(1f, 0.14f);
-            btnRect.anchorMax = new Vector2(1f, 0.86f);
+            btnRect.anchorMin = new Vector2(1f, 0.18f);
+            btnRect.anchorMax = new Vector2(1f, 0.82f);
             btnRect.pivot = new Vector2(1f, 0.5f);
-            btnRect.sizeDelta = new Vector2(278f, 0f);
-            btnRect.anchoredPosition = new Vector2(-22f, 0f);
+            btnRect.sizeDelta = new Vector2(262f, 0f);
+            btnRect.anchoredPosition = new Vector2(-36f, 0f);
 
             return new MainHubUI.UpgradeRowView
             {

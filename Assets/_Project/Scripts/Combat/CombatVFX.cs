@@ -344,23 +344,50 @@ namespace AvianBastion.Combat
                 lifetime: 0.42f);
         }
 
-        public static void SpawnThornSpike(Vector3 from, Vector3 to)
+        public static void SpawnThornSpike(Vector3 from, Vector3 to, System.Action onHitCallback = null)
         {
+            // Telegraph launch ring & spark burst at the PorcupineBug so the player sees the source
+            SpawnExpandingRing(from, new Color(1.00f, 0.36f, 0.14f, 0.95f), 0.22f, 1.15f, 0.22f);
+            SpawnParticleBurst(
+                "VFX_SpikeLaunch",
+                from,
+                new Color(1.00f, 0.48f, 0.16f, 1f),
+                new Color(1.00f, 0.88f, 0.26f, 0f),
+                count: 8,
+                speedMin: 1.0f,
+                speedMax: 2.6f,
+                sizeMin: 0.08f,
+                sizeMax: 0.15f,
+                gravity: 0.4f,
+                lifetime: 0.20f);
+
             GameObject spikeObj = new GameObject("VFX_PorcupineSpike");
             spikeObj.transform.position = from;
 
             LineRenderer lr = spikeObj.AddComponent<LineRenderer>();
             lr.positionCount = 2;
-            lr.startWidth = 0.14f;
-            lr.endWidth = 0.04f;
+            lr.startWidth = 0.24f;
+            lr.endWidth = 0.08f;
             lr.sortingOrder = 38;
             lr.useWorldSpace = true;
             lr.sharedMaterial = GetSharedMaterial();
-            lr.startColor = new Color(0.86f, 0.22f, 0.18f, 1f);
-            lr.endColor = new Color(0.32f, 0.14f, 0.08f, 1f);
+            lr.startColor = new Color(1.00f, 0.34f, 0.12f, 1f);
+            lr.endColor = new Color(0.76f, 0.10f, 0.06f, 0.92f);
+
+            GameObject coreObj = new GameObject("VFX_PorcupineSpikeCore");
+            coreObj.transform.SetParent(spikeObj.transform, false);
+            LineRenderer core = coreObj.AddComponent<LineRenderer>();
+            core.positionCount = 2;
+            core.startWidth = 0.09f;
+            core.endWidth = 0.03f;
+            core.sortingOrder = 39;
+            core.useWorldSpace = true;
+            core.sharedMaterial = GetSharedMaterial();
+            core.startColor = new Color(1.00f, 0.92f, 0.42f, 1f);
+            core.endColor = new Color(1.00f, 0.48f, 0.14f, 0.88f);
 
             ThornFlightFX fx = spikeObj.AddComponent<ThornFlightFX>();
-            fx.Play(lr, from, to, duration: 0.22f);
+            fx.Play(lr, core, from, to, duration: 0.34f, onHitCallback);
         }
 
         public static void SpawnShamanChantAura(Vector3 position)
@@ -970,43 +997,75 @@ namespace AvianBastion.Combat
 
         private class ThornFlightFX : MonoBehaviour
         {
-            public void Play(LineRenderer lr, Vector3 from, Vector3 to, float duration)
+            public void Play(LineRenderer lr, Vector3 from, Vector3 to, float duration, System.Action onHitCallback = null)
             {
-                StartCoroutine(FlyRoutine(lr, from, to, duration));
+                Play(lr, null, from, to, duration, onHitCallback);
             }
 
-            private IEnumerator FlyRoutine(LineRenderer lr, Vector3 from, Vector3 to, float duration)
+            public void Play(LineRenderer lr, LineRenderer core, Vector3 from, Vector3 to, float duration, System.Action onHitCallback = null)
+            {
+                StartCoroutine(FlyRoutine(lr, core, from, to, duration, onHitCallback));
+            }
+
+            private IEnumerator FlyRoutine(LineRenderer lr, LineRenderer core, Vector3 from, Vector3 to, float duration, System.Action onHitCallback)
             {
                 Vector3 dir = (to - from).normalized;
+                float trailLength = core != null ? 0.58f : 0.42f;
                 float elapsed = 0f;
                 while (elapsed < duration)
                 {
                     elapsed += Time.deltaTime;
                     float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, duration));
                     Vector3 head = Vector3.Lerp(from, to, t);
-                    Vector3 tail = head - dir * 0.42f;
+                    Vector3 tail = head - dir * trailLength;
                     if (lr != null)
                     {
                         lr.SetPosition(0, head);
                         lr.SetPosition(1, tail);
                     }
 
+                    if (core != null)
+                    {
+                        core.SetPosition(0, head);
+                        core.SetPosition(1, head - dir * 0.44f);
+                    }
+
                     yield return null;
                 }
 
-                SpawnParticleBurst(
-                    "VFX_SpikeHit",
-                    to,
-                    new Color(0.95f, 0.30f, 0.22f, 1f),
-                    new Color(1.00f, 0.86f, 0.24f, 0f),
-                    count: 10,
-                    speedMin: 1.2f,
-                    speedMax: 3.0f,
-                    sizeMin: 0.08f,
-                    sizeMax: 0.16f,
-                    gravity: 1.2f,
-                    lifetime: 0.24f);
+                if (core != null)
+                {
+                    SpawnExpandingRing(to, new Color(1.00f, 0.34f, 0.14f, 0.96f), 0.22f, 1.35f, 0.24f);
+                    SpawnParticleBurst(
+                        "VFX_SpikeHit",
+                        to,
+                        new Color(1.00f, 0.36f, 0.16f, 1f),
+                        new Color(1.00f, 0.90f, 0.28f, 0f),
+                        count: 16,
+                        speedMin: 1.5f,
+                        speedMax: 3.8f,
+                        sizeMin: 0.10f,
+                        sizeMax: 0.20f,
+                        gravity: 1.2f,
+                        lifetime: 0.30f);
+                }
+                else
+                {
+                    SpawnParticleBurst(
+                        "VFX_SpikeHit",
+                        to,
+                        new Color(0.95f, 0.30f, 0.22f, 1f),
+                        new Color(1.00f, 0.86f, 0.24f, 0f),
+                        count: 10,
+                        speedMin: 1.2f,
+                        speedMax: 3.0f,
+                        sizeMin: 0.08f,
+                        sizeMax: 0.16f,
+                        gravity: 1.2f,
+                        lifetime: 0.24f);
+                }
 
+                onHitCallback?.Invoke();
                 Destroy(gameObject);
             }
         }

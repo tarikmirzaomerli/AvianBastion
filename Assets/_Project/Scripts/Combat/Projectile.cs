@@ -147,7 +147,7 @@ namespace AvianBastion.Combat
 
             if (_spec.ApplyKnockback && primaryTarget != null && primaryTarget.IsAlive)
             {
-                primaryTarget.ApplyStrongKnockback(0.55f);
+                primaryTarget.ApplyStrongKnockback(_spec.KnockbackDistance);
             }
 
             // AoE Splash Damage

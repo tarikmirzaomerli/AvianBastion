@@ -267,6 +267,7 @@ namespace AvianBastion.UI
                 eraRect.offsetMin = new Vector2(Mathf.Max(48f, eraRect.offsetMin.x), eraRect.offsetMin.y);
                 eraRect.offsetMax = new Vector2(Mathf.Min(-48f, eraRect.offsetMax.x), eraRect.offsetMax.y);
             }
+            ApplyAllUpgradeRowSafePadding();
             BindButtons();
         }
 
@@ -1040,6 +1041,7 @@ namespace AvianBastion.UI
 
         private void RefreshUpgradeRows()
         {
+            ApplyAllUpgradeRowSafePadding();
             if (metaProgression == null) return;
 
             int amber = metaProgression.Amber;
@@ -1157,6 +1159,99 @@ namespace AvianBastion.UI
                     if (eraUpgradeRow.buyButton != null) eraUpgradeRow.buyButton.interactable = meetsReq && amber >= cost;
                     if (eraUpgradeRow.buyButtonLabel != null) eraUpgradeRow.buyButtonLabel.text = meetsReq ? $"{cost} KEHRİBAR" : $"KİLİTLİ {curTotal}/{req}";
                 }
+            }
+        }
+
+        private void ApplyAllUpgradeRowSafePadding()
+        {
+            if (upgradeViewRoot != null)
+            {
+                Transform scrollTransform = upgradeViewRoot.transform.Find("UpgradesScrollView");
+                if (scrollTransform != null)
+                {
+                    RectTransform scrollRect = scrollTransform.GetComponent<RectTransform>();
+                    if (scrollRect != null)
+                    {
+                        scrollRect.anchorMin = new Vector2(0.055f, 0.135f);
+                        scrollRect.anchorMax = new Vector2(0.945f, 0.880f);
+                        scrollRect.offsetMin = Vector2.zero;
+                        scrollRect.offsetMax = Vector2.zero;
+                    }
+
+                    VerticalLayoutGroup vlg = scrollTransform.GetComponentInChildren<VerticalLayoutGroup>(true);
+                    if (vlg != null)
+                    {
+                        vlg.padding = new RectOffset(22, 22, 18, 18);
+                        vlg.spacing = 14f;
+                    }
+                }
+            }
+
+            ApplyUpgradeRowSafePadding(trunkUpgradeRow);
+            ApplyUpgradeRowSafePadding(fastHatchUpgradeRow);
+            ApplyUpgradeRowSafePadding(beehiveUpgradeRow);
+            ApplyUpgradeRowSafePadding(thornBarricadeUpgradeRow);
+            ApplyUpgradeRowSafePadding(amberCrystalUpgradeRow);
+            ApplyUpgradeRowSafePadding(windTotemUpgradeRow);
+            ApplyUpgradeRowSafePadding(eraUpgradeRow);
+        }
+
+        private static void ApplyUpgradeRowSafePadding(UpgradeRowView row)
+        {
+            if (row == null) return;
+
+            if (row.titleText != null)
+            {
+                row.titleText.enableAutoSizing = true;
+                row.titleText.fontSizeMin = 16f;
+                row.titleText.fontSizeMax = 32f;
+                row.titleText.margin = new Vector4(10f, 4f, 10f, 4f);
+                RectTransform titleRect = row.titleText.rectTransform;
+                titleRect.anchorMin = new Vector2(0f, 0.52f);
+                titleRect.anchorMax = new Vector2(1f, 0.86f);
+                titleRect.offsetMin = new Vector2(44f, 0f);
+                titleRect.offsetMax = new Vector2(-316f, 0f);
+            }
+
+            if (row.detailText != null)
+            {
+                row.detailText.enableAutoSizing = true;
+                row.detailText.fontSizeMin = 14f;
+                row.detailText.fontSizeMax = 26f;
+                row.detailText.margin = new Vector4(10f, 4f, 10f, 4f);
+                RectTransform detailRect = row.detailText.rectTransform;
+                detailRect.anchorMin = new Vector2(0f, 0.16f);
+                detailRect.anchorMax = new Vector2(1f, 0.50f);
+                detailRect.offsetMin = new Vector2(44f, 0f);
+                detailRect.offsetMax = new Vector2(-316f, 0f);
+            }
+
+            if (row.buyButton != null)
+            {
+                RectTransform btnRect = row.buyButton.GetComponent<RectTransform>();
+                if (btnRect != null)
+                {
+                    btnRect.anchorMin = new Vector2(1f, 0.18f);
+                    btnRect.anchorMax = new Vector2(1f, 0.82f);
+                    btnRect.pivot = new Vector2(1f, 0.5f);
+                    btnRect.sizeDelta = new Vector2(262f, 0f);
+                    btnRect.anchoredPosition = new Vector2(-36f, 0f);
+                }
+            }
+
+            if (row.buyButtonLabel != null)
+            {
+                row.buyButtonLabel.textWrappingMode = TextWrappingModes.NoWrap;
+                row.buyButtonLabel.overflowMode = TextOverflowModes.Ellipsis;
+                row.buyButtonLabel.enableAutoSizing = true;
+                row.buyButtonLabel.fontSizeMin = 16f;
+                row.buyButtonLabel.fontSizeMax = 30f;
+                row.buyButtonLabel.margin = new Vector4(18f, 10f, 18f, 10f);
+                RectTransform labelRect = row.buyButtonLabel.rectTransform;
+                labelRect.anchorMin = Vector2.zero;
+                labelRect.anchorMax = Vector2.one;
+                labelRect.offsetMin = new Vector2(12f, 8f);
+                labelRect.offsetMax = new Vector2(-12f, -8f);
             }
         }
 

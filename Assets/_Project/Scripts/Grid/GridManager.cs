@@ -46,6 +46,8 @@ namespace AvianBastion.Grid
 
         private float _currentCellStep = 1.45f;
         private float _currentSlotScale = 1f;
+        private string _lastHatchedBirdId;
+        private int _consecutiveSameBirdCount;
 
         public int ActiveRows => activeRows;
         public int ActiveColumns => activeColumns;
@@ -271,6 +273,8 @@ namespace AvianBastion.Grid
 
             activeRows = 3;
             activeColumns = 3;
+            _lastHatchedBirdId = null;
+            _consecutiveSameBirdCount = 0;
             RecalculateLayoutMetrics(activeRows, activeColumns);
 
             // Strictly lock & deactivate every slot outside 3x3 so birds NEVER spawn in a ghost 4th column/row!
@@ -430,8 +434,83 @@ namespace AvianBastion.Grid
             }
 
             NestSlot chosenSlot = emptySlots[UnityEngine.Random.Range(0, emptySlots.Count)];
-            BirdDataSO chosenBird = squadPool[UnityEngine.Random.Range(0, squadPool.Count)];
-            return SpawnBirdIntoSlot(chosenBird, chosenSlot);
+            BirdDataSO chosenBird = PickRandomSquadBirdWithSoftAntiStreak(squadPool);
+            if (!SpawnBirdIntoSlot(chosenBird, chosenSlot))
+            {
+                return false;
+            }
+
+            if (chosenBird != null)
+            {
+                if (string.Equals(chosenBird.BirdId, _lastHatchedBirdId, StringComparison.OrdinalIgnoreCase))
+                {
+                    _consecutiveSameBirdCount++;
+                }
+                else
+                {
+                    _lastHatchedBirdId = chosenBird.BirdId;
+                    _consecutiveSameBirdCount = 1;
+                }
+            }
+
+            return true;
+        }
+
+        private BirdDataSO PickRandomSquadBirdWithSoftAntiStreak(List<BirdDataSO> squadPool)
+        {
+            if (squadPool.Count <= 1 || string.IsNullOrEmpty(_lastHatchedBirdId))
+            {
+                return squadPool[UnityEngine.Random.Range(0, squadPool.Count)];
+            }
+
+            // Hard cap after 3 consecutive identical hatches: force a different squad bird next
+            if (_consecutiveSameBirdCount >= 3)
+            {
+                List<BirdDataSO> alternatives = new List<BirdDataSO>(squadPool.Count);
+                for (int i = 0; i < squadPool.Count; i++)
+                {
+                    BirdDataSO candidate = squadPool[i];
+                    if (candidate != null && !string.Equals(candidate.BirdId, _lastHatchedBirdId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        alternatives.Add(candidate);
+                    }
+                }
+
+                if (alternatives.Count > 0)
+                {
+                    return alternatives[UnityEngine.Random.Range(0, alternatives.Count)];
+                }
+            }
+
+            // Soft reduction after 2 consecutive identical hatches so streaks stay natural but rarer
+            if (_consecutiveSameBirdCount == 2)
+            {
+                const float sameBirdWeight = 0.35f;
+                const float otherBirdWeight = 1.0f;
+                float totalWeight = 0f;
+
+                for (int i = 0; i < squadPool.Count; i++)
+                {
+                    BirdDataSO candidate = squadPool[i];
+                    bool isSame = candidate != null && string.Equals(candidate.BirdId, _lastHatchedBirdId, StringComparison.OrdinalIgnoreCase);
+                    totalWeight += isSame ? sameBirdWeight : otherBirdWeight;
+                }
+
+                float roll = UnityEngine.Random.Range(0f, totalWeight);
+                float accum = 0f;
+                for (int i = 0; i < squadPool.Count; i++)
+                {
+                    BirdDataSO candidate = squadPool[i];
+                    bool isSame = candidate != null && string.Equals(candidate.BirdId, _lastHatchedBirdId, StringComparison.OrdinalIgnoreCase);
+                    accum += isSame ? sameBirdWeight : otherBirdWeight;
+                    if (roll <= accum)
+                    {
+                        return candidate;
+                    }
+                }
+            }
+
+            return squadPool[UnityEngine.Random.Range(0, squadPool.Count)];
         }
 
         private bool SpawnBirdIntoSlot(BirdDataSO birdData, NestSlot slot)

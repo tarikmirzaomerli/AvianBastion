@@ -159,6 +159,8 @@ namespace AvianBastion.Grid
             {
                 _stunStarsRoot.gameObject.SetActive(true);
             }
+
+            FloatingCombatText.SpawnStatus(transform.position + Vector3.up * 0.52f, "DİKEN! SERSEM");
         }
 
         public void ApplyFreeze(float duration)
@@ -350,6 +352,7 @@ namespace AvianBastion.Grid
 
             int extraBounces = _modifierManager != null ? _modifierManager.ExtraChainBounceCount : 0;
             bool applyKnockback = _modifierManager != null && _modifierManager.HasKnockbackStrike && (_totalShotCounter % 4 == 0);
+            float knockbackDistance = _modifierManager != null ? _modifierManager.KnockbackPushDistance : 0.55f;
             bool triggerMultishot = _modifierManager != null && _modifierManager.MultishotChance > 0f && Random.value < _modifierManager.MultishotChance;
 
             Vector3 spawnPos = transform.position + new Vector3(0f, muzzleOffsetY, 0f);
@@ -357,7 +360,7 @@ namespace AvianBastion.Grid
             // Solar Crane: piercing lane-wide golden light beam + every 5th shot Critical Explosion
             if (_data.Element == BirdElement.Solar || (_data.AttackTags & BirdAttackTag.SolarBeamCrit) != 0)
             {
-                FireSolarBeam(spawnPos, dmgMultiplier * (triggerMultishot ? 1.55f : 1f), isCrit, applyKnockback);
+                FireSolarBeam(spawnPos, dmgMultiplier * (triggerMultishot ? 1.55f : 1f), isCrit, applyKnockback, knockbackDistance);
                 _attackAnimTimer = AttackAnimDuration;
                 return;
             }
@@ -382,20 +385,20 @@ namespace AvianBastion.Grid
                 Vector3 leftPos = spawnPos + new Vector3(-0.17f, 0f, 0f);
                 Vector3 rightPos = spawnPos + new Vector3(0.17f, 0f, 0f);
                 Projectile p1 = Instantiate(projectilePrefab, leftPos, Quaternion.identity, _projectilesRoot);
-                p1.Initialize(new ProjectileSpec(_data, _level, dmgMultiplier, isCrit, extraBounces, applyKnockback, dropFrostPatch, frostRadius, frostDuration), projectileSpeed);
+                p1.Initialize(new ProjectileSpec(_data, _level, dmgMultiplier, isCrit, extraBounces, applyKnockback, dropFrostPatch, frostRadius, frostDuration, knockbackDistance), projectileSpeed);
                 Projectile p2 = Instantiate(projectilePrefab, rightPos, Quaternion.identity, _projectilesRoot);
-                p2.Initialize(new ProjectileSpec(_data, _level, dmgMultiplier, isCrit, extraBounces, applyKnockback), projectileSpeed);
+                p2.Initialize(new ProjectileSpec(_data, _level, dmgMultiplier, isCrit, extraBounces, applyKnockback, false, 1.45f, 3.5f, knockbackDistance), projectileSpeed);
             }
             else
             {
                 Projectile proj = Instantiate(projectilePrefab, spawnPos, Quaternion.identity, _projectilesRoot);
-                proj.Initialize(new ProjectileSpec(_data, _level, dmgMultiplier, isCrit, extraBounces, applyKnockback, dropFrostPatch, frostRadius, frostDuration), projectileSpeed);
+                proj.Initialize(new ProjectileSpec(_data, _level, dmgMultiplier, isCrit, extraBounces, applyKnockback, dropFrostPatch, frostRadius, frostDuration, knockbackDistance), projectileSpeed);
             }
 
             _attackAnimTimer = AttackAnimDuration;
         }
 
-        private void FireSolarBeam(Vector3 spawnPos, float dmgMultiplier, bool critCardTriggered = false, bool applyKnockback = false)
+        private void FireSolarBeam(Vector3 spawnPos, float dmgMultiplier, bool critCardTriggered = false, bool applyKnockback = false, float knockbackDistance = 0.55f)
         {
             _solarShotCounter++;
             bool isFifthFlash = (_solarShotCounter % 5) == 0;
@@ -439,7 +442,7 @@ namespace AvianBastion.Grid
                 enemy.TakeDamage(finalDamage, _data.Element, _data.AttackTags);
                 if (applyKnockback && enemy != null && enemy.IsAlive)
                 {
-                    enemy.ApplyStrongKnockback(0.55f);
+                    enemy.ApplyStrongKnockback(knockbackDistance);
                 }
 
                 if (isCrit)
@@ -484,27 +487,45 @@ namespace AvianBastion.Grid
                     }
                 }
 
+                int extraBounces = _modifierManager != null ? _modifierManager.ExtraChainBounceCount : 0;
                 if ((_data.AttackTags & BirdAttackTag.AntiAirChain) != 0)
                 {
-                    int extraBounces = _modifierManager != null ? _modifierManager.ExtraChainBounceCount : 0;
-                    int maxChains = 2 + extraBounces;
-                    float chainDamage = finalDamage * 0.55f;
-                    float chainRadiusSqr = 2.35f * 2.35f;
-                    int chained = 0;
-                    Vector3 lastPos = anchorPos;
-                    for (int i = 0; i < snapshot.Count && chained < maxChains; i++)
-                    {
-                        EnemyBase other = snapshot[i];
-                        if (other == null || !other.IsAlive || other.LaneColumn == laneCol) continue;
-                        if (other.transform.position.y < anchorPos.y - 0.15f) continue;
-                        if (((Vector2)other.transform.position - (Vector2)anchorPos).sqrMagnitude <= chainRadiusSqr)
-                        {
-                            CombatVFX.SpawnZigzagLightning(lastPos, other.transform.position, _data.ProjectileColor);
-                            other.TakeDamage(chainDamage, BirdElement.Lightning, _data.AttackTags);
-                            lastPos = other.transform.position;
-                            chained++;
-                        }
-                    }
+                    ApplySolarChainBounce(snapshot, laneCol, anchorPos, maxChains: 2 + extraBounces, chainDamage: finalDamage * 0.55f);
+                }
+                else if (extraBounces > 0)
+                {
+                    ApplySolarChainBounce(snapshot, laneCol, anchorPos, maxChains: extraBounces, chainDamage: finalDamage * 0.50f);
+                }
+            }
+        }
+
+        private void ApplySolarChainBounce(
+            System.Collections.Generic.List<EnemyBase> snapshot,
+            int laneCol,
+            Vector3 anchorPos,
+            int maxChains,
+            float chainDamage)
+        {
+            if (maxChains <= 0)
+            {
+                return;
+            }
+
+            float chainRadiusSqr = 2.35f * 2.35f;
+            int chained = 0;
+            Vector3 lastPos = anchorPos;
+            for (int i = 0; i < snapshot.Count && chained < maxChains; i++)
+            {
+                EnemyBase other = snapshot[i];
+                if (other == null || !other.IsAlive || other.LaneColumn == laneCol) continue;
+                if (!other.CanBeHitBy(_data.AttackTags)) continue;
+                if (other.transform.position.y < anchorPos.y - 0.15f) continue;
+                if (((Vector2)other.transform.position - (Vector2)anchorPos).sqrMagnitude <= chainRadiusSqr)
+                {
+                    CombatVFX.SpawnZigzagLightning(lastPos, other.transform.position, _data.ProjectileColor);
+                    other.TakeDamage(chainDamage, BirdElement.Lightning, _data.AttackTags);
+                    lastPos = other.transform.position;
+                    chained++;
                 }
             }
         }

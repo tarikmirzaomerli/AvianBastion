@@ -21,6 +21,7 @@ namespace AvianBastion.Combat
         public readonly bool IsCrit;
         public readonly int ExtraChainBounces;
         public readonly bool ApplyKnockback;
+        public readonly float KnockbackDistance;
         public readonly bool SpawnFrostPatch;
         public readonly float FrostPatchRadius;
         public readonly float FrostPatchDuration;
@@ -34,7 +35,8 @@ namespace AvianBastion.Combat
             bool applyKnockback = false,
             bool spawnFrostPatch = false,
             float frostPatchRadius = 1.45f,
-            float frostPatchDuration = 3.5f)
+            float frostPatchDuration = 3.5f,
+            float knockbackDistance = 0.55f)
         {
             float baseDmg = birdData != null ? birdData.GetDamageForLevel(level) : 1f;
             Damage = baseDmg * Mathf.Max(0.1f, damageMultiplier);
@@ -44,6 +46,7 @@ namespace AvianBastion.Combat
             IsCrit = isCrit;
             ExtraChainBounces = Mathf.Max(0, extraChainBounces);
             ApplyKnockback = applyKnockback;
+            KnockbackDistance = Mathf.Max(0.1f, knockbackDistance);
             SpawnFrostPatch = spawnFrostPatch;
             FrostPatchRadius = Mathf.Max(0.5f, frostPatchRadius);
             FrostPatchDuration = Mathf.Max(0.5f, frostPatchDuration);
@@ -59,7 +62,8 @@ namespace AvianBastion.Combat
             bool applyKnockback = false,
             bool spawnFrostPatch = false,
             float frostPatchRadius = 1.45f,
-            float frostPatchDuration = 3.5f)
+            float frostPatchDuration = 3.5f,
+            float knockbackDistance = 0.55f)
         {
             Damage = Mathf.Max(0.1f, damage);
             Element = element;
@@ -68,6 +72,7 @@ namespace AvianBastion.Combat
             IsCrit = isCrit;
             ExtraChainBounces = Mathf.Max(0, extraChainBounces);
             ApplyKnockback = applyKnockback;
+            KnockbackDistance = Mathf.Max(0.1f, knockbackDistance);
             SpawnFrostPatch = spawnFrostPatch;
             FrostPatchRadius = Mathf.Max(0.5f, frostPatchRadius);
             FrostPatchDuration = Mathf.Max(0.5f, frostPatchDuration);
