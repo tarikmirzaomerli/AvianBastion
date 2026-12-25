@@ -39,7 +39,7 @@ namespace AvianBastion.Core
             new BirdUnlockDefinition("base_simsek_ispinozu", "Şimşek İspinozu", "YILDIRIM", 180, "Hava Savunması (Uçanlara +%45 bonus) + 2 hedefe yıldırım sekmesi"),
             new BirdUnlockDefinition("base_kaya_agackakani", "Kaya Ağaçkakanı", "TOPRAK", 300, "Zırh Kırma (Zırhlı kabukları parçalar)"),
             new BirdUnlockDefinition("base_zehirli_sinek_kusu", "Zehirli Sinekkuşu", "ZEHİR", 450, "Çok hızlı atış + 4 kata kadar biriken gerçek zehir hasarı (DoT)"),
-            new BirdUnlockDefinition("base_gunes_turnasi", "Güneş Turnası", "IŞIK", 650, "Şerit boyunca delici ışık huzmesi + her 5 atışta Kritik Patlama")
+            new BirdUnlockDefinition("base_gunes_turnasi", "Güneş Turnası", "IŞIK", 975, "Şerit boyunca delici ışık huzmesi + her 5 atışta Kritik Patlama")
         };
 
         [Serializable]
@@ -116,7 +116,7 @@ namespace AvianBastion.Core
         public int TrunkUpgradeCost => CalculateTreeUpgradeCost(40, 30, 30, TreeTrunkLevel);
         public int FastHatchUpgradeCost => CalculateTreeUpgradeCost(45, 35, 35, FastHatchLevel);
         public int BeehiveUpgradeCost => CalculateTreeUpgradeCost(50, 45, 40, BeehiveLevel);
-        public int ThornBarricadeUpgradeCost => CalculateTreeUpgradeCost(55, 45, 40, ThornBarricadeLevel);
+        public int ThornBarricadeUpgradeCost => CalculateTreeUpgradeCost(55, 45, 40, ThornBarricadeLevel) * 2;
         public int AmberCrystalUpgradeCost => CalculateTreeUpgradeCost(70, 55, 45, AmberCrystalLevel);
         public int WindTotemUpgradeCost => CalculateTreeUpgradeCost(65, 50, 45, WindTotemLevel);
         public int NextEraCost => CanEvolveEra ? EraUpgradeCosts[EraIndex + 1] : 0;

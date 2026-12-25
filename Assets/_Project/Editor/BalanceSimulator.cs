@@ -72,7 +72,7 @@ namespace AvianBastion.EditorTools
             public int TrunkCost => MetaProgressionManager.CalculateTreeUpgradeCost(40, 30, 30, TreeTrunkLevel);
             public int FastHatchCost => MetaProgressionManager.CalculateTreeUpgradeCost(45, 35, 35, FastHatchLevel);
             public int BeehiveCost => MetaProgressionManager.CalculateTreeUpgradeCost(50, 45, 40, BeehiveLevel);
-            public int ThornCost => MetaProgressionManager.CalculateTreeUpgradeCost(55, 45, 40, ThornBarricadeLevel);
+            public int ThornCost => MetaProgressionManager.CalculateTreeUpgradeCost(55, 45, 40, ThornBarricadeLevel) * 2;
             public int CrystalCost => MetaProgressionManager.CalculateTreeUpgradeCost(70, 55, 45, AmberCrystalLevel);
             public int WindCost => MetaProgressionManager.CalculateTreeUpgradeCost(65, 50, 45, WindTotemLevel);
             public int NextEraCost => EraIndex == 0 ? 80 : (EraIndex == 1 ? 160 : 0);

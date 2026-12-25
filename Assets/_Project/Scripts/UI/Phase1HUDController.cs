@@ -254,6 +254,7 @@ namespace AvianBastion.UI
 
             EnsureHatchButtonWired();
             EnsureEnergyUIRefs();
+            EnsureStageBadgeFormatting();
             EnsureGameOverHubButtonLabel();
             HideGameOver();
             HidePauseModal();
@@ -442,6 +443,7 @@ namespace AvianBastion.UI
 
             EnsureHatchButtonWired();
             EnsureEnergyUIRefs();
+            EnsureStageBadgeFormatting();
             EnsureGameOverHubButtonLabel();
             HideGameOver();
             HidePauseModal();
@@ -852,11 +854,22 @@ namespace AvianBastion.UI
             }
         }
 
+        private void EnsureStageBadgeFormatting()
+        {
+            if (waveAndKillText == null) return;
+            waveAndKillText.textWrappingMode = TextWrappingModes.NoWrap;
+            waveAndKillText.overflowMode = TextOverflowModes.Ellipsis;
+            waveAndKillText.enableAutoSizing = true;
+            waveAndKillText.fontSizeMin = 14f;
+            waveAndKillText.fontSizeMax = 24f;
+            waveAndKillText.margin = new Vector4(8f, 2f, 8f, 2f);
+        }
+
         private void RefreshWaveAndKills()
         {
             if (waveAndKillText != null)
             {
-                waveAndKillText.text = $"BÖLÜM {_currentStage}\nD {_currentWave}/{WaveManager.WavesPerStage}";
+                waveAndKillText.text = $"BÖLÜM {_currentStage}";
             }
         }
 

@@ -1458,10 +1458,13 @@ namespace AvianBastion.EditorTools
             wavePlaqueRect.offsetMin = Vector2.zero;
             wavePlaqueRect.offsetMax = Vector2.zero;
 
-            TextMeshProUGUI waveAndKillText = CreateTmpText("StageWaveText", wavePlaque.transform, font, "BÖLÜM 1\nD 1/6", 22f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+            TextMeshProUGUI waveAndKillText = CreateTmpText("StageWaveText", wavePlaque.transform, font, "BÖLÜM 1", 22f, InkBrown, FontStyles.Bold, TextAlignmentOptions.Center);
+            waveAndKillText.textWrappingMode = TextWrappingModes.NoWrap;
+            waveAndKillText.overflowMode = TextOverflowModes.Ellipsis;
             waveAndKillText.enableAutoSizing = true;
             waveAndKillText.fontSizeMin = 14f;
             waveAndKillText.fontSizeMax = 24f;
+            waveAndKillText.margin = new Vector4(8f, 2f, 8f, 2f);
             StretchFull(waveAndKillText.rectTransform);
 
             // Right: Gold Level Badge + XP Progress Bar (0.520 .. 0.802)

@@ -194,9 +194,7 @@ namespace AvianBastion.Combat
 
         public static int GetMaxBarricadeHits(int thornLevel)
         {
-            if (thornLevel <= 0) return 0;
-            if (thornLevel <= 3) return thornLevel;
-            return 3 + (thornLevel - 3) / 2;
+            return Mathf.Max(0, thornLevel);
         }
 
         public static float GetBeehiveInterval(int level)
