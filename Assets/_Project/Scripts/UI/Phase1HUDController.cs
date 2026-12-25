@@ -860,9 +860,9 @@ namespace AvianBastion.UI
             waveAndKillText.textWrappingMode = TextWrappingModes.NoWrap;
             waveAndKillText.overflowMode = TextOverflowModes.Ellipsis;
             waveAndKillText.enableAutoSizing = true;
-            waveAndKillText.fontSizeMin = 14f;
+            waveAndKillText.fontSizeMin = 12f;
             waveAndKillText.fontSizeMax = 24f;
-            waveAndKillText.margin = new Vector4(8f, 2f, 8f, 2f);
+            waveAndKillText.margin = new Vector4(12f, 4f, 12f, 4f);
         }
 
         private void RefreshWaveAndKills()

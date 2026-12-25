@@ -1450,8 +1450,8 @@ namespace AvianBastion.EditorTools
             sacredTreeHpText.fontSizeMax = 24f;
             StretchFull(sacredTreeHpText.rectTransform);
 
-            // Center: Parchment Stage / Wave Plaque (0.325 .. 0.510)
-            GameObject wavePlaque = CreateSlicedImage("StageWavePlaque", topBar.transform, uiArt.ParchmentCard, Color.white);
+            // Center: Clean Horizontal Stage Plaque (0.325 .. 0.510)
+            GameObject wavePlaque = CreateSlicedImage("StageWavePlaque", topBar.transform, uiArt.StagePlaque, Color.white);
             RectTransform wavePlaqueRect = wavePlaque.GetComponent<RectTransform>();
             wavePlaqueRect.anchorMin = new Vector2(0.325f, 0.12f);
             wavePlaqueRect.anchorMax = new Vector2(0.510f, 0.88f);
@@ -1462,9 +1462,9 @@ namespace AvianBastion.EditorTools
             waveAndKillText.textWrappingMode = TextWrappingModes.NoWrap;
             waveAndKillText.overflowMode = TextOverflowModes.Ellipsis;
             waveAndKillText.enableAutoSizing = true;
-            waveAndKillText.fontSizeMin = 14f;
+            waveAndKillText.fontSizeMin = 12f;
             waveAndKillText.fontSizeMax = 24f;
-            waveAndKillText.margin = new Vector4(8f, 2f, 8f, 2f);
+            waveAndKillText.margin = new Vector4(12f, 4f, 12f, 4f);
             StretchFull(waveAndKillText.rectTransform);
 
             // Right: Gold Level Badge + XP Progress Bar (0.520 .. 0.802)

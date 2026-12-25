@@ -11,6 +11,7 @@ namespace AvianBastion.EditorTools
         public Sprite WoodPanel;
         public Sprite ParchmentCard;
         public Sprite ParchmentPanel;
+        public Sprite StagePlaque;
         public Sprite WoodButton;
         public Sprite HubInkCard;
         public Sprite HubInkButton;
@@ -42,6 +43,7 @@ namespace AvianBastion.EditorTools
         public const string WoodPanelPath = UIArtFolder + "/UI_WoodPanel.png";
         public const string ParchmentCardPath = UIArtFolder + "/UI_ParchmentCard.png";
         public const string ParchmentPanelPath = UIArtFolder + "/UI_ParchmentPanel.png";
+        public const string StagePlaquePath = UIArtFolder + "/UI_StagePlaque.png";
         public const string WoodButtonPath = UIArtFolder + "/UI_WoodButton.png";
         public const string HubInkCardPath = UIArtFolder + "/UI_HubInkCard.png";
         public const string HubInkButtonPath = UIArtFolder + "/UI_HubInkButton.png";
@@ -87,6 +89,7 @@ namespace AvianBastion.EditorTools
                 WoodPanel = resolvedParchmentPanel,
                 ParchmentCard = resolvedParchmentPanel,
                 ParchmentPanel = resolvedParchmentPanel,
+                StagePlaque = LoadExistingOrGenerate(StagePlaquePath, _ => resolvedParchmentPanel),
                 WoodButton = resolvedWoodButton,
                 HubInkCard = resolvedParchmentPanel,
                 HubInkButton = resolvedWoodButton,
