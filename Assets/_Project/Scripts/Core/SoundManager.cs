@@ -13,8 +13,13 @@ namespace AvianBastion.Core
     public class SoundManager : MonoBehaviour
     {
         private const string MutePrefsKey = "AvianBastion_AudioMuted_v1";
-        private const int SfxPoolSize = 8;
-        private const float DefaultBgmVolume = 0.18f;
+        private const int PriorityPoolSize = 4;
+        private const int CombatPoolSize = 4;
+        private const float DefaultBgmVolume = 0.15f;
+        private const float DefaultSfxMasterVolume = 0.72f;
+        private const float ElementImpactCooldown = 0.14f;
+        private const float GlobalImpactCooldown = 0.085f;
+        private const float ModalBgmDuckMultiplier = 0.55f;
 
         public static SoundManager Instance { get; private set; }
         public static event Action<bool> OnMuteStateChanged;
@@ -52,20 +57,38 @@ namespace AvianBastion.Core
         [Header("Background Music")]
         [SerializeField] private AudioClip bgmForestLoop;
         [SerializeField] [Range(0f, 1f)] private float bgmVolume = DefaultBgmVolume;
-        [SerializeField] [Range(0f, 1f)] private float sfxMasterVolume = 0.80f;
+        [SerializeField] [Range(0f, 1f)] private float sfxMasterVolume = DefaultSfxMasterVolume;
 
         private AudioSource _bgmSource;
-        private AudioSource[] _sfxPool;
-        private int _sfxCursor;
+        private AudioSource[] _priorityPool;
+        private int _priorityCursor;
+        private AudioSource[] _combatPool;
+        private int _combatCursor;
         private bool _isMuted;
 
-        // Per-channel unscaled-time cooldowns to avoid audio clipping under rapid fire
+        // Tier 3 (Projectile impact) unscaled-time cooldowns
+        private float _lastGlobalImpactTime = -10f;
         private float _lastFireHitTime = -10f;
         private float _lastIceHitTime = -10f;
         private float _lastLightningHitTime = -10f;
         private float _lastEarthHitTime = -10f;
         private float _lastVenomHitTime = -10f;
         private float _lastSolarBeamTime = -10f;
+
+        // Tier 2 (Enemy ability & base defense) unscaled-time cooldowns
+        private float _lastArmorBreakTime = -10f;
+        private float _lastSplitTime = -10f;
+        private float _lastHornetBuzzTime = -10f;
+        private float _lastSpikeTime = -10f;
+        private float _lastChantTime = -10f;
+        private float _lastFrostBreathTime = -10f;
+        private float _lastSporeCloudTime = -10f;
+        private float _lastBatScreechTime = -10f;
+        private float _lastBeeBuzzTime = -10f;
+        private float _lastThornHitTime = -10f;
+        private float _lastCrystalZapTime = -10f;
+
+        // Tier 1 (UI click debounce)
         private float _lastButtonClickTime = -10f;
 
         public bool IsMuted => _isMuted;
@@ -126,6 +149,7 @@ namespace AvianBastion.Core
             sfxButtonClick = buttonClick;
             bgmForestLoop = forestBgm;
             bgmVolume = DefaultBgmVolume;
+            sfxMasterVolume = DefaultSfxMasterVolume;
         }
 
         private void Awake()
@@ -137,8 +161,22 @@ namespace AvianBastion.Core
             }
 
             Instance = this;
+            bgmVolume = DefaultBgmVolume;
+            sfxMasterVolume = DefaultSfxMasterVolume;
             _isMuted = PlayerPrefs.GetInt(MutePrefsKey, 0) == 1;
             InitializeAudioSources();
+        }
+
+        private void Update()
+        {
+            if (_bgmSource == null || _isMuted) return;
+
+            // Gently duck BGM while pause / level-up / modal overlay freezes gameplay
+            float targetBgmVol = Time.timeScale < 0.05f ? bgmVolume * ModalBgmDuckMultiplier : bgmVolume;
+            if (!Mathf.Approximately(_bgmSource.volume, targetBgmVol))
+            {
+                _bgmSource.volume = Mathf.MoveTowards(_bgmSource.volume, targetBgmVol, Time.unscaledDeltaTime * 0.45f);
+            }
         }
 
         private void Start()
@@ -208,7 +246,7 @@ namespace AvianBastion.Core
         public static void PlayArmorBreak()
         {
             if (Instance == null) return;
-            Instance.PlayEarthHitInternal(volumeScale: 0.72f, pitchMin: 1.04f, pitchMax: 1.14f);
+            Instance.PlayCooldownCombatSfx(Instance.sfxEarthHit, ref Instance._lastArmorBreakTime, cooldown: 0.25f, volumeScale: 0.54f, pitchMin: 1.04f, pitchMax: 1.14f);
         }
 
         public static void PlayButtonClick()
@@ -220,73 +258,73 @@ namespace AvianBastion.Core
         public static void PlaySolarBeam(bool isCrit = false)
         {
             if (Instance == null) return;
-            Instance.PlaySolarBeamInternal(isCrit ? 0.86f : 0.62f, isCrit ? 1.08f : 0.96f);
+            Instance.PlaySolarBeamInternal(isCrit ? 0.30f : 0.25f, isCrit ? 1.08f : 0.96f);
         }
 
         public static void PlaySplit()
         {
             if (Instance == null) return;
-            Instance.PlaySfx(Instance.sfxSplit, volumeScale: 0.85f, pitchMin: 0.94f, pitchMax: 1.08f);
+            Instance.PlayCooldownCombatSfx(Instance.sfxSplit, ref Instance._lastSplitTime, cooldown: 0.30f, volumeScale: 0.54f, pitchMin: 0.94f, pitchMax: 1.08f);
         }
 
         public static void PlayHornetBuzz()
         {
             if (Instance == null) return;
-            Instance.PlaySfx(Instance.sfxHornetBuzz, volumeScale: 0.88f, pitchMin: 0.95f, pitchMax: 1.06f);
+            Instance.PlayCooldownCombatSfx(Instance.sfxHornetBuzz, ref Instance._lastHornetBuzzTime, cooldown: 0.38f, volumeScale: 0.60f, pitchMin: 0.95f, pitchMax: 1.06f);
         }
 
         public static void PlaySpike()
         {
             if (Instance == null) return;
-            Instance.PlaySfx(Instance.sfxSpike, volumeScale: 0.84f, pitchMin: 0.94f, pitchMax: 1.08f);
+            Instance.PlayCooldownCombatSfx(Instance.sfxSpike, ref Instance._lastSpikeTime, cooldown: 0.30f, volumeScale: 0.52f, pitchMin: 0.94f, pitchMax: 1.08f);
         }
 
         public static void PlayChant()
         {
             if (Instance == null) return;
-            Instance.PlaySfx(Instance.sfxChant, volumeScale: 0.84f, pitchMin: 0.95f, pitchMax: 1.05f);
+            Instance.PlayCooldownCombatSfx(Instance.sfxChant, ref Instance._lastChantTime, cooldown: 0.35f, volumeScale: 0.54f, pitchMin: 0.95f, pitchMax: 1.05f);
         }
 
         public static void PlayFrostBreath()
         {
             if (Instance == null) return;
-            Instance.PlaySfx(Instance.sfxFrostBreath, volumeScale: 0.90f, pitchMin: 0.94f, pitchMax: 1.06f);
+            Instance.PlayCooldownCombatSfx(Instance.sfxFrostBreath, ref Instance._lastFrostBreathTime, cooldown: 0.40f, volumeScale: 0.62f, pitchMin: 0.94f, pitchMax: 1.06f);
         }
 
         public static void PlaySporeCloud()
         {
             if (Instance == null) return;
-            Instance.PlaySfx(Instance.sfxSporeCloud, volumeScale: 0.86f, pitchMin: 0.92f, pitchMax: 1.08f);
+            Instance.PlayCooldownCombatSfx(Instance.sfxSporeCloud, ref Instance._lastSporeCloudTime, cooldown: 0.35f, volumeScale: 0.56f, pitchMin: 0.92f, pitchMax: 1.08f);
         }
 
         public static void PlayBatScreech()
         {
             if (Instance == null) return;
-            Instance.PlaySfx(Instance.sfxBatScreech, volumeScale: 0.76f, pitchMin: 0.94f, pitchMax: 1.10f);
+            Instance.PlayCooldownCombatSfx(Instance.sfxBatScreech, ref Instance._lastBatScreechTime, cooldown: 0.32f, volumeScale: 0.48f, pitchMin: 0.94f, pitchMax: 1.10f);
         }
 
         public static void PlayBeeBuzz()
         {
             if (Instance == null) return;
-            Instance.PlaySfx(Instance.sfxBeeBuzz, volumeScale: 0.78f, pitchMin: 0.95f, pitchMax: 1.08f);
+            Instance.PlayCooldownCombatSfx(Instance.sfxBeeBuzz, ref Instance._lastBeeBuzzTime, cooldown: 0.28f, volumeScale: 0.48f, pitchMin: 0.95f, pitchMax: 1.08f);
         }
 
         public static void PlayThornHit()
         {
             if (Instance == null) return;
-            Instance.PlaySfx(Instance.sfxThornHit, volumeScale: 0.88f, pitchMin: 0.92f, pitchMax: 1.08f);
+            Instance.PlayCooldownCombatSfx(Instance.sfxThornHit, ref Instance._lastThornHitTime, cooldown: 0.26f, volumeScale: 0.58f, pitchMin: 0.92f, pitchMax: 1.08f);
         }
 
         public static void PlayCrystalZap()
         {
             if (Instance == null) return;
-            Instance.PlaySfx(Instance.sfxCrystalZap, volumeScale: 0.86f, pitchMin: 0.96f, pitchMax: 1.06f);
+            Instance.PlayCooldownCombatSfx(Instance.sfxCrystalZap, ref Instance._lastCrystalZapTime, cooldown: 0.30f, volumeScale: 0.58f, pitchMin: 0.96f, pitchMax: 1.06f);
         }
 
         public static void PlayUnlockChime()
         {
             if (Instance == null) return;
-            Instance.PlaySfx(Instance.sfxNewSpecies, volumeScale: 0.92f, pitchMin: 1.0f, pitchMax: 1.0f);
+            Instance.PlayPrioritySfx(Instance.sfxNewSpecies, volumeScale: 0.92f, pitchMin: 1.0f, pitchMax: 1.0f);
         }
 
         private void InitializeAudioSources()
@@ -300,15 +338,22 @@ namespace AvianBastion.Core
             _bgmSource.spatialBlend = 0f;
             _bgmSource.volume = bgmVolume;
 
-            _sfxPool = new AudioSource[SfxPoolSize];
-            for (int i = 0; i < SfxPoolSize; i++)
+            _priorityPool = CreatePool(audioRoot, PriorityPoolSize);
+            _combatPool = CreatePool(audioRoot, CombatPoolSize);
+        }
+
+        private static AudioSource[] CreatePool(GameObject root, int size)
+        {
+            AudioSource[] pool = new AudioSource[size];
+            for (int i = 0; i < size; i++)
             {
-                AudioSource src = audioRoot.AddComponent<AudioSource>();
+                AudioSource src = root.AddComponent<AudioSource>();
                 src.playOnAwake = false;
                 src.loop = false;
                 src.spatialBlend = 0f;
-                _sfxPool[i] = src;
+                pool[i] = src;
             }
+            return pool;
         }
 
         private void StartBgmIfReady()
@@ -321,7 +366,7 @@ namespace AvianBastion.Core
             }
 
             _bgmSource.loop = true;
-            _bgmSource.volume = bgmVolume;
+            _bgmSource.volume = Time.timeScale < 0.05f ? bgmVolume * ModalBgmDuckMultiplier : bgmVolume;
             if (!_bgmSource.isPlaying)
             {
                 _bgmSource.Play();
@@ -335,55 +380,59 @@ namespace AvianBastion.Core
                 _bgmSource.mute = _isMuted;
             }
 
-            if (_sfxPool != null)
+            ApplyMuteToPool(_priorityPool);
+            ApplyMuteToPool(_combatPool);
+        }
+
+        private void ApplyMuteToPool(AudioSource[] pool)
+        {
+            if (pool == null) return;
+            for (int i = 0; i < pool.Length; i++)
             {
-                for (int i = 0; i < _sfxPool.Length; i++)
+                if (pool[i] != null)
                 {
-                    if (_sfxPool[i] != null)
-                    {
-                        _sfxPool[i].mute = _isMuted;
-                    }
+                    pool[i].mute = _isMuted;
                 }
             }
         }
 
         // ---------------------------------------------------------------------
-        // GameEvents Handlers
+        // Tier 1: Priority / Event Handlers (Dedicated 4-channel pool, uninterrupted)
         // ---------------------------------------------------------------------
         private void HandleBirdSpawned(BirdUnit bird, NestSlot slot)
         {
-            PlaySfx(sfxHatch, volumeScale: 0.85f, pitchMin: 0.94f, pitchMax: 1.08f);
+            PlayPrioritySfx(sfxHatch, volumeScale: 0.84f, pitchMin: 0.94f, pitchMax: 1.08f);
         }
 
         private void HandleBirdMerged(BirdUnit resultBird, NestSlot slot, MergeType mergeType)
         {
             float pitchBoost = mergeType == MergeType.HybridMix ? 1.04f : 1.0f;
-            PlaySfx(sfxMerge, volumeScale: 0.88f, pitchMin: 0.96f * pitchBoost, pitchMax: 1.04f * pitchBoost);
+            PlayPrioritySfx(sfxMerge, volumeScale: 0.88f, pitchMin: 0.96f * pitchBoost, pitchMax: 1.04f * pitchBoost);
         }
 
         private void HandleNewSpeciesDiscovered(BirdDataSO discoveredBird)
         {
-            PlaySfx(sfxNewSpecies, volumeScale: 0.95f, pitchMin: 1.0f, pitchMax: 1.0f);
+            PlayPrioritySfx(sfxNewSpecies, volumeScale: 0.95f, pitchMin: 1.0f, pitchMax: 1.0f);
         }
 
         private void HandleLevelUp(int newLevel)
         {
-            PlaySfx(sfxLevelUp, volumeScale: 0.92f, pitchMin: 1.0f, pitchMax: 1.0f);
+            PlayPrioritySfx(sfxLevelUp, volumeScale: 0.92f, pitchMin: 1.0f, pitchMax: 1.0f);
         }
 
         private void HandleBaseDamaged(int damageAmount, int remainingHp)
         {
             if (damageAmount <= 0) return;
-            PlaySfx(sfxBaseDamage, volumeScale: 0.92f, pitchMin: 0.94f, pitchMax: 1.04f);
+            PlayPrioritySfx(sfxBaseDamage, volumeScale: 0.92f, pitchMin: 0.94f, pitchMax: 1.04f);
         }
 
         private void HandleStageCleared(int stageNumber)
         {
-            PlaySfx(sfxNewSpecies, volumeScale: 0.95f, pitchMin: 1.0f, pitchMax: 1.0f);
+            PlayPrioritySfx(sfxNewSpecies, volumeScale: 0.95f, pitchMin: 1.0f, pitchMax: 1.0f);
         }
 
         // ---------------------------------------------------------------------
-        // Elemental Hit & UI Click Playback
+        // Tier 3: Continuous Elemental Impacts (Soft rhythm + global & per-element cooldowns)
         // ---------------------------------------------------------------------
         private void PlayElementHitInternal(BirdElement element, BirdAttackTag tags)
         {
@@ -392,22 +441,22 @@ namespace AvianBastion.Core
             switch (element)
             {
                 case BirdElement.Fire:
-                    PlayFireHitInternal(0.62f);
+                    PlayFireHitInternal(0.26f);
                     break;
                 case BirdElement.Ice:
-                    PlayIceHitInternal(0.58f);
+                    PlayIceHitInternal(0.24f);
                     break;
                 case BirdElement.Lightning:
-                    PlayLightningHitInternal(0.56f);
+                    PlayLightningHitInternal(0.22f);
                     break;
                 case BirdElement.Earth:
-                    PlayEarthHitInternal(0.66f, 0.92f, 1.08f);
+                    PlayEarthHitInternal(0.28f, 0.92f, 1.08f);
                     break;
                 case BirdElement.Venom:
-                    PlayVenomHitInternal(0.56f);
+                    PlayVenomHitInternal(0.22f);
                     break;
                 case BirdElement.Solar:
-                    PlaySolarBeamInternal(0.62f, 1.0f);
+                    PlaySolarBeamInternal(0.26f, 1.0f);
                     break;
                 case BirdElement.Hybrid:
                     PlayHybridImpactInternal(tags);
@@ -417,96 +466,96 @@ namespace AvianBastion.Core
 
         private void PlayHybridImpactInternal(BirdAttackTag tags)
         {
-            bool playedAny = false;
-
-            if ((tags & BirdAttackTag.AoE) != 0)
-            {
-                PlayFireHitInternal(0.46f);
-                playedAny = true;
-            }
-
-            if ((tags & BirdAttackTag.PiercingSlow) != 0)
-            {
-                PlayIceHitInternal(0.44f);
-                playedAny = true;
-            }
-
-            if ((tags & BirdAttackTag.AntiAirChain) != 0)
-            {
-                PlayLightningHitInternal(0.44f);
-                playedAny = true;
-            }
-
-            if ((tags & BirdAttackTag.ArmorShatter) != 0)
-            {
-                PlayEarthHitInternal(0.48f, 0.92f, 1.08f);
-                playedAny = true;
-            }
-
-            if ((tags & BirdAttackTag.VenomDoT) != 0)
-            {
-                PlayVenomHitInternal(0.46f);
-                playedAny = true;
-            }
-
+            // Single dominant element sound per hybrid impact (never layer 2-3 sounds at once)
             if ((tags & BirdAttackTag.SolarBeamCrit) != 0)
             {
-                PlaySolarBeamInternal(0.52f, 1.02f);
-                playedAny = true;
+                PlaySolarBeamInternal(0.26f, 1.02f);
             }
-
-            if (!playedAny)
+            else if ((tags & BirdAttackTag.ArmorShatter) != 0)
             {
-                PlayFireHitInternal(0.52f);
+                PlayEarthHitInternal(0.27f, 0.92f, 1.08f);
             }
+            else if ((tags & BirdAttackTag.AntiAirChain) != 0)
+            {
+                PlayLightningHitInternal(0.23f);
+            }
+            else if ((tags & BirdAttackTag.AoE) != 0)
+            {
+                PlayFireHitInternal(0.26f);
+            }
+            else if ((tags & BirdAttackTag.PiercingSlow) != 0)
+            {
+                PlayIceHitInternal(0.24f);
+            }
+            else if ((tags & BirdAttackTag.VenomDoT) != 0)
+            {
+                PlayVenomHitInternal(0.22f);
+            }
+            else
+            {
+                PlayFireHitInternal(0.25f);
+            }
+        }
+
+        private bool TryConsumeImpactCooldown(ref float lastElementTime)
+        {
+            float now = Time.unscaledTime;
+            if (now - _lastGlobalImpactTime < GlobalImpactCooldown) return false;
+            if (now - lastElementTime < ElementImpactCooldown) return false;
+            _lastGlobalImpactTime = now;
+            lastElementTime = now;
+            return true;
         }
 
         private void PlayFireHitInternal(float volumeScale)
         {
-            float now = Time.unscaledTime;
-            if (now - _lastFireHitTime < 0.045f) return;
-            _lastFireHitTime = now;
-            PlaySfx(sfxFireHit, volumeScale, 0.92f, 1.08f);
+            if (!TryConsumeImpactCooldown(ref _lastFireHitTime)) return;
+            PlayCombatSfx(sfxFireHit, volumeScale, 0.92f, 1.08f);
         }
 
         private void PlayIceHitInternal(float volumeScale)
         {
-            float now = Time.unscaledTime;
-            if (now - _lastIceHitTime < 0.045f) return;
-            _lastIceHitTime = now;
-            PlaySfx(sfxIceHit, volumeScale, 0.92f, 1.08f);
+            if (!TryConsumeImpactCooldown(ref _lastIceHitTime)) return;
+            PlayCombatSfx(sfxIceHit, volumeScale, 0.92f, 1.08f);
         }
 
         private void PlayLightningHitInternal(float volumeScale)
         {
-            float now = Time.unscaledTime;
-            if (now - _lastLightningHitTime < 0.045f) return;
-            _lastLightningHitTime = now;
-            PlaySfx(sfxLightningHit, volumeScale, 0.92f, 1.08f);
+            if (!TryConsumeImpactCooldown(ref _lastLightningHitTime)) return;
+            PlayCombatSfx(sfxLightningHit, volumeScale, 0.92f, 1.08f);
         }
 
         private void PlayEarthHitInternal(float volumeScale, float pitchMin, float pitchMax)
         {
-            float now = Time.unscaledTime;
-            if (now - _lastEarthHitTime < 0.045f) return;
-            _lastEarthHitTime = now;
-            PlaySfx(sfxEarthHit, volumeScale, pitchMin, pitchMax);
+            if (!TryConsumeImpactCooldown(ref _lastEarthHitTime)) return;
+            PlayCombatSfx(sfxEarthHit, volumeScale, pitchMin, pitchMax);
         }
 
         private void PlayVenomHitInternal(float volumeScale)
         {
-            float now = Time.unscaledTime;
-            if (now - _lastVenomHitTime < 0.045f) return;
-            _lastVenomHitTime = now;
-            PlaySfx(sfxVenomHit, volumeScale, 0.92f, 1.10f);
+            if (!TryConsumeImpactCooldown(ref _lastVenomHitTime)) return;
+            PlayCombatSfx(sfxVenomHit, volumeScale, 0.92f, 1.10f);
         }
 
         private void PlaySolarBeamInternal(float volumeScale, float basePitch)
         {
+            if (!TryConsumeImpactCooldown(ref _lastSolarBeamTime)) return;
+            PlayCombatSfx(sfxSolarBeam, volumeScale, basePitch * 0.96f, basePitch * 1.04f);
+        }
+
+        private void PlayCooldownCombatSfx(
+            AudioClip clip,
+            ref float lastPlayTime,
+            float cooldown,
+            float volumeScale,
+            float pitchMin,
+            float pitchMax)
+        {
+            if (_isMuted || clip == null) return;
             float now = Time.unscaledTime;
-            if (now - _lastSolarBeamTime < 0.06f) return;
-            _lastSolarBeamTime = now;
-            PlaySfx(sfxSolarBeam, volumeScale, basePitch * 0.96f, basePitch * 1.04f);
+            if (now - lastPlayTime < cooldown) return;
+            lastPlayTime = now;
+            PlayCombatSfx(clip, volumeScale, pitchMin, pitchMax);
         }
 
         private void PlayButtonClickInternal()
@@ -515,14 +564,14 @@ namespace AvianBastion.Core
             float now = Time.unscaledTime;
             if (now - _lastButtonClickTime < 0.03f) return;
             _lastButtonClickTime = now;
-            PlaySfx(sfxButtonClick, volumeScale: 0.72f, pitchMin: 0.96f, pitchMax: 1.05f);
+            PlayPrioritySfx(sfxButtonClick, volumeScale: 0.78f, pitchMin: 0.96f, pitchMax: 1.05f);
         }
 
-        private void PlaySfx(AudioClip clip, float volumeScale, float pitchMin, float pitchMax)
+        private void PlayPrioritySfx(AudioClip clip, float volumeScale, float pitchMin, float pitchMax)
         {
-            if (_isMuted || clip == null || _sfxPool == null || _sfxPool.Length == 0) return;
+            if (_isMuted || clip == null || _priorityPool == null || _priorityPool.Length == 0) return;
 
-            AudioSource src = AcquireSfxSource();
+            AudioSource src = AcquirePoolSource(_priorityPool, ref _priorityCursor);
             if (src == null) return;
 
             src.pitch = Mathf.Approximately(pitchMin, pitchMax)
@@ -533,22 +582,48 @@ namespace AvianBastion.Core
             src.Play();
         }
 
-        private AudioSource AcquireSfxSource()
+        private void PlayCombatSfx(AudioClip clip, float volumeScale, float pitchMin, float pitchMax)
+        {
+            if (_isMuted || clip == null || _combatPool == null || _combatPool.Length == 0) return;
+
+            // Dynamic Ducking: soften incoming combat SFX based on currently active combat channels
+            int activeCount = 0;
+            for (int i = 0; i < _combatPool.Length; i++)
+            {
+                if (_combatPool[i] != null && _combatPool[i].isPlaying)
+                {
+                    activeCount++;
+                }
+            }
+
+            float duckFactor = 1f / Mathf.Sqrt(activeCount + 1);
+            AudioSource src = AcquirePoolSource(_combatPool, ref _combatCursor);
+            if (src == null) return;
+
+            src.pitch = Mathf.Approximately(pitchMin, pitchMax)
+                ? pitchMin
+                : UnityEngine.Random.Range(pitchMin, pitchMax);
+            src.volume = Mathf.Clamp01(volumeScale * duckFactor * sfxMasterVolume);
+            src.clip = clip;
+            src.Play();
+        }
+
+        private static AudioSource AcquirePoolSource(AudioSource[] pool, ref int cursor)
         {
             // Prefer an idle AudioSource first to preserve overlapping clips cleanly
-            for (int i = 0; i < _sfxPool.Length; i++)
+            for (int i = 0; i < pool.Length; i++)
             {
-                int idx = (_sfxCursor + i) % _sfxPool.Length;
-                if (_sfxPool[idx] != null && !_sfxPool[idx].isPlaying)
+                int idx = (cursor + i) % pool.Length;
+                if (pool[idx] != null && !pool[idx].isPlaying)
                 {
-                    _sfxCursor = (idx + 1) % _sfxPool.Length;
-                    return _sfxPool[idx];
+                    cursor = (idx + 1) % pool.Length;
+                    return pool[idx];
                 }
             }
 
             // Fallback round-robin when all channels are busy
-            AudioSource chosen = _sfxPool[_sfxCursor];
-            _sfxCursor = (_sfxCursor + 1) % _sfxPool.Length;
+            AudioSource chosen = pool[cursor];
+            cursor = (cursor + 1) % pool.Length;
             return chosen;
         }
     }
