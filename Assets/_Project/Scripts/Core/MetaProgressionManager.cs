@@ -90,10 +90,17 @@ namespace AvianBastion.Core
         public float TreeBlessingDamageBonus => Mathf.Min(0.72f, TotalTreeUpgradeLevels * 0.015f);
         public float EraStartingDamageBonus => EraDamageBonuses[EraIndex] + TreeBlessingDamageBonus;
 
+        public const int MaxTreeTrunkLevel = 6;
+        public const int MaxFastHatchLevel = 5;
+        public const int MaxBeehiveLevel = 6;
+        public const int MaxThornBarricadeLevel = 5;
+        public const int MaxAmberCrystalLevel = 6;
+        public const int MaxWindTotemLevel = 5;
+
         public int MaxTreeHpBonus => TreeTrunkLevel * 25;
         public float HatchRegenSpeedBonus => FastHatchLevel * 0.08f;
         public float FastHatchStartingEnergyBonus => FastHatchLevel * 10f;
-        public float WindTotemAttackSpeedBonus => Mathf.Min(0.46f, WindTotemLevel * 0.05f);
+        public float WindTotemAttackSpeedBonus => Mathf.Min(MaxWindTotemLevel * 0.06f, WindTotemLevel * 0.06f);
 
         public int TrunkUpgradeCost => 40 + TreeTrunkLevel * 30;
         public int FastHatchUpgradeCost => 45 + FastHatchLevel * 35;
@@ -371,6 +378,11 @@ namespace AvianBastion.Core
 
         public bool TryBuyTreeTrunkUpgrade()
         {
+            if (TreeTrunkLevel >= MaxTreeTrunkLevel)
+            {
+                return false;
+            }
+
             int cost = TrunkUpgradeCost;
             if (Amber < cost)
             {
@@ -385,6 +397,11 @@ namespace AvianBastion.Core
 
         public bool TryBuyFastHatchUpgrade()
         {
+            if (FastHatchLevel >= MaxFastHatchLevel)
+            {
+                return false;
+            }
+
             int cost = FastHatchUpgradeCost;
             if (Amber < cost)
             {
@@ -399,6 +416,11 @@ namespace AvianBastion.Core
 
         public bool TryBuyBeehiveUpgrade()
         {
+            if (BeehiveLevel >= MaxBeehiveLevel)
+            {
+                return false;
+            }
+
             int cost = BeehiveUpgradeCost;
             if (Amber < cost)
             {
@@ -413,6 +435,11 @@ namespace AvianBastion.Core
 
         public bool TryBuyThornBarricadeUpgrade()
         {
+            if (ThornBarricadeLevel >= MaxThornBarricadeLevel)
+            {
+                return false;
+            }
+
             int cost = ThornBarricadeUpgradeCost;
             if (Amber < cost)
             {
@@ -427,6 +454,11 @@ namespace AvianBastion.Core
 
         public bool TryBuyAmberCrystalUpgrade()
         {
+            if (AmberCrystalLevel >= MaxAmberCrystalLevel)
+            {
+                return false;
+            }
+
             int cost = AmberCrystalUpgradeCost;
             if (Amber < cost)
             {
@@ -441,6 +473,11 @@ namespace AvianBastion.Core
 
         public bool TryBuyWindTotemUpgrade()
         {
+            if (WindTotemLevel >= MaxWindTotemLevel)
+            {
+                return false;
+            }
+
             int cost = WindTotemUpgradeCost;
             if (Amber < cost)
             {

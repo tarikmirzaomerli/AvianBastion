@@ -671,6 +671,106 @@ namespace AvianBastion.Combat
             SpawnSolarImpact(to);
         }
 
+        public static void SpawnWindTotemBreeze(Vector3 from, Vector3 to)
+        {
+            // Subtle luminous breeze ring at the Wind Totem origin
+            SpawnExpandingRing(
+                from,
+                new Color(0.76f, 0.98f, 0.90f, 0.58f),
+                startScale: 0.20f,
+                endScale: 1.15f,
+                duration: 0.44f);
+
+            // Flowing translucent wind ribbons curving from totem across the bird grid
+            GameObject breezeObj = new GameObject("VFX_WindTotemBreeze");
+            breezeObj.transform.position = from;
+            WindTotemBreezeFX breezeFx = breezeObj.AddComponent<WindTotemBreezeFX>();
+            breezeFx.Play(from, to, GetSharedMaterial(), duration: 1.05f);
+
+            // Delicate drifting leaf / wind motes carried from totem toward the birds
+            Vector3 flowDir = to - from;
+            float dist = Mathf.Max(0.5f, flowDir.magnitude);
+            Vector3 dirNorm = flowDir / dist;
+            float baseSpeed = Mathf.Clamp(dist * 0.95f, 1.4f, 3.6f);
+
+            GameObject leafObj = new GameObject("VFX_WindTotemLeaves");
+            leafObj.transform.position = new Vector3(from.x, from.y, 0f);
+
+            ParticleSystem ps = leafObj.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            ParticleSystem.MainModule main = ps.main;
+            main.duration = 0.45f;
+            main.loop = false;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.75f, 1.10f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.25f, 0.65f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.16f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.startColor = new ParticleSystem.MinMaxGradient(
+                new Color(0.68f, 0.96f, 0.72f, 0.78f),
+                new Color(0.88f, 0.99f, 0.94f, 0.72f));
+            main.gravityModifier = 0f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 14;
+
+            ParticleSystem.EmissionModule emission = ps.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 0f;
+            emission.SetBursts(new[]
+            {
+                new ParticleSystem.Burst(0.00f, 5),
+                new ParticleSystem.Burst(0.18f, 4)
+            });
+
+            ParticleSystem.ShapeModule shape = ps.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Circle;
+            shape.radius = 0.28f;
+
+            ParticleSystem.VelocityOverLifetimeModule vel = ps.velocityOverLifetime;
+            vel.enabled = true;
+            vel.space = ParticleSystemSimulationSpace.World;
+            vel.x = new ParticleSystem.MinMaxCurve(dirNorm.x * baseSpeed * 0.85f, dirNorm.x * baseSpeed * 1.15f);
+            vel.y = new ParticleSystem.MinMaxCurve(dirNorm.y * baseSpeed * 0.85f, dirNorm.y * baseSpeed * 1.15f);
+            vel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+
+            ParticleSystem.NoiseModule noise = ps.noise;
+            noise.enabled = true;
+            noise.strength = 0.55f;
+            noise.frequency = 1.6f;
+            noise.scrollSpeed = 0.8f;
+
+            ParticleSystem.ColorOverLifetimeModule col = ps.colorOverLifetime;
+            col.enabled = true;
+            Gradient grad = new Gradient();
+            grad.SetKeys(
+                new[]
+                {
+                    new GradientColorKey(new Color(0.86f, 1.00f, 0.94f), 0f),
+                    new GradientColorKey(new Color(0.58f, 0.92f, 0.66f), 0.55f),
+                    new GradientColorKey(new Color(0.82f, 0.98f, 0.90f), 1f)
+                },
+                new[]
+                {
+                    new GradientAlphaKey(0f, 0f),
+                    new GradientAlphaKey(0.75f, 0.18f),
+                    new GradientAlphaKey(0.65f, 0.70f),
+                    new GradientAlphaKey(0f, 1f)
+                });
+            col.color = grad;
+
+            ParticleSystem.SizeOverLifetimeModule sizeOverLife = ps.sizeOverLifetime;
+            sizeOverLife.enabled = true;
+            sizeOverLife.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.85f, 1f, 0.25f));
+
+            ParticleSystemRenderer psr = leafObj.GetComponent<ParticleSystemRenderer>();
+            psr.sharedMaterial = GetSharedMaterial();
+            psr.sortingOrder = 32;
+
+            ps.Play();
+            Object.Destroy(leafObj, 1.55f);
+        }
+
         private static void SpawnParticleBurst(
             string objName,
             Vector3 position,
@@ -1066,6 +1166,88 @@ namespace AvianBastion.Combat
                 }
 
                 onHitCallback?.Invoke();
+                Destroy(gameObject);
+            }
+        }
+
+        private class WindTotemBreezeFX : MonoBehaviour
+        {
+            private const int RibbonCount = 3;
+            private const int SegmentsPerRibbon = 12;
+
+            public void Play(Vector3 from, Vector3 to, Material sharedMat, float duration)
+            {
+                StartCoroutine(FlowRoutine(from, to, sharedMat, duration));
+            }
+
+            private IEnumerator FlowRoutine(Vector3 from, Vector3 to, Material sharedMat, float duration)
+            {
+                Vector3 delta = to - from;
+                float dist = Mathf.Max(0.8f, delta.magnitude);
+                Vector3 dir = delta / dist;
+                Vector3 perp = new Vector3(-dir.y, dir.x, 0f);
+
+                // Extend slightly past grid center so the breeze sweeps gracefully over the birds
+                Vector3 endPos = to + dir * 1.15f;
+
+                LineRenderer[] ribbons = new LineRenderer[RibbonCount];
+                float[] lateralOffsets = { -0.55f, 0.0f, 0.55f };
+                float[] phaseOffsets = { 0.0f, 0.12f, 0.24f };
+                float[] waveAmps = { 0.22f, 0.16f, 0.24f };
+
+                for (int i = 0; i < RibbonCount; i++)
+                {
+                    GameObject child = new GameObject($"WindRibbon_{i}");
+                    child.transform.SetParent(transform, false);
+                    LineRenderer lr = child.AddComponent<LineRenderer>();
+                    lr.positionCount = SegmentsPerRibbon;
+                    lr.useWorldSpace = true;
+                    lr.sortingOrder = 31;
+                    lr.sharedMaterial = sharedMat;
+                    lr.numCapVertices = 3;
+                    lr.startWidth = i == 1 ? 0.11f : 0.08f;
+                    lr.endWidth = 0.02f;
+                    ribbons[i] = lr;
+                }
+
+                float elapsed = 0f;
+                while (elapsed < duration)
+                {
+                    elapsed += Time.deltaTime;
+                    float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, duration));
+
+                    for (int i = 0; i < RibbonCount; i++)
+                    {
+                        LineRenderer lr = ribbons[i];
+                        if (lr == null) continue;
+
+                        float localT = Mathf.Clamp01((t - phaseOffsets[i] * 0.45f) / (1f - phaseOffsets[i] * 0.45f));
+                        float alphaEnv = Mathf.Sin(localT * Mathf.PI);
+                        float maxAlpha = i == 1 ? 0.48f : 0.38f;
+                        float a = alphaEnv * maxAlpha;
+
+                        Color headColor = new Color(0.84f, 0.99f, 0.94f, a);
+                        Color tailColor = new Color(0.62f, 0.94f, 0.78f, a * 0.12f);
+                        lr.startColor = headColor;
+                        lr.endColor = tailColor;
+
+                        float headU = Mathf.Lerp(0.05f, 1.0f, localT);
+                        float ribbonSpan = 0.44f;
+
+                        for (int s = 0; s < SegmentsPerRibbon; s++)
+                        {
+                            float frac = (float)s / (SegmentsPerRibbon - 1);
+                            float u = Mathf.Clamp01(headU - frac * ribbonSpan);
+                            Vector3 basePos = Vector3.Lerp(from, endPos, u);
+                            float spread = Mathf.SmoothStep(0.15f, 1.0f, u) * lateralOffsets[i];
+                            float wave = Mathf.Sin(u * Mathf.PI * 3.0f - elapsed * 6.5f + i * 1.7f) * waveAmps[i] * Mathf.Sin(u * Mathf.PI);
+                            lr.SetPosition(s, basePos + perp * (spread + wave));
+                        }
+                    }
+
+                    yield return null;
+                }
+
                 Destroy(gameObject);
             }
         }

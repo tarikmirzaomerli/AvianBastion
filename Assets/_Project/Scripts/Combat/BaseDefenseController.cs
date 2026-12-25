@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using AvianBastion.Core;
 using AvianBastion.Data;
+using AvianBastion.Grid;
 using UnityEngine;
 
 namespace AvianBastion.Combat
@@ -29,6 +30,10 @@ namespace AvianBastion.Combat
         [SerializeField] private SpriteRenderer windTotemBaseRenderer;
         [SerializeField] private Transform windTotemBladesTransform;
 
+        private const float WindTotemFirstBreezeDelay = 1.5f;
+        private const float WindTotemBreezeInterval = 5.5f;
+        private const float WindTotemFlashDuration = 0.85f;
+
         private bool _isCombatActive;
         private int _beehiveLevel;
         private int _thornLevel;
@@ -40,8 +45,13 @@ namespace AvianBastion.Combat
         private float _crystalTimer;
         private float _crystalFlashTimer;
         private float _thornShakeTimer;
+        private float _windBreezeTimer;
+        private float _windBreezeFlashTimer;
         private int _remainingBarricadeHits;
         private int _maxBarricadeHits;
+
+        private GridManager _gridManager;
+        private SpriteRenderer _windBladesRenderer;
 
         private bool _capturedBaseTransforms;
         private Vector3 _beehiveBaseLocalPos;
@@ -94,6 +104,7 @@ namespace AvianBastion.Combat
             if (metaProgression == null) metaProgression = FindAnyObjectByType<MetaProgressionManager>();
             if (sacredTree == null) sacredTree = FindAnyObjectByType<SacredTree>();
             if (experienceManager == null) experienceManager = FindAnyObjectByType<ExperienceManager>();
+            if (_gridManager == null) _gridManager = FindAnyObjectByType<GridManager>();
             CaptureBaseTransforms();
         }
 
@@ -166,6 +177,8 @@ namespace AvianBastion.Combat
 
             _beehiveTimer = Mathf.Min(1.4f, GetBeehiveInterval());
             _crystalTimer = Mathf.Min(2.4f, GetCrystalInterval());
+            _windBreezeTimer = WindTotemFirstBreezeDelay;
+            _windBreezeFlashTimer = 0f;
             _beehiveShakeTimer = 0f;
             _crystalFlashTimer = 0f;
             _crystalChargePhase = 0f;
@@ -232,13 +245,18 @@ namespace AvianBastion.Combat
                 windTotemBaseRenderer.transform.localPosition = _windBaseLocalPos;
                 windTotemBaseRenderer.transform.localRotation = Quaternion.identity;
                 windTotemBaseRenderer.transform.localScale = _windBaseLocalScale;
+                windTotemBaseRenderer.color = Color.white;
             }
 
             if (windTotemBladesTransform != null)
             {
-                SpriteRenderer bladesSr = windTotemBladesTransform.GetComponent<SpriteRenderer>();
-                bool hasSeparateBlades = bladesSr != null && bladesSr.sprite != null;
+                _windBladesRenderer = windTotemBladesTransform.GetComponent<SpriteRenderer>();
+                bool hasSeparateBlades = _windBladesRenderer != null && _windBladesRenderer.sprite != null;
                 windTotemBladesTransform.gameObject.SetActive(_windTotemLevel > 0 && hasSeparateBlades);
+                if (_windBladesRenderer != null)
+                {
+                    _windBladesRenderer.color = Color.white;
+                }
             }
         }
 
@@ -447,30 +465,116 @@ namespace AvianBastion.Combat
         {
             if (_windTotemLevel <= 0) return;
 
-            float revolutionsPerSec = 0.36f + _windTotemLevel * 0.11f;
+            float flashPulse = 0f;
+            if (_windBreezeFlashTimer > 0f)
+            {
+                _windBreezeFlashTimer = Mathf.Max(0f, _windBreezeFlashTimer - Time.deltaTime);
+                float progress = 1f - (_windBreezeFlashTimer / WindTotemFlashDuration);
+                flashPulse = Mathf.Sin(progress * Mathf.PI);
+            }
+
+            float revolutionsPerSec = (0.36f + _windTotemLevel * 0.11f) * (1f + flashPulse * 0.70f);
             _windSpinPhase += revolutionsPerSec * Time.deltaTime;
+
+            Color glowTint = Color.Lerp(Color.white, new Color(0.84f, 1.00f, 0.94f, 1f), flashPulse * 0.85f);
 
             if (windTotemBladesTransform != null && windTotemBladesTransform.gameObject.activeSelf)
             {
                 AnimPose6 pose = ProceduralAnimationController.EvaluateLoop(AnimClip6Id.StructureWindTotemSpin, _windSpinPhase, out _);
+                float scaleBoost = 1f + flashPulse * 0.10f;
                 windTotemBladesTransform.localRotation = Quaternion.Euler(0f, 0f, pose.RotationZ);
                 windTotemBladesTransform.localScale = new Vector3(
-                    _windBladesBaseLocalScale.x * pose.ScaleMultiplier.x,
-                    _windBladesBaseLocalScale.y * pose.ScaleMultiplier.y,
+                    _windBladesBaseLocalScale.x * pose.ScaleMultiplier.x * scaleBoost,
+                    _windBladesBaseLocalScale.y * pose.ScaleMultiplier.y * scaleBoost,
                     _windBladesBaseLocalScale.z);
+
+                if (_windBladesRenderer != null)
+                {
+                    _windBladesRenderer.color = glowTint;
+                }
+
+                if (windTotemBaseRenderer != null && windTotemBaseRenderer.gameObject.activeSelf)
+                {
+                    windTotemBaseRenderer.color = glowTint;
+                    float basePulse = 1f + flashPulse * 0.05f;
+                    windTotemBaseRenderer.transform.localScale = new Vector3(
+                        _windBaseLocalScale.x * basePulse,
+                        _windBaseLocalScale.y * basePulse,
+                        _windBaseLocalScale.z);
+                }
             }
             else if (windTotemBaseRenderer != null && windTotemBaseRenderer.gameObject.activeSelf)
             {
                 float breeze = Mathf.Sin(_windSpinPhase * Mathf.PI * 2f);
-                float swayAngle = breeze * 3.2f;
-                float pulse = 1f + Mathf.Abs(breeze) * 0.03f;
-                windTotemBaseRenderer.transform.localPosition = _windBaseLocalPos + new Vector3(0f, Mathf.Abs(breeze) * 0.02f, 0f);
+                float swayAngle = breeze * (3.2f + flashPulse * 4.0f);
+                float pulse = 1f + Mathf.Abs(breeze) * 0.03f + flashPulse * 0.08f;
+                windTotemBaseRenderer.transform.localPosition = _windBaseLocalPos + new Vector3(0f, Mathf.Abs(breeze) * 0.02f + flashPulse * 0.03f, 0f);
                 windTotemBaseRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, swayAngle);
                 windTotemBaseRenderer.transform.localScale = new Vector3(
                     _windBaseLocalScale.x * pulse,
                     _windBaseLocalScale.y * pulse,
                     _windBaseLocalScale.z);
+                windTotemBaseRenderer.color = glowTint;
             }
+
+            _windBreezeTimer -= Time.deltaTime;
+            if (_windBreezeTimer <= 0f)
+            {
+                EmitWindTotemBreeze();
+                _windBreezeTimer = WindTotemBreezeInterval;
+            }
+        }
+
+        private void EmitWindTotemBreeze()
+        {
+            _windBreezeFlashTimer = WindTotemFlashDuration;
+
+            Vector3 origin;
+            if (windTotemBladesTransform != null && windTotemBladesTransform.gameObject.activeSelf)
+            {
+                origin = windTotemBladesTransform.position;
+            }
+            else if (windTotemBaseRenderer != null && windTotemBaseRenderer.gameObject.activeSelf)
+            {
+                origin = windTotemBaseRenderer.transform.position + Vector3.up * 0.25f;
+            }
+            else
+            {
+                origin = new Vector3(-2.15f, -1.65f, 0f);
+            }
+
+            Vector3 targetGridCenter = GetBirdGridCenter();
+            CombatVFX.SpawnWindTotemBreeze(origin, targetGridCenter);
+        }
+
+        private Vector3 GetBirdGridCenter()
+        {
+            if (_gridManager == null)
+            {
+                _gridManager = FindAnyObjectByType<GridManager>();
+            }
+
+            if (_gridManager != null && _gridManager.Slots != null && _gridManager.Slots.Count > 0)
+            {
+                Vector3 sum = Vector3.zero;
+                int count = 0;
+                for (int i = 0; i < _gridManager.Slots.Count; i++)
+                {
+                    NestSlot slot = _gridManager.Slots[i];
+                    if (slot != null && slot.IsUnlocked)
+                    {
+                        sum += slot.transform.position;
+                        count++;
+                    }
+                }
+
+                if (count > 0)
+                {
+                    return sum / count;
+                }
+            }
+
+            return new Vector3(0f, -2.55f, 0f);
         }
 
         private void UpdateThornShake()

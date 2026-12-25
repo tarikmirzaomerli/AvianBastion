@@ -1051,28 +1051,39 @@ namespace AvianBastion.UI
             if (trunkUpgradeRow != null)
             {
                 int lvl = metaProgression.TreeTrunkLevel;
+                int max = MetaProgressionManager.MaxTreeTrunkLevel;
+                bool isMax = lvl >= max;
                 int cost = metaProgression.TrunkUpgradeCost;
-                if (trunkUpgradeRow.titleText != null) trunkUpgradeRow.titleText.text = $"YUVA GÖVDESİ Lv.{lvl}";
+                if (trunkUpgradeRow.titleText != null) trunkUpgradeRow.titleText.text = $"YUVA GÖVDESİ Lv.{lvl}/{max}";
                 if (trunkUpgradeRow.detailText != null) trunkUpgradeRow.detailText.text = "+25 MAKS CAN";
-                if (trunkUpgradeRow.buyButton != null) trunkUpgradeRow.buyButton.interactable = amber >= cost;
-                if (trunkUpgradeRow.buyButtonLabel != null) trunkUpgradeRow.buyButtonLabel.text = $"{cost} KEHRİBAR";
+                if (trunkUpgradeRow.buyButton != null) trunkUpgradeRow.buyButton.interactable = !isMax && amber >= cost;
+                if (trunkUpgradeRow.buyButtonLabel != null) trunkUpgradeRow.buyButtonLabel.text = isMax ? "MAKS" : $"{cost} KEHRİBAR";
             }
 
             if (fastHatchUpgradeRow != null)
             {
                 int lvl = metaProgression.FastHatchLevel;
+                int max = MetaProgressionManager.MaxFastHatchLevel;
+                bool isMax = lvl >= max;
                 int cost = metaProgression.FastHatchUpgradeCost;
-                if (fastHatchUpgradeRow.titleText != null) fastHatchUpgradeRow.titleText.text = $"HIZLI KULUÇKA Lv.{lvl}";
-                if (fastHatchUpgradeRow.detailText != null) fastHatchUpgradeRow.detailText.text = "+10 BAŞ. ENERJİ & +%8 DOLUM";
-                if (fastHatchUpgradeRow.buyButton != null) fastHatchUpgradeRow.buyButton.interactable = amber >= cost;
-                if (fastHatchUpgradeRow.buyButtonLabel != null) fastHatchUpgradeRow.buyButtonLabel.text = $"{cost} KEHRİBAR";
+                if (fastHatchUpgradeRow.titleText != null) fastHatchUpgradeRow.titleText.text = $"HIZLI KULUÇKA Lv.{lvl}/{max}";
+                if (fastHatchUpgradeRow.detailText != null)
+                {
+                    fastHatchUpgradeRow.detailText.text = lvl >= 2
+                        ? "+%8 KULUÇKA DOLUM HIZI"
+                        : "+10 BAŞ. ENERJİ & +%8 DOLUM";
+                }
+                if (fastHatchUpgradeRow.buyButton != null) fastHatchUpgradeRow.buyButton.interactable = !isMax && amber >= cost;
+                if (fastHatchUpgradeRow.buyButtonLabel != null) fastHatchUpgradeRow.buyButtonLabel.text = isMax ? "MAKS" : $"{cost} KEHRİBAR";
             }
 
             if (beehiveUpgradeRow != null)
             {
                 int lvl = metaProgression.BeehiveLevel;
+                int max = MetaProgressionManager.MaxBeehiveLevel;
+                bool isMax = lvl >= max;
                 int cost = metaProgression.BeehiveUpgradeCost;
-                if (beehiveUpgradeRow.titleText != null) beehiveUpgradeRow.titleText.text = $"OTOMATİK ARI KOVANI Lv.{lvl}";
+                if (beehiveUpgradeRow.titleText != null) beehiveUpgradeRow.titleText.text = $"OTOMATİK ARI KOVANI Lv.{lvl}/{max}";
                 if (beehiveUpgradeRow.detailText != null)
                 {
                     beehiveUpgradeRow.detailText.text = lvl == 0
@@ -1080,15 +1091,17 @@ namespace AvianBastion.UI
                         : $"{BaseDefenseController.GetBeehiveInterval(lvl):0.0} SN • {24 + (lvl - 1) * 14} VIZZ HASAR";
                 }
 
-                if (beehiveUpgradeRow.buyButton != null) beehiveUpgradeRow.buyButton.interactable = amber >= cost;
-                if (beehiveUpgradeRow.buyButtonLabel != null) beehiveUpgradeRow.buyButtonLabel.text = $"{cost} KEHRİBAR";
+                if (beehiveUpgradeRow.buyButton != null) beehiveUpgradeRow.buyButton.interactable = !isMax && amber >= cost;
+                if (beehiveUpgradeRow.buyButtonLabel != null) beehiveUpgradeRow.buyButtonLabel.text = isMax ? "MAKS" : $"{cost} KEHRİBAR";
             }
 
             if (thornBarricadeUpgradeRow != null)
             {
                 int lvl = metaProgression.ThornBarricadeLevel;
+                int max = MetaProgressionManager.MaxThornBarricadeLevel;
+                bool isMax = lvl >= max;
                 int cost = metaProgression.ThornBarricadeUpgradeCost;
-                if (thornBarricadeUpgradeRow.titleText != null) thornBarricadeUpgradeRow.titleText.text = $"DİKENLİ KÖK BARİKATI Lv.{lvl}";
+                if (thornBarricadeUpgradeRow.titleText != null) thornBarricadeUpgradeRow.titleText.text = $"DİKENLİ KÖK BARİKATI Lv.{lvl}/{max}";
                 if (thornBarricadeUpgradeRow.detailText != null)
                 {
                     int hits = BaseDefenseController.GetMaxBarricadeHits(lvl);
@@ -1097,15 +1110,17 @@ namespace AvianBastion.UI
                         : $"İLK {hits} DARBE • {36 + (lvl - 1) * 22} DİKEN";
                 }
 
-                if (thornBarricadeUpgradeRow.buyButton != null) thornBarricadeUpgradeRow.buyButton.interactable = amber >= cost;
-                if (thornBarricadeUpgradeRow.buyButtonLabel != null) thornBarricadeUpgradeRow.buyButtonLabel.text = $"{cost} KEHRİBAR";
+                if (thornBarricadeUpgradeRow.buyButton != null) thornBarricadeUpgradeRow.buyButton.interactable = !isMax && amber >= cost;
+                if (thornBarricadeUpgradeRow.buyButtonLabel != null) thornBarricadeUpgradeRow.buyButtonLabel.text = isMax ? "MAKS" : $"{cost} KEHRİBAR";
             }
 
             if (amberCrystalUpgradeRow != null)
             {
                 int lvl = metaProgression.AmberCrystalLevel;
+                int max = MetaProgressionManager.MaxAmberCrystalLevel;
+                bool isMax = lvl >= max;
                 int cost = metaProgression.AmberCrystalUpgradeCost;
-                if (amberCrystalUpgradeRow.titleText != null) amberCrystalUpgradeRow.titleText.text = $"KEHRİBAR KRİSTAL KULESİ Lv.{lvl}";
+                if (amberCrystalUpgradeRow.titleText != null) amberCrystalUpgradeRow.titleText.text = $"KEHRİBAR KRİSTAL KULESİ Lv.{lvl}/{max}";
                 if (amberCrystalUpgradeRow.detailText != null)
                 {
                     amberCrystalUpgradeRow.detailText.text = lvl == 0
@@ -1113,16 +1128,18 @@ namespace AvianBastion.UI
                         : $"{BaseDefenseController.GetCrystalInterval(lvl):0.0} SN • {36 + (lvl - 1) * 22} HASAR +1 XP";
                 }
 
-                if (amberCrystalUpgradeRow.buyButton != null) amberCrystalUpgradeRow.buyButton.interactable = amber >= cost;
-                if (amberCrystalUpgradeRow.buyButtonLabel != null) amberCrystalUpgradeRow.buyButtonLabel.text = $"{cost} KEHRİBAR";
+                if (amberCrystalUpgradeRow.buyButton != null) amberCrystalUpgradeRow.buyButton.interactable = !isMax && amber >= cost;
+                if (amberCrystalUpgradeRow.buyButtonLabel != null) amberCrystalUpgradeRow.buyButtonLabel.text = isMax ? "MAKS" : $"{cost} KEHRİBAR";
             }
 
             if (windTotemUpgradeRow != null)
             {
                 int lvl = metaProgression.WindTotemLevel;
+                int max = MetaProgressionManager.MaxWindTotemLevel;
+                bool isMax = lvl >= max;
                 int cost = metaProgression.WindTotemUpgradeCost;
                 int bonusPct = Mathf.RoundToInt(metaProgression.WindTotemAttackSpeedBonus * 100f);
-                if (windTotemUpgradeRow.titleText != null) windTotemUpgradeRow.titleText.text = $"RÜZGÂR TOTEMİ Lv.{lvl}";
+                if (windTotemUpgradeRow.titleText != null) windTotemUpgradeRow.titleText.text = $"RÜZGÂR TOTEMİ Lv.{lvl}/{max}";
                 if (windTotemUpgradeRow.detailText != null)
                 {
                     windTotemUpgradeRow.detailText.text = lvl == 0
@@ -1130,8 +1147,8 @@ namespace AvianBastion.UI
                         : $"AKTİF: +%{bonusPct} HIZ (+%6 / SV)";
                 }
 
-                if (windTotemUpgradeRow.buyButton != null) windTotemUpgradeRow.buyButton.interactable = amber >= cost;
-                if (windTotemUpgradeRow.buyButtonLabel != null) windTotemUpgradeRow.buyButtonLabel.text = $"{cost} KEHRİBAR";
+                if (windTotemUpgradeRow.buyButton != null) windTotemUpgradeRow.buyButton.interactable = !isMax && amber >= cost;
+                if (windTotemUpgradeRow.buyButtonLabel != null) windTotemUpgradeRow.buyButtonLabel.text = isMax ? "MAKS" : $"{cost} KEHRİBAR";
             }
 
             if (eraUpgradeRow != null)
