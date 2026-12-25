@@ -401,7 +401,7 @@ namespace AvianBastion.Core
         // ---------------------------------------------------------------------
         private void HandleBirdSpawned(BirdUnit bird, NestSlot slot)
         {
-            PlayPrioritySfx(sfxHatch, volumeScale: 0.84f, pitchMin: 0.94f, pitchMax: 1.08f);
+            PlayPrioritySfx(sfxHatch, volumeScale: 0.62f, pitchMin: 0.95f, pitchMax: 1.05f);
         }
 
         private void HandleBirdMerged(BirdUnit resultBird, NestSlot slot, MergeType mergeType)

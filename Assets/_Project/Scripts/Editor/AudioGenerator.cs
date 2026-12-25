@@ -353,68 +353,59 @@ namespace AvianBastion.EditorTools
         }
 
         // ---------------------------------------------------------------------
-        // 5. SFX_Hatch: Soft eggshell crack + cute two-syllable bird chirp
+        // 5. SFX_Hatch: Warm woody nest "pop" + soft pentatonic marimba/kalimba (C5 -> E5)
         // ---------------------------------------------------------------------
         private static float[] SynthesizeHatch()
         {
-            float duration = 0.38f;
+            float duration = 0.20f;
             int count = Mathf.RoundToInt(duration * SampleRate);
             float[] samples = new float[count];
-            System.Random rng = new System.Random(505);
 
-            float prevRaw = 0f;
-            float chirpPhase1 = 0f;
-            float chirpPhase2 = 0f;
+            float popPhase = 0f;
 
             for (int i = 0; i < count; i++)
             {
                 float t = (float)i / SampleRate;
                 float sample = 0f;
 
-                // Eggshell tiny crisp cracks at t=0.00s and t=0.042s
-                float raw = (float)(rng.NextDouble() * 2.0 - 1.0);
-                float hp = raw - prevRaw;
-                prevRaw = raw;
-
-                if (t < 0.03f)
+                // 0.000s .. 0.045s: Soft warm wood/nest "pop" (190 Hz -> 360 Hz pure sine, no harsh noise)
+                if (t < 0.045f)
                 {
-                    sample += hp * Mathf.Exp(-t * 160f) * 0.38f;
+                    float u = t / 0.045f;
+                    float freq = 190f + 170f * (1f - (1f - u) * (1f - u));
+                    popPhase += TwoPi * freq / SampleRate;
+                    float atk = Mathf.Clamp01(t / 0.004f);
+                    float env = atk * Mathf.Exp(-t * 58f) * (1f - u * 0.25f);
+                    sample += (Mathf.Sin(popPhase) * 0.85f + Mathf.Sin(popPhase * 0.5f) * 0.15f) * env * 0.72f;
                 }
 
-                if (t >= 0.040f && t < 0.075f)
+                // 0.045s .. 0.135s: Warm marimba/kalimba note #1 — C5 (523.25 Hz) + soft lower-octave body
+                if (t >= 0.045f && t < 0.135f)
                 {
-                    sample += hp * Mathf.Exp(-(t - 0.040f) * 150f) * 0.45f;
+                    float lt = t - 0.045f;
+                    float atk = Mathf.Clamp01(lt / 0.005f);
+                    float env = atk * Mathf.Exp(-lt * 24f);
+                    float tone = Mathf.Sin(TwoPi * 523.25f * lt) * 0.86f
+                               + Mathf.Sin(TwoPi * 261.63f * lt) * 0.16f;
+                    sample += tone * env * 0.65f;
                 }
 
-                // Cute chirp syllable #1 (0.07s .. 0.17s): 1050 Hz -> 1950 Hz
-                if (t >= 0.070f && t <= 0.175f)
+                // 0.095s .. 0.200s: Warm marimba/kalimba note #2 — E5 (659.25 Hz) + soft lower-octave body
+                if (t >= 0.095f)
                 {
-                    float lt = t - 0.070f;
-                    float len = 0.105f;
-                    float u = lt / len;
-                    float freq = 1050f + 900f * Mathf.Sin(u * Mathf.PI * 0.85f);
-                    chirpPhase1 += TwoPi * freq / SampleRate;
-                    float env = Mathf.Sin(u * Mathf.PI);
-                    sample += (Mathf.Sin(chirpPhase1) * 0.72f + Mathf.Sin(chirpPhase1 * 2f) * 0.18f) * env;
-                }
-
-                // Cute chirp syllable #2 (0.19s .. 0.35s): 1280 Hz -> 2380 Hz -> 1900 Hz
-                if (t >= 0.190f && t <= 0.355f)
-                {
-                    float lt = t - 0.190f;
-                    float len = 0.165f;
-                    float u = lt / len;
-                    float freq = 1280f + 1120f * Mathf.Sin(u * Mathf.PI * 0.72f);
-                    chirpPhase2 += TwoPi * freq / SampleRate;
-                    float env = Mathf.Sin(u * Mathf.PI) * (1f - 0.25f * u);
-                    sample += (Mathf.Sin(chirpPhase2) * 0.78f + Mathf.Sin(chirpPhase2 * 2f) * 0.20f) * env;
+                    float lt = t - 0.095f;
+                    float atk = Mathf.Clamp01(lt / 0.005f);
+                    float env = atk * Mathf.Exp(-lt * 22f);
+                    float tone = Mathf.Sin(TwoPi * 659.25f * lt) * 0.88f
+                               + Mathf.Sin(TwoPi * 329.63f * lt) * 0.15f;
+                    sample += tone * env * 0.70f;
                 }
 
                 samples[i] = SoftClip(sample);
             }
 
-            ApplyFadeOut(samples, 0.015f);
-            Normalize(samples, 0.86f);
+            ApplyFadeOut(samples, 0.018f);
+            Normalize(samples, 0.55f);
             return samples;
         }
 
