@@ -4,23 +4,31 @@
 
 **Lineless Geometric Flat-Vector 2D Roguelite Merge Tower Defense • Çizgisiz Geometrik Düz Vektör 2D Roguelite Birleştirme & Kule Savunma**
 
+[![Play on itch.io](https://img.shields.io/badge/Play%20on-itch.io-FA5C5C?style=for-the-badge&logo=itch.io&logoColor=white)](https://tarikmirza.itch.io/avian-bastion)
 [![Unity](https://img.shields.io/badge/Unity-6%20(6000.6.5f1)-000000?style=for-the-badge&logo=unity&logoColor=white)](https://unity.com/)
 [![Language](https://img.shields.io/badge/C%23-Scripting-239120?style=for-the-badge&logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
+[![Localization](https://img.shields.io/badge/Languages-EN%20%2F%20TR-F59E0B?style=for-the-badge)](#-overview)
 [![UI](https://img.shields.io/badge/TextMeshPro-Dynamic%20SDFAA-FF9900?style=for-the-badge)](https://docs.unity3d.com/Packages/com.unity.textmeshpro@latest)
 [![Art Style](https://img.shields.io/badge/Art-Geometric%20Flat%202D-2E8B57?style=for-the-badge)](#visual-gallery--görsel-galeri)
 [![Orientation](https://img.shields.io/badge/Target-9%3A16%20Portrait-3B82F6?style=for-the-badge)](#getting-started--kurulum)
 
 <p>
+  <strong>🕹️ <a href="https://tarikmirza.itch.io/avian-bastion">Play in Browser on itch.io (PC &amp; Mobile, EN/TR)</a> • <a href="https://tarikmirza.itch.io/avian-bastion">Tarayıcıda Doğrudan Oyna</a></strong>
+</p>
+
+<p>
   <img src="Docs/Media/UI_HubSanctuaryBG.png" alt="Avian Bastion - Sacred Tree & Aviary Hub" width="320" />
 </p>
 
-[🇬🇧 English](#-overview) • [🇹🇷 Türkçe](#-genel-bakış) • [🖼️ Gallery](#-visual-gallery--görsel-galeri) • [🏗️ Architecture](#️-architecture--mimari) • [🚀 Getting Started](#-getting-started--kurulum)
+[🕹️ Play on itch.io](https://tarikmirza.itch.io/avian-bastion) • [🇬🇧 English](#-overview) • [🇹🇷 Türkçe](#-genel-bakış) • [🖼️ Gallery](#-visual-gallery--görsel-galeri) • [🏗️ Architecture](#️-architecture--mimari) • [🚀 Getting Started](#-getting-started--kurulum)
 
 </div>
 
 ---
 
 ## 🇬🇧 Overview
+
+> **🕹️ Play in Browser (PC & Mobile, EN/TR):** **[https://tarikmirza.itch.io/avian-bastion](https://tarikmirza.itch.io/avian-bastion)**
 
 **Avian Bastion** is a vertical **9:16 portrait 2D Roguelite Merge Tower Defense** game built in **Unity 6 (`6000.6.5f1`)** with a crisp, **Lineless Geometric Flat-Vector 2D** aesthetic (inspired by *Monument Valley*, *Alto's Odyssey*, and *Kurzgesagt*). Defend the **Sacred Tree (Kutsal Ağaç)** by hatching elemental birds onto a tactical nest grid, dragging them in **0.1× tactical slow-motion** to level up or fuse into **elemental hybrid evolutions**, drafting roguelite level-up cards mid-battle, and expanding your permanent sanctuary defenses across a **30-stage, 3-biome campaign**.
 
@@ -39,12 +47,17 @@
   - Spend earned **Amber (Kehribar)** in the Sacred Tree Hub on **4 physical battlefield structures** (**Auto-Beehive**, **Thorn Root Barricade**, **Amber Crystal Spire**, **Wind Totem**) plus **Tree Trunk HP**, **Fast Hatch Energy**, and **Era Evolutions** (*Çalı Yuvası → Rünlü Meşe → Gök Tapınağı*).
 - **In-Run Roguelite Level-Ups & Procedural 16-Bit Audio:**
   - Collect dropped **XP Feathers** to trigger 3-card upgrade drafts (grid expansion, elemental damage, multishot, crit, knockback), accompanied by **23 procedurally synthesized PCM `.wav` sound effects & woodland BGM**.
+- **Live Bilingual Localization (`EN / TR`) & WebGL (itch.io) Release:**
+  - Instant runtime **English / Turkish** language switching from both the Main Hub top bar and the in-game Pause modal (`LocalizationManager.cs`), defaulting automatically to **English** for non-Turkish browsers.
+  - Published as a **PC & Mobile WebGL** build on [itch.io](https://tarikmirza.itch.io/avian-bastion) using a custom `9:16` full-viewport `ItchPortrait` template with native Gzip compression, touch-scroll prevention, and WebGL haptic feedback.
 - **Automated Balance Engineering (`BalanceSimulator.cs`):**
   - Validated via headless C# simulation across **5,436 simulated matches** covering all **15 2-bird squad combinations**, replacing binary air immunity with tactical resistance modifiers, fixing a hybrid beam AoE/chain defect, and tuning **13/15 squads** into a healthy **40%–58% win-rate band**.
 
 ---
 
 ## 🇹🇷 Genel Bakış
+
+> **🕹️ Tarayıcıda Doğrudan Oyna (PC & Mobil, EN/TR):** **[https://tarikmirza.itch.io/avian-bastion](https://tarikmirza.itch.io/avian-bastion)**
 
 **Avian Bastion**, **Unity 6 (`6000.6.5f1`)** ile geliştirilmiş, **çizgisiz geometrik düz vektör (Lineless Geometric Flat-Vector 2D)** estetiğine sahip dikey **9:16 2D Roguelite Birleştirme & Kule Savunma** oyunudur. **Kutsal Ağaç**'ı korumak için ızgara üzerindeki yuvalardan element kuşları kuluçkalayın, **0.1× taktiksel ağır çekimde** kuşları sürükleyip seviye atlatın veya farklı elementleri birleştirerek **hibrit evrimler** keşfedin, savaş içi roguelite kartlar seçin ve **30 bölümlük, 3 biyomlu** sefer boyunca üssünüzü kalıcı yapılarla güçlendirin.
 
@@ -58,6 +71,7 @@
 - **3 Biyomlu 30 Bölümlük Sefer & Tekrar Oynama:** **Kadim Orman (1–10)**, **Sisli Bataklık (11–20)** ve **Kristal Zirve (21–30)** haritalarında ilerleyin; Yol Haritası üzerinden geçilmiş tüm eski bölümleri istediğiniz zaman tekrar oynayın.
 - **13 Düşman Türü & 4 Bölüm Sonu Boss'u:** Zırhlı, uçan, bölünen, sersemleten ve spor yayan düşmanlara karşı stratejik savunma kurun; kalkanlı 4 büyük boss ile savaşın.
 - **Fiziksel & Sesli 7 Kalıcı Üs Geliştirmesi:** Savaşlardan (ve yenilgi teselli ödülünden) kazanılan **Kehribar** ile sahada fiziksel olarak görünen ve ateşleyen **Otomatik Arı Kovanı**, **Dikenli Kök Barikatı**, **Kehribar Kristal Kulesi**, **Rüzgâr Totemi**, ayrıca **Yuva Gövdesi**, **Hızlı Kuluçka** ve **Çağ Atlama** geliştirmelerini açın.
+- **Canlı Çift Dil Desteği (`EN / TR`) & WebGL (itch.io) Yayını:** Ana Üs üst barından veya oyun içi Duraklatma ekranından anında **İngilizce / Türkçe** dil geçişi (`LocalizationManager.cs`); özel `ItchPortrait` dikey şablonu ve native Gzip sıkıştırmayla [itch.io](https://tarikmirza.itch.io/avian-bastion) üzerinden PC ve mobilde doğrudan tarayıcıda oynanabilir.
 - **Otomatik Denge Mühendisliği (`BalanceSimulator.cs`):** Tüm **15 ikili kuş kadrosu** için **5.436 simülasyon maçı** çalıştıran başsız (headless) C# denge simülatörü ile ikili hava bağışıklığı yerine taktiksel direnç çarpanları getirilmiş, hibrit ışın AoE/zincir hatası giderilmiş ve **13/15 kadro %40–%58 kazanma oranı bandına** oturtulmuştur.
 
 ---
