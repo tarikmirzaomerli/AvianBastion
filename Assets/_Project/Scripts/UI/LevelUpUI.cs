@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using AvianBastion.Core;
 using AvianBastion.Data;
 using TMPro;
 using UnityEngine;
@@ -35,6 +36,7 @@ namespace AvianBastion.UI
 
         private Action<UpgradeCardData> _onCardSelected;
         private readonly List<UpgradeCardData> _currentOptions = new List<UpgradeCardData>();
+        private int _currentLevel = 1;
 
         public bool IsVisible =>
             panelRoot != null
@@ -77,12 +79,15 @@ namespace AvianBastion.UI
             EnsureTopCanvasSetup();
 
             _onCardSelected = onCardSelected;
+            _currentLevel = newLevel;
             _currentOptions.Clear();
             _currentOptions.AddRange(options);
 
             if (headerTitleText != null)
             {
-                headerTitleText.text = $"SEVİYE ATLADIN! (LVL {newLevel})\nBİR GÜÇLENDİRME SEÇ";
+                headerTitleText.text = Loc.T(
+                    $"SEVİYE ATLADIN! (LVL {newLevel})\nBİR GÜÇLENDİRME SEÇ",
+                    $"LEVEL UP! (LVL {newLevel})\nCHOOSE AN UPGRADE");
             }
 
             int visibleCards = 0;
@@ -139,6 +144,15 @@ namespace AvianBastion.UI
                     slot.cardButton.interactable = true;
                     slot.cardButton.onClick.RemoveAllListeners();
                     slot.cardButton.onClick.AddListener(() => HandleCardClicked(capturedIndex));
+
+                    // Update static "SEÇ / PICK" button footer label if present on the card
+                    TextMeshProUGUI[] childLabels = slot.cardButton.GetComponentsInChildren<TextMeshProUGUI>(true);
+                    for (int c = 0; c < childLabels.Length; c++)
+                    {
+                        TextMeshProUGUI lbl = childLabels[c];
+                        if (lbl == null || lbl == slot.categoryText || lbl == slot.titleText || lbl == slot.descriptionText) continue;
+                        lbl.text = Loc.T("SEÇ", "PICK");
+                    }
                 }
             }
 

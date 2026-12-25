@@ -84,6 +84,9 @@ namespace AvianBastion.UI
         private int _currentStage = 1;
         private int _currentWave = 1;
         private int _killedCount;
+        private int _lastGameOverAmber;
+        private Button _pauseLanguageButton;
+        private TextMeshProUGUI _pauseLanguageLabel;
 
         public void ConfigureReferences(
             StageManager stageMgr,
@@ -256,6 +259,8 @@ namespace AvianBastion.UI
             EnsureEnergyUIRefs();
             EnsureStageBadgeFormatting();
             EnsureGameOverHubButtonLabel();
+            EnsurePauseLanguageButton();
+            RefreshModalStaticLabels();
             HideGameOver();
             HidePauseModal();
         }
@@ -370,6 +375,7 @@ namespace AvianBastion.UI
 
             if (gridManager != null) gridManager.OnGridSizeChanged += HandleGridSizeChanged;
             SoundManager.OnMuteStateChanged += HandleMuteStateChanged;
+            LocalizationManager.OnLanguageChanged += HandleLanguageChanged;
 
             GameEvents.OnBirdSpawned += HandleBirdSpawned;
             GameEvents.OnBirdMerged += HandleBirdMerged;
@@ -399,6 +405,7 @@ namespace AvianBastion.UI
 
             if (gridManager != null) gridManager.OnGridSizeChanged -= HandleGridSizeChanged;
             SoundManager.OnMuteStateChanged -= HandleMuteStateChanged;
+            LocalizationManager.OnLanguageChanged -= HandleLanguageChanged;
 
             GameEvents.OnBirdSpawned -= HandleBirdSpawned;
             GameEvents.OnBirdMerged -= HandleBirdMerged;
@@ -445,12 +452,14 @@ namespace AvianBastion.UI
             EnsureEnergyUIRefs();
             EnsureStageBadgeFormatting();
             EnsureGameOverHubButtonLabel();
+            EnsurePauseLanguageButton();
+            RefreshModalStaticLabels();
             HideGameOver();
             HidePauseModal();
             if (discoveryBannerRoot != null) discoveryBannerRoot.SetActive(false);
 
             RefreshAllUI();
-            ShowTransientStatus($"Dalga 1");
+            ShowTransientStatus(Loc.T("Dalga 1", "Wave 1"));
         }
 
         public bool ForceShowGameOver(int stageNumber, int kills, int consolationAmber = 0)
@@ -458,6 +467,7 @@ namespace AvianBastion.UI
             HidePauseModal();
             _currentStage = stageNumber;
             _killedCount = kills;
+            _lastGameOverAmber = consolationAmber;
             RefreshHatchButtonState();
 
             if (gameOverPanelRoot == null) return false;
@@ -487,18 +497,22 @@ namespace AvianBastion.UI
             gameOverCanvasGroup.blocksRaycasts = true;
 
             EnsureGameOverHubButtonLabel();
-
-            if (gameOverSummaryText != null)
-            {
-                int lvl = experienceManager != null ? experienceManager.CurrentLevel : 1;
-                string amberLine = consolationAmber > 0
-                    ? $"\n\n<b><color=#A34800>+{consolationAmber} KEHRİBAR KAZANILDI!</color></b>"
-                    : string.Empty;
-                gameOverSummaryText.text =
-                    $"KUTSAL AĞAÇ DÜŞTÜ!\n\nBölüm {_currentStage} ({StageManager.GetBiomeName(_currentStage)})\nDalga {_currentWave}/{WaveManager.WavesPerStage} • LVL {lvl} • Yok Edilen: {_killedCount}{amberLine}";
-            }
+            RefreshModalStaticLabels();
+            RefreshGameOverSummaryText();
 
             return gameOverPanelRoot.activeInHierarchy && gameOverCanvasGroup.alpha >= 0.95f;
+        }
+
+        private void RefreshGameOverSummaryText()
+        {
+            if (gameOverSummaryText == null) return;
+            int lvl = experienceManager != null ? experienceManager.CurrentLevel : 1;
+            string amberLine = _lastGameOverAmber > 0
+                ? $"\n\n<b><color=#A34800>+{_lastGameOverAmber} {Loc.T("KEHRİBAR KAZANILDI!", "AMBER EARNED!")}</color></b>"
+                : string.Empty;
+            gameOverSummaryText.text = Loc.T(
+                $"KUTSAL AĞAÇ DÜŞTÜ!\n\nBölüm {_currentStage} ({StageManager.GetBiomeName(_currentStage)})\nDalga {_currentWave}/{WaveManager.WavesPerStage} • LVL {lvl} • Yok Edilen: {_killedCount}{amberLine}",
+                $"THE SACRED TREE FELL!\n\nStage {_currentStage} ({StageManager.GetBiomeName(_currentStage)})\nWave {_currentWave}/{WaveManager.WavesPerStage} • LVL {lvl} • Defeated: {_killedCount}{amberLine}");
         }
 
         public void HideGameOver()
@@ -579,6 +593,8 @@ namespace AvianBastion.UI
             pauseCanvasGroup.alpha = 1f;
             pauseCanvasGroup.interactable = true;
             pauseCanvasGroup.blocksRaycasts = true;
+            EnsurePauseLanguageButton();
+            RefreshModalStaticLabels();
         }
 
         private void HandlePauseResumeClicked()
@@ -625,7 +641,7 @@ namespace AvianBastion.UI
 
             if (!gridManager.HasEmptySlot)
             {
-                ShowTransientStatus("Yuva dolu! Kuşları sürükleyip birleştir.");
+                ShowTransientStatus(Loc.T("Yuva dolu! Kuşları sürükleyip birleştir.", "Nest full! Drag birds to merge."));
                 return;
             }
 
@@ -633,7 +649,8 @@ namespace AvianBastion.UI
             {
                 if (!energyManager.CanAffordHatch)
                 {
-                    ShowTransientStatus($"Yetersiz enerji! ({Mathf.RoundToInt(energyManager.HatchCost)} gerekli)");
+                    int req = Mathf.RoundToInt(energyManager.HatchCost);
+                    ShowTransientStatus(Loc.T($"Yetersiz enerji! ({req} gerekli)", $"Not enough energy! ({req} needed)"));
                     return;
                 }
 
@@ -659,7 +676,9 @@ namespace AvianBastion.UI
             RefreshHatchButtonState();
             if (stageManager != null && stageManager.IsCombatActive)
             {
-                ShowTransientStatus($"Yuva genişledi: {rows}x{cols} ({cols} şerit aktif!)");
+                ShowTransientStatus(Loc.T(
+                    $"Yuva genişledi: {rows}x{cols} ({cols} şerit aktif!)",
+                    $"Grid expanded: {rows}x{cols} ({cols} lanes active!)"));
             }
         }
 
@@ -685,7 +704,152 @@ namespace AvianBastion.UI
             TextMeshProUGUI label = gameOverHubButton.GetComponentInChildren<TextMeshProUGUI>(true);
             if (label != null)
             {
-                label.text = "ANA ÜS";
+                label.text = Loc.T("ANA ÜS", "MAIN HUB");
+            }
+        }
+
+        private void EnsurePauseLanguageButton()
+        {
+            if (_pauseLanguageButton != null || pausePanelRoot == null || pauseMainHubButton == null) return;
+
+            Transform pauseCard = pauseMainHubButton.transform.parent;
+            if (pauseCard == null) return;
+
+            Transform existing = pauseCard.Find("PauseLanguageToggleButton");
+            if (existing != null)
+            {
+                _pauseLanguageButton = existing.GetComponent<Button>();
+                _pauseLanguageLabel = existing.GetComponentInChildren<TextMeshProUGUI>(true);
+            }
+            else
+            {
+                // Reposition the 3 pause buttons neatly to make clean room for the EN/TR language toggle at the bottom
+                SetButtonVerticalAnchors(pauseResumeButton, 0.59f, 0.73f);
+                SetButtonVerticalAnchors(pauseRestartButton, 0.42f, 0.56f);
+                SetButtonVerticalAnchors(pauseMainHubButton, 0.25f, 0.39f);
+
+                GameObject langObj = new GameObject("PauseLanguageToggleButton", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+                langObj.transform.SetParent(pauseCard, false);
+
+                RectTransform langRect = langObj.GetComponent<RectTransform>();
+                langRect.anchorMin = new Vector2(0.24f, 0.08f);
+                langRect.anchorMax = new Vector2(0.76f, 0.21f);
+                langRect.offsetMin = Vector2.zero;
+                langRect.offsetMax = Vector2.zero;
+
+                Image bg = langObj.GetComponent<Image>();
+                Image refImg = pauseMainHubButton.GetComponent<Image>();
+                if (refImg != null)
+                {
+                    bg.sprite = refImg.sprite;
+                    bg.type = refImg.type;
+                    bg.color = Color.white;
+                }
+
+                _pauseLanguageButton = langObj.GetComponent<Button>();
+                _pauseLanguageButton.targetGraphic = bg;
+
+                GameObject lblObj = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+                lblObj.transform.SetParent(langObj.transform, false);
+                RectTransform lblRect = lblObj.GetComponent<RectTransform>();
+                lblRect.anchorMin = Vector2.zero;
+                lblRect.anchorMax = Vector2.one;
+                lblRect.offsetMin = Vector2.zero;
+                lblRect.offsetMax = Vector2.zero;
+
+                _pauseLanguageLabel = lblObj.GetComponent<TextMeshProUGUI>();
+                TextMeshProUGUI refLbl = pauseMainHubButton.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (refLbl != null)
+                {
+                    _pauseLanguageLabel.font = refLbl.font;
+                    _pauseLanguageLabel.fontSharedMaterial = refLbl.fontSharedMaterial;
+                    _pauseLanguageLabel.color = refLbl.color;
+                }
+                else
+                {
+                    _pauseLanguageLabel.color = new Color32(0x2B, 0x18, 0x10, 0xFF);
+                }
+
+                _pauseLanguageLabel.fontStyle = FontStyles.Bold;
+                _pauseLanguageLabel.alignment = TextAlignmentOptions.Center;
+                _pauseLanguageLabel.textWrappingMode = TextWrappingModes.NoWrap;
+                _pauseLanguageLabel.enableAutoSizing = true;
+                _pauseLanguageLabel.fontSizeMin = 16f;
+                _pauseLanguageLabel.fontSizeMax = 28f;
+                _pauseLanguageLabel.margin = new Vector4(8f, 4f, 8f, 4f);
+                _pauseLanguageLabel.raycastTarget = false;
+            }
+
+            if (_pauseLanguageButton != null)
+            {
+                _pauseLanguageButton.onClick.RemoveAllListeners();
+                _pauseLanguageButton.onClick.AddListener(() =>
+                {
+                    SoundManager.PlayButtonClick();
+                    LocalizationManager.ToggleLanguage();
+                });
+            }
+        }
+
+        private static void SetButtonVerticalAnchors(Button btn, float minY, float maxY)
+        {
+            if (btn == null) return;
+            RectTransform rt = btn.GetComponent<RectTransform>();
+            if (rt == null) return;
+            rt.anchorMin = new Vector2(rt.anchorMin.x, minY);
+            rt.anchorMax = new Vector2(rt.anchorMax.x, maxY);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+
+        private static void SetButtonText(Button btn, string text)
+        {
+            if (btn == null) return;
+            TextMeshProUGUI lbl = btn.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (lbl != null) lbl.text = text;
+        }
+
+        private void RefreshModalStaticLabels()
+        {
+            // Pause modal labels
+            if (pausePanelRoot != null)
+            {
+                Transform pauseTitleT = pausePanelRoot.transform.Find("PauseCard/PauseHeader/PauseTitle");
+                if (pauseTitleT != null)
+                {
+                    TextMeshProUGUI titleLbl = pauseTitleT.GetComponent<TextMeshProUGUI>();
+                    if (titleLbl != null) titleLbl.text = Loc.T("DURAKLATILDI", "PAUSED");
+                }
+            }
+            SetButtonText(pauseResumeButton, Loc.T("DEVAM ET", "RESUME"));
+            SetButtonText(pauseRestartButton, Loc.T("YENİDEN BAŞLAT", "RESTART"));
+            SetButtonText(pauseMainHubButton, Loc.T("ANA ÜS", "MAIN HUB"));
+            if (_pauseLanguageLabel != null)
+            {
+                _pauseLanguageLabel.text = Loc.T("DİL: TR / EN", "LANG: EN / TR");
+            }
+
+            // Game Over modal labels
+            if (gameOverPanelRoot != null)
+            {
+                Transform goTitleT = gameOverPanelRoot.transform.Find("GameOverCard/GameOverHeader/GameOverTitle");
+                if (goTitleT != null)
+                {
+                    TextMeshProUGUI goTitleLbl = goTitleT.GetComponent<TextMeshProUGUI>();
+                    if (goTitleLbl != null) goTitleLbl.text = Loc.T("YENİLGİ!", "DEFEAT!");
+                }
+            }
+            SetButtonText(restartButton, Loc.T("TEKRAR DENE", "RETRY"));
+            EnsureGameOverHubButtonLabel();
+        }
+
+        private void HandleLanguageChanged(GameLanguage _)
+        {
+            RefreshAllUI();
+            RefreshModalStaticLabels();
+            if (gameOverPanelRoot != null && gameOverPanelRoot.activeInHierarchy)
+            {
+                RefreshGameOverSummaryText();
             }
         }
 
@@ -724,8 +888,9 @@ namespace AvianBastion.UI
         {
             if (resultBird != null && resultBird.Data != null)
             {
-                if (mergeType == MergeType.LevelUp) ShowTransientStatus($"SEVİYE ATLADI: {resultBird.Data.BirdName} Lv.{resultBird.Level}");
-                else if (mergeType == MergeType.HybridMix) ShowTransientStatus($"HİBRİT ÜRETİLDİ: {resultBird.Data.BirdName}!");
+                string birdName = Loc.GetBirdName(resultBird.Data);
+                if (mergeType == MergeType.LevelUp) ShowTransientStatus(Loc.T($"SEVİYE ATLADI: {birdName} Lv.{resultBird.Level}", $"LEVEL UP: {birdName} Lv.{resultBird.Level}"));
+                else if (mergeType == MergeType.HybridMix) ShowTransientStatus(Loc.T($"HİBRİT ÜRETİLDİ: {birdName}!", $"HYBRID CRAFTED: {birdName}!"));
             }
 
             RefreshHatchButtonState();
@@ -734,7 +899,7 @@ namespace AvianBastion.UI
         private void HandleNewSpeciesDiscovered(BirdDataSO discoveredBird)
         {
             if (discoveredBird == null) return;
-            ShowDiscoveryBanner($"YENİ TÜR KEŞFEDİLDİ!\n{TurkishText.ToUpper(discoveredBird.BirdName)}");
+            ShowDiscoveryBanner($"{Loc.T("YENİ TÜR KEŞFEDİLDİ!", "NEW SPECIES DISCOVERED!")}\n{Loc.Upper(Loc.GetBirdName(discoveredBird))}");
         }
 
         private void HandleBaseDamaged(int damageAmount, int remainingHp) => RefreshSacredTreeHp();
@@ -760,11 +925,11 @@ namespace AvianBastion.UI
             if (waveNumber >= WaveManager.WavesPerStage && WaveManager.HasStageBoss(_currentStage))
             {
                 string bossName = WaveManager.GetStageBossName(_currentStage);
-                ShowTransientStatus($"Dalga {waveNumber} • {bossName}");
+                ShowTransientStatus(Loc.T($"Dalga {waveNumber} • {bossName}", $"Wave {waveNumber} • {bossName}"));
             }
             else if (waveNumber > 1)
             {
-                ShowTransientStatus($"Dalga {waveNumber}");
+                ShowTransientStatus(Loc.T($"Dalga {waveNumber}", $"Wave {waveNumber}"));
             }
         }
 
@@ -832,7 +997,7 @@ namespace AvianBastion.UI
             {
                 int cur = Mathf.FloorToInt(currentEnergy);
                 int max = Mathf.RoundToInt(maxEnergy);
-                energyText.text = $"ENERJİ {cur}/{max}";
+                energyText.text = $"{Loc.T("ENERJİ", "ENERGY")} {cur}/{max}";
             }
         }
 
@@ -850,7 +1015,9 @@ namespace AvianBastion.UI
             if (hatchButtonLabel != null && energyManager != null)
             {
                 int cost = Mathf.RoundToInt(energyManager.HatchCost);
-                hatchButtonLabel.text = !hasSpace ? "YUVA DOLU" : $"KULUÇKA (-{cost})";
+                hatchButtonLabel.text = !hasSpace
+                    ? Loc.T("YUVA DOLU", "NEST FULL")
+                    : $"{Loc.T("KULUÇKA", "HATCH")} (-{cost})";
             }
         }
 
@@ -869,7 +1036,7 @@ namespace AvianBastion.UI
         {
             if (waveAndKillText != null)
             {
-                waveAndKillText.text = $"BÖLÜM {_currentStage}";
+                waveAndKillText.text = $"{Loc.T("BÖLÜM", "STAGE")} {_currentStage}";
             }
         }
 

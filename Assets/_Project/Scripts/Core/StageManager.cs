@@ -135,9 +135,9 @@ namespace AvianBastion.Core
 
         public static string GetBiomeName(int stage)
         {
-            if (stage <= 10) return "Kadim Orman";
-            if (stage <= 20) return "Sisli Bataklık";
-            return "Kristal Zirve";
+            if (stage <= 10) return Loc.T("Kadim Orman", "Ancient Forest");
+            if (stage <= 20) return Loc.T("Sisli Bataklık", "Misty Swamp");
+            return Loc.T("Kristal Zirve", "Crystal Peak");
         }
 
         private void Awake()

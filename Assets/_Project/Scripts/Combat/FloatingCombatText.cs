@@ -70,7 +70,7 @@ namespace AvianBastion.Combat
             {
                 SpawnCritical(worldPosition, "CRIT!");
             }
-            else if (upper.Contains("SERSEM") || upper.Contains("DİKEN"))
+            else if (upper.Contains("SERSEM") || upper.Contains("DİKEN") || upper.Contains("STUN"))
             {
                 SpawnStatus(worldPosition, text);
             }

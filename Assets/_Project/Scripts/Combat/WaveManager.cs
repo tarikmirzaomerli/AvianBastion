@@ -133,10 +133,10 @@ namespace AvianBastion.Combat
             if (!HasStageBoss(stage)) return string.Empty;
             switch (GetStageBossArchetype(stage))
             {
-                case EnemyArchetype.FrostWyvernBoss: return "Buzul Ejderhası";
-                case EnemyArchetype.MushroomOverlordBoss: return "Kadim Spor Lordu";
-                case EnemyArchetype.QueenHornetBoss: return "Kızıl Kraliçe Eşekarısı";
-                default: return "Kadim Orman Golemi";
+                case EnemyArchetype.FrostWyvernBoss: return Loc.T("Buzul Ejderhası", "Frost Wyvern");
+                case EnemyArchetype.MushroomOverlordBoss: return Loc.T("Kadim Spor Lordu", "Spore Overlord");
+                case EnemyArchetype.QueenHornetBoss: return Loc.T("Kızıl Kraliçe Eşekarısı", "Crimson Queen Hornet");
+                default: return Loc.T("Kadim Orman Golemi", "Ancient Forest Golem");
             }
         }
 
@@ -144,20 +144,20 @@ namespace AvianBastion.Combat
         {
             switch (stage)
             {
-                case 3: return "BOSS: ORMAN GOLEMİ";
-                case 4: return "YENİ: ZIRHLI GERGEDAN";
-                case 6: return "BOSS & YENİ: BATAKLIK SÜLÜĞÜ";
-                case 8: return "YENİ: GECE KARGASI (UÇAN)";
-                case 10: return "BÜYÜK BOSS: KRALİÇE EŞEKARISI";
-                case 11: return "YENİ: DİKENLİ KİRPİ BÖCEĞİ";
-                case 14: return "YENİ: GÖLGE ŞAMANI";
-                case 15: return "BÜYÜK BOSS: BUZUL EJDERHASI";
-                case 18: return "YENİ: KRİSTAL KAPLUMBAĞA";
-                case 20: return "BÜYÜK BOSS: KADİM SPOR LORDU";
-                case 24: return "YENİ: VAMPİR YARASA";
-                case 30: return "BOSS & YENİ: SPOR MANTARI";
+                case 3: return Loc.T("BOSS: ORMAN GOLEMİ", "BOSS: FOREST GOLEM");
+                case 4: return Loc.T("YENİ: ZIRHLI GERGEDAN", "NEW: ARMORED RHINO");
+                case 6: return Loc.T("BOSS & YENİ: BATAKLIK SÜLÜĞÜ", "BOSS & NEW: SWAMP LEECH");
+                case 8: return Loc.T("YENİ: GECE KARGASI (UÇAN)", "NEW: NIGHT CROW (FLYING)");
+                case 10: return Loc.T("BÜYÜK BOSS: KRALİÇE EŞEKARISI", "MAJOR BOSS: QUEEN HORNET");
+                case 11: return Loc.T("YENİ: DİKENLİ KİRPİ BÖCEĞİ", "NEW: PORCUPINE BUG");
+                case 14: return Loc.T("YENİ: GÖLGE ŞAMANI", "NEW: SHADOW SHAMAN");
+                case 15: return Loc.T("BÜYÜK BOSS: BUZUL EJDERHASI", "MAJOR BOSS: FROST WYVERN");
+                case 18: return Loc.T("YENİ: KRİSTAL KAPLUMBAĞA", "NEW: CRYSTAL TORTOISE");
+                case 20: return Loc.T("BÜYÜK BOSS: KADİM SPOR LORDU", "MAJOR BOSS: SPORE OVERLORD");
+                case 24: return Loc.T("YENİ: VAMPİR YARASA", "NEW: VAMPIRE BAT");
+                case 30: return Loc.T("BOSS & YENİ: SPOR MANTARI", "BOSS & NEW: SPORE PUFFER");
                 default:
-                    if (stage % 3 == 0) return $"BOSS: {TurkishText.ToUpper(GetStageBossName(stage))}";
+                    if (stage % 3 == 0) return $"BOSS: {Loc.Upper(GetStageBossName(stage))}";
                     return string.Empty;
             }
         }

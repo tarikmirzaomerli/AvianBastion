@@ -1,4 +1,5 @@
 using System;
+using AvianBastion.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -65,17 +66,25 @@ namespace AvianBastion.UI
 
             if (titleText != null)
             {
-                titleText.text = $"BÖLÜM {completedStage} TAMAMLANDI!";
+                titleText.text = Loc.T($"BÖLÜM {completedStage} TAMAMLANDI!", $"STAGE {completedStage} CLEARED!");
             }
 
             if (rewardSummaryText != null)
             {
-                rewardSummaryText.text = $"<b><color=#A34800>+{amberEarned} KEHRİBAR KAZANILDI!</color></b>\nYok Edilen Düşman: {enemiesDefeated}";
+                rewardSummaryText.text = Loc.T(
+                    $"<b><color=#A34800>+{amberEarned} KEHRİBAR KAZANILDI!</color></b>\nYok Edilen Düşman: {enemiesDefeated}",
+                    $"<b><color=#A34800>AMBER EARNED: +{amberEarned}</color></b>\nEnemies Defeated: {enemiesDefeated}");
             }
 
             if (nextStageButtonLabel != null)
             {
-                nextStageButtonLabel.text = $"SONRAKİ ({nextStage})";
+                nextStageButtonLabel.text = Loc.T($"SONRAKİ ({nextStage})", $"NEXT ({nextStage})");
+            }
+
+            if (mainHubButton != null)
+            {
+                TextMeshProUGUI hubLbl = mainHubButton.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (hubLbl != null) hubLbl.text = Loc.T("ANA ÜS", "MAIN HUB");
             }
 
             if (nextStageButton != null)

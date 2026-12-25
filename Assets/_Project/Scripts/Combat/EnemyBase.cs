@@ -858,22 +858,24 @@ namespace AvianBastion.Combat
             {
                 if (_remainingMagicShieldHits > 0)
                 {
-                    traitBadgeText.text = $"KALKAN: {_remainingMagicShieldHits}";
+                    traitBadgeText.text = $"{Loc.T("KALKAN", "SHIELD")}: {_remainingMagicShieldHits}";
                     traitBadgeText.color = new Color(0.45f, 0.94f, 1f, 1f);
                 }
                 else if (_data.IsBoss)
                 {
-                    traitBadgeText.text = IsFlying ? "UÇAN BOSS!" : (_forceGroundTargetable ? "BOSS (ALÇAK)" : "BOSS!");
+                    traitBadgeText.text = IsFlying
+                        ? Loc.T("UÇAN BOSS!", "FLYING BOSS!")
+                        : (_forceGroundTargetable ? Loc.T("BOSS (ALÇAK)", "BOSS (LOW)") : "BOSS!");
                     traitBadgeText.color = new Color(1f, 0.35f, 0.25f, 1f);
                 }
                 else if (IsFlying)
                 {
-                    traitBadgeText.text = "UÇAN";
+                    traitBadgeText.text = Loc.T("UÇAN", "FLYING");
                     traitBadgeText.color = new Color(1f, 0.88f, 0.25f, 1f);
                 }
                 else if (_isElite && !_data.IsArmored)
                 {
-                    traitBadgeText.text = "ELİT!";
+                    traitBadgeText.text = Loc.T("ELİT!", "ELITE!");
                     traitBadgeText.color = new Color(1.00f, 0.72f, 0.18f, 1f);
                 }
                 else if (_data.Archetype == EnemyArchetype.SwampLeech)
@@ -882,23 +884,23 @@ namespace AvianBastion.Combat
                 }
                 else if (_data.Archetype == EnemyArchetype.PorcupineBug)
                 {
-                    traitBadgeText.text = "DİKENLİ";
+                    traitBadgeText.text = Loc.T("DİKENLİ", "SPIKED");
                     traitBadgeText.color = new Color(1.00f, 0.44f, 0.34f, 1f);
                 }
                 else if (_data.Archetype == EnemyArchetype.ShadowShaman)
                 {
-                    traitBadgeText.text = "ŞAMAN";
+                    traitBadgeText.text = Loc.T("ŞAMAN", "SHAMAN");
                     traitBadgeText.color = new Color(0.88f, 0.45f, 1.00f, 1f);
                 }
                 else if (_data.Archetype == EnemyArchetype.CrystalTortoise)
                 {
                     int resPct = Mathf.RoundToInt(_data.ElementalResistance * 100f);
-                    traitBadgeText.text = $"DİRENÇ %{resPct}";
+                    traitBadgeText.text = Loc.T($"DİRENÇ %{resPct}", $"RES {resPct}%");
                     traitBadgeText.color = new Color(0.42f, 0.90f, 1.00f, 1f);
                 }
                 else if (_data.Archetype == EnemyArchetype.SporePuffer)
                 {
-                    traitBadgeText.text = "SPORLU";
+                    traitBadgeText.text = Loc.T("SPORLU", "SPORE");
                     traitBadgeText.color = new Color(0.98f, 0.62f, 0.20f, 1f);
                 }
                 else if (_data.IsArmored)
@@ -906,12 +908,12 @@ namespace AvianBastion.Combat
                     if (_remainingArmorStacks > 0)
                     {
                         int pct = Mathf.RoundToInt(CurrentDamageReduction * 100f);
-                        traitBadgeText.text = $"ZIRH %{pct}";
+                        traitBadgeText.text = Loc.T($"ZIRH %{pct}", $"ARMOR {pct}%");
                         traitBadgeText.color = new Color(0.80f, 0.86f, 0.96f, 1f);
                     }
                     else
                     {
-                        traitBadgeText.text = "KIRIK!";
+                        traitBadgeText.text = Loc.T("KIRIK!", "BROKEN!");
                         traitBadgeText.color = new Color(1f, 0.45f, 0.30f, 1f);
                     }
                 }

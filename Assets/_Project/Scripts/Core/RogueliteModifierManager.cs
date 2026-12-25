@@ -324,13 +324,17 @@ namespace AvianBastion.Core
             {
                 bool expandingColumn = gridManager.ActiveColumns < gridManager.MaxColumns;
                 string stepText = expandingColumn
-                    ? $"+1 YENİ ŞERİT\n{gridManager.ActiveRows}x{gridManager.ActiveColumns} → {gridManager.ActiveRows}x{gridManager.ActiveColumns + 1}"
-                    : $"+1 YENİ SATIR\n{gridManager.ActiveRows}x{gridManager.ActiveColumns} → {gridManager.ActiveRows + 1}x{gridManager.ActiveColumns}";
+                    ? Loc.T(
+                        $"+1 YENİ ŞERİT\n{gridManager.ActiveRows}x{gridManager.ActiveColumns} → {gridManager.ActiveRows}x{gridManager.ActiveColumns + 1}",
+                        $"+1 NEW LANE\n{gridManager.ActiveRows}x{gridManager.ActiveColumns} → {gridManager.ActiveRows}x{gridManager.ActiveColumns + 1}")
+                    : Loc.T(
+                        $"+1 YENİ SATIR\n{gridManager.ActiveRows}x{gridManager.ActiveColumns} → {gridManager.ActiveRows + 1}x{gridManager.ActiveColumns}",
+                        $"+1 NEW ROW\n{gridManager.ActiveRows}x{gridManager.ActiveColumns} → {gridManager.ActiveRows + 1}x{gridManager.ActiveColumns}");
 
                 pool.Add(new UpgradeCardData(
                     "card_slot_expansion",
-                    "YUVA GENİŞLET",
-                    "IZGARA",
+                    Loc.T("YUVA GENİŞLET", "EXPAND NEST"),
+                    Loc.T("IZGARA", "GRID"),
                     stepText,
                     UpgradeCardType.SlotExpansion,
                     BirdElement.Hybrid,
@@ -341,19 +345,19 @@ namespace AvianBastion.Core
             }
 
             // 2. Element Boosts (only offer elements of currently unlocked base birds!)
-            AddElementCardIfUnlocked(pool, BirdElement.Fire, "ATEŞ", new Color(0.84f, 0.24f, 0.19f, 1f));
-            AddElementCardIfUnlocked(pool, BirdElement.Ice, "BUZ", new Color(0.18f, 0.58f, 0.86f, 1f));
-            AddElementCardIfUnlocked(pool, BirdElement.Lightning, "YILDIRIM", new Color(0.90f, 0.64f, 0.10f, 1f));
-            AddElementCardIfUnlocked(pool, BirdElement.Earth, "TOPRAK", new Color(0.54f, 0.36f, 0.20f, 1f));
-            AddElementCardIfUnlocked(pool, BirdElement.Venom, "ZEHİR", new Color(0.18f, 0.72f, 0.34f, 1f));
-            AddElementCardIfUnlocked(pool, BirdElement.Solar, "IŞIK", new Color(0.96f, 0.74f, 0.16f, 1f));
+            AddElementCardIfUnlocked(pool, BirdElement.Fire, Loc.T("ATEŞ", "FIRE"), new Color(0.84f, 0.24f, 0.19f, 1f));
+            AddElementCardIfUnlocked(pool, BirdElement.Ice, Loc.T("BUZ", "ICE"), new Color(0.18f, 0.58f, 0.86f, 1f));
+            AddElementCardIfUnlocked(pool, BirdElement.Lightning, Loc.T("YILDIRIM", "VOLT"), new Color(0.90f, 0.64f, 0.10f, 1f));
+            AddElementCardIfUnlocked(pool, BirdElement.Earth, Loc.T("TOPRAK", "EARTH"), new Color(0.54f, 0.36f, 0.20f, 1f));
+            AddElementCardIfUnlocked(pool, BirdElement.Venom, Loc.T("ZEHİR", "VENOM"), new Color(0.18f, 0.72f, 0.34f, 1f));
+            AddElementCardIfUnlocked(pool, BirdElement.Solar, Loc.T("IŞIK", "SOLAR"), new Color(0.96f, 0.74f, 0.16f, 1f));
 
             // 3. Nest Fortification
             pool.Add(new UpgradeCardData(
                 "card_nest_fortification",
-                "YUVA TAHKİMATI",
-                "SAVUNMA",
-                "+%35 CAN\n+%20 DOLUM HIZI",
+                Loc.T("YUVA TAHKİMATI", "NEST FORTIFICATION"),
+                Loc.T("SAVUNMA", "DEFENSE"),
+                Loc.T("+%35 CAN\n+%20 DOLUM HIZI", "+35% MAX HP\n+20% RECHARGE"),
                 UpgradeCardType.NestFortification,
                 BirdElement.Hybrid,
                 0.35f,
@@ -363,16 +367,16 @@ namespace AvianBastion.Core
 
             // 4. Chaos Synergy (Birleşme Şimşeği)
             string chaosTitle = _chaosSynergyRank == 0
-                ? "BİRLEŞME ŞİMŞEĞİ"
-                : $"BİRLEŞME ŞİMŞEĞİ Lv.{_chaosSynergyRank + 1}";
+                ? Loc.T("BİRLEŞME ŞİMŞEĞİ", "MERGE LIGHTNING")
+                : Loc.T($"BİRLEŞME ŞİMŞEĞİ Lv.{_chaosSynergyRank + 1}", $"MERGE LIGHTNING Lv.{_chaosSynergyRank + 1}");
             string chaosDesc = _chaosSynergyRank == 0
-                ? "Her kuş birleştirmede 3 düşmana zincir yıldırım çarpar."
-                : $"Birleştirmede 3 düşmana daha güçlü yıldırım çarpar (Lv.{_chaosSynergyRank + 1}).";
+                ? Loc.T("Her kuş birleştirmede 3 düşmana zincir yıldırım çarpar.", "Every merge strikes 3 foes with chain lightning.")
+                : Loc.T($"Birleştirmede 3 düşmana daha güçlü yıldırım çarpar (Lv.{_chaosSynergyRank + 1}).", $"Stronger lightning strikes 3 foes on merge (Lv.{_chaosSynergyRank + 1}).");
 
             pool.Add(new UpgradeCardData(
                 "card_chaos_synergy",
                 chaosTitle,
-                "SİNERJİ",
+                Loc.T("SİNERJİ", "SYNERGY"),
                 chaosDesc,
                 UpgradeCardType.ChaosSynergy,
                 BirdElement.Lightning,
@@ -385,9 +389,9 @@ namespace AvianBastion.Core
             int nextMultishotPct = _multishotRank == 0 ? 25 : Mathf.Min(85, 25 + _multishotRank * 15);
             pool.Add(new UpgradeCardData(
                 "card_multishot",
-                "ÇİFTE ATIŞ",
-                "SALDIRI",
-                $"%{nextMultishotPct} ŞANSLA\n2 MERMİ ATAR",
+                Loc.T("ÇİFTE ATIŞ", "MULTISHOT"),
+                Loc.T("SALDIRI", "OFFENSE"),
+                Loc.T($"%{nextMultishotPct} ŞANSLA\n2 MERMİ ATAR", $"{nextMultishotPct}% CHANCE\nTO FIRE 2 SHOTS"),
                 UpgradeCardType.Multishot,
                 BirdElement.Hybrid,
                 0.25f,
@@ -399,9 +403,9 @@ namespace AvianBastion.Core
             {
                 pool.Add(new UpgradeCardData(
                     "card_global_slow",
-                    "BUZUL AURASI",
-                    "KONTROL",
-                    "TÜM DÜŞMANLAR\n-%18 YAVAŞLAR",
+                    Loc.T("BUZUL AURASI", "GLACIAL AURA"),
+                    Loc.T("KONTROL", "CONTROL"),
+                    Loc.T("TÜM DÜŞMANLAR\n-%18 YAVAŞLAR", "ALL ENEMIES\n-18% MOVE SPEED"),
                     UpgradeCardType.GlobalSlow,
                     BirdElement.Hybrid,
                     0.18f,
@@ -412,9 +416,9 @@ namespace AvianBastion.Core
 
             pool.Add(new UpgradeCardData(
                 "card_crit_strike",
-                "KRİTİK PENÇE",
-                "KRİTİK",
-                "+%18 ŞANSLA\n2.5x HASAR!",
+                Loc.T("KRİTİK PENÇE", "CRITICAL CLAW"),
+                Loc.T("KRİTİK", "CRIT"),
+                Loc.T("+%18 ŞANSLA\n2.5x HASAR!", "+18% CHANCE\nFOR 2.5x DMG!"),
                 UpgradeCardType.CritStrike,
                 BirdElement.Hybrid,
                 0.18f,
@@ -424,9 +428,9 @@ namespace AvianBastion.Core
 
             pool.Add(new UpgradeCardData(
                 "card_chain_bounce",
-                "ZİNCİRLEME ŞOK",
-                "SEKME",
-                $"MERMİ +{_chainBounceRank + 1} HEDEFE\n%50 SEKER",
+                Loc.T("ZİNCİRLEME ŞOK", "CHAIN SHOCK"),
+                Loc.T("SEKME", "CHAIN"),
+                Loc.T($"MERMİ +{_chainBounceRank + 1} HEDEFE\n%50 SEKER", $"SHOTS BOUNCE +{_chainBounceRank + 1}\nFOR 50% DMG"),
                 UpgradeCardType.ChainBounce,
                 BirdElement.Hybrid,
                 1f,
@@ -437,12 +441,12 @@ namespace AvianBastion.Core
             if (_cheaperHatchRank < 2)
             {
                 string hatchCostDesc = _cheaperHatchRank == 0
-                    ? "KULUÇKA BEDELİ\n20 → 16 ENERJİ"
-                    : "KULUÇKA BEDELİ\n16 → 13 ENERJİ";
+                    ? Loc.T("KULUÇKA BEDELİ\n20 → 16 ENERJİ", "HATCH COST\n20 → 16 ENERGY")
+                    : Loc.T("KULUÇKA BEDELİ\n16 → 13 ENERJİ", "HATCH COST\n16 → 13 ENERGY");
                 pool.Add(new UpgradeCardData(
                     "card_cheaper_hatch",
-                    "KULUÇKA USTALIĞI",
-                    "EKONOMİ",
+                    Loc.T("KULUÇKA USTALIĞI", "HATCH MASTERY"),
+                    Loc.T("EKONOMİ", "ECONOMY"),
                     hatchCostDesc,
                     UpgradeCardType.CheaperHatch,
                     BirdElement.Hybrid,
@@ -454,9 +458,9 @@ namespace AvianBastion.Core
 
             pool.Add(new UpgradeCardData(
                 "card_knockback_strike",
-                "GERİ İTME DARBESİ",
-                "KONTROL",
-                "HER 4. ATIŞTA\nGERİYE İTER!",
+                Loc.T("GERİ İTME DARBESİ", "KNOCKBACK STRIKE"),
+                Loc.T("KONTROL", "CONTROL"),
+                Loc.T("HER 4. ATIŞTA\nGERİYE İTER!", "EVERY 4TH SHOT\nKNOCKS BACK!"),
                 UpgradeCardType.KnockbackStrike,
                 BirdElement.Hybrid,
                 0.55f,
@@ -466,9 +470,9 @@ namespace AvianBastion.Core
 
             pool.Add(new UpgradeCardData(
                 "card_xp_magnet",
-                "MIKNATIS TÜYÜ",
-                "TECRÜBE",
-                "+%30 XP KAZANCI\nHIZLI TOPLAMA",
+                Loc.T("MIKNATIS TÜYÜ", "MAGNET FEATHER"),
+                Loc.T("TECRÜBE", "EXPERIENCE"),
+                Loc.T("+%30 XP KAZANCI\nHIZLI TOPLAMA", "+30% XP GAIN\nFASTER PICKUP"),
                 UpgradeCardType.XpMagnetBoost,
                 BirdElement.Hybrid,
                 0.30f,
@@ -478,9 +482,9 @@ namespace AvianBastion.Core
 
             pool.Add(new UpgradeCardData(
                 "card_row_shockwave",
-                "ŞERİT PATLAMASI",
-                "ALAN HASARI",
-                $"8 SN'DE 1 ÖN HAT\nDALGA (Lv.{_rowShockwaveRank + 1})",
+                Loc.T("ŞERİT PATLAMASI", "ROW SHOCKWAVE"),
+                Loc.T("ALAN HASARI", "AOE"),
+                Loc.T($"8 SN'DE 1 ÖN HAT\nDALGA (Lv.{_rowShockwaveRank + 1})", $"FRONT-LINE WAVE\nEVERY 8S (Lv.{_rowShockwaveRank + 1})"),
                 UpgradeCardType.RowShockwave,
                 BirdElement.Hybrid,
                 32f,
@@ -547,7 +551,7 @@ namespace AvianBastion.Core
             pool.Add(CreateElementCard(element, turkishName, headerColor));
         }
 
-        private UpgradeCardData CreateElementCard(BirdElement element, string turkishName, Color headerColor)
+        private UpgradeCardData CreateElementCard(BirdElement element, string elementName, Color headerColor)
         {
             Sprite birdIcon = FindBaseBirdIcon(element);
             bool isDamage = Random.value < 0.55f;
@@ -555,9 +559,9 @@ namespace AvianBastion.Core
             {
                 return new UpgradeCardData(
                     $"card_{element}_dmg",
-                    $"{turkishName} GÜCÜ",
+                    Loc.T($"{elementName} GÜCÜ", $"{elementName} POWER"),
                     "ELEMENT",
-                    $"+%22 {turkishName}\nHASARI",
+                    Loc.T($"+%22 {elementName}\nHASARI", $"+22% {elementName}\nDAMAGE"),
                     UpgradeCardType.ElementDamageBoost,
                     element,
                     0.22f,
@@ -568,9 +572,9 @@ namespace AvianBastion.Core
 
             return new UpgradeCardData(
                 $"card_{element}_spd",
-                $"{turkishName} HIZI",
+                Loc.T($"{elementName} HIZI", $"{elementName} SPEED"),
                 "ELEMENT",
-                $"+%18 {turkishName}\nATEŞ HIZI",
+                Loc.T($"+%18 {elementName}\nATEŞ HIZI", $"+18% {elementName}\nFIRE RATE"),
                 UpgradeCardType.ElementAttackSpeedBoost,
                 element,
                 0.18f,

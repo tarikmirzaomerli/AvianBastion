@@ -160,7 +160,7 @@ namespace AvianBastion.Grid
                 _stunStarsRoot.gameObject.SetActive(true);
             }
 
-            FloatingCombatText.SpawnStatus(transform.position + Vector3.up * 0.52f, "DİKEN! SERSEM");
+            FloatingCombatText.SpawnStatus(transform.position + Vector3.up * 0.52f, Loc.T("DİKEN! SERSEM", "STUNNED!"));
             HapticManager.Medium();
         }
 

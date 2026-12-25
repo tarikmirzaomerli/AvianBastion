@@ -127,6 +127,9 @@ namespace AvianBastion.UI
         [SerializeField] private UpgradeRowView eraUpgradeRow;
         [SerializeField] private Button closeUpgradesButton;
 
+        private Button _languageToggleButton;
+        private TextMeshProUGUI _languageToggleLabel;
+
         public void ConfigureReferences(
             StageManager stageMgr,
             MetaProgressionManager metaMgr,
@@ -269,6 +272,7 @@ namespace AvianBastion.UI
             }
             ApplyAllUpgradeRowSafePadding();
             ApplyCampaignMapSafePadding();
+            EnsureLanguageToggleButton();
             BindButtons();
         }
 
@@ -309,13 +313,21 @@ namespace AvianBastion.UI
         {
             GameEvents.OnMetaProgressChanged += RefreshAll;
             SoundManager.OnMuteStateChanged += HandleMuteStateChanged;
+            LocalizationManager.OnLanguageChanged += HandleLanguageChanged;
             RefreshSoundToggleIcon(SoundManager.Instance != null && SoundManager.Instance.IsMuted);
+            RefreshAll();
         }
 
         private void OnDisable()
         {
             GameEvents.OnMetaProgressChanged -= RefreshAll;
             SoundManager.OnMuteStateChanged -= HandleMuteStateChanged;
+            LocalizationManager.OnLanguageChanged -= HandleLanguageChanged;
+        }
+
+        private void HandleLanguageChanged(GameLanguage _)
+        {
+            RefreshAll();
         }
 
         public void Show()
@@ -532,6 +544,138 @@ namespace AvianBastion.UI
                 soundToggleButton.onClick.RemoveAllListeners();
                 soundToggleButton.onClick.AddListener(() => SoundManager.Instance?.ToggleMute());
             }
+
+            if (_languageToggleButton != null)
+            {
+                _languageToggleButton.onClick.RemoveAllListeners();
+                _languageToggleButton.onClick.AddListener(() =>
+                {
+                    SoundManager.PlayButtonClick();
+                    LocalizationManager.ToggleLanguage();
+                });
+            }
+        }
+
+        private void EnsureLanguageToggleButton()
+        {
+            if (_languageToggleButton != null || soundToggleButton == null) return;
+
+            Transform topBar = soundToggleButton.transform.parent;
+            if (topBar == null) return;
+
+            Transform existing = topBar.Find("HubLanguageToggleButton");
+            if (existing != null)
+            {
+                _languageToggleButton = existing.GetComponent<Button>();
+                _languageToggleLabel = existing.GetComponentInChildren<TextMeshProUGUI>(true);
+                return;
+            }
+
+            // Slightly narrow AmberGoldBadge so EN/TR sits cleanly beside HubSoundToggleButton with zero overlap
+            Transform amberBadge = topBar.Find("AmberGoldBadge");
+            if (amberBadge != null)
+            {
+                RectTransform amberRect = amberBadge.GetComponent<RectTransform>();
+                if (amberRect != null)
+                {
+                    amberRect.anchorMin = new Vector2(0.555f, 0.14f);
+                    amberRect.anchorMax = new Vector2(0.775f, 0.86f);
+                    amberRect.offsetMin = Vector2.zero;
+                    amberRect.offsetMax = Vector2.zero;
+                }
+            }
+
+            RectTransform soundRect = soundToggleButton.GetComponent<RectTransform>();
+            if (soundRect != null)
+            {
+                soundRect.anchorMin = new Vector2(0.880f, 0.14f);
+                soundRect.anchorMax = new Vector2(0.975f, 0.86f);
+                soundRect.offsetMin = Vector2.zero;
+                soundRect.offsetMax = Vector2.zero;
+            }
+
+            GameObject langObj = new GameObject("HubLanguageToggleButton", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            langObj.transform.SetParent(topBar, false);
+
+            RectTransform langRect = langObj.GetComponent<RectTransform>();
+            langRect.anchorMin = new Vector2(0.785f, 0.14f);
+            langRect.anchorMax = new Vector2(0.872f, 0.86f);
+            langRect.offsetMin = Vector2.zero;
+            langRect.offsetMax = Vector2.zero;
+
+            Image bg = langObj.GetComponent<Image>();
+            Image refImg = soundToggleButton.GetComponent<Image>();
+            if (refImg != null)
+            {
+                bg.sprite = refImg.sprite;
+                bg.type = refImg.type;
+                bg.color = Color.white;
+            }
+
+            _languageToggleButton = langObj.GetComponent<Button>();
+            _languageToggleButton.targetGraphic = bg;
+
+            GameObject lblObj = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            lblObj.transform.SetParent(langObj.transform, false);
+            RectTransform lblRect = lblObj.GetComponent<RectTransform>();
+            lblRect.anchorMin = Vector2.zero;
+            lblRect.anchorMax = Vector2.one;
+            lblRect.offsetMin = Vector2.zero;
+            lblRect.offsetMax = Vector2.zero;
+
+            _languageToggleLabel = lblObj.GetComponent<TextMeshProUGUI>();
+            if (amberAmountText != null)
+            {
+                _languageToggleLabel.font = amberAmountText.font;
+                _languageToggleLabel.fontSharedMaterial = amberAmountText.fontSharedMaterial;
+            }
+            _languageToggleLabel.text = LocalizationManager.ShortCode;
+            _languageToggleLabel.fontStyle = FontStyles.Bold;
+            _languageToggleLabel.alignment = TextAlignmentOptions.Center;
+            _languageToggleLabel.color = new Color32(0x2B, 0x18, 0x10, 0xFF);
+            _languageToggleLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            _languageToggleLabel.enableAutoSizing = true;
+            _languageToggleLabel.fontSizeMin = 12f;
+            _languageToggleLabel.fontSizeMax = 24f;
+            _languageToggleLabel.margin = new Vector4(4f, 2f, 4f, 2f);
+            _languageToggleLabel.raycastTarget = false;
+        }
+
+        private static void SetButtonLabel(Button btn, string text)
+        {
+            if (btn == null) return;
+            TextMeshProUGUI lbl = btn.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (lbl != null)
+            {
+                lbl.text = text;
+            }
+        }
+
+        private void RefreshStaticLabels()
+        {
+            if (_languageToggleLabel != null)
+            {
+                _languageToggleLabel.text = LocalizationManager.ShortCode;
+            }
+
+            SetButtonLabel(openAviaryButton, Loc.T("KUŞHANE", "AVIARY"));
+            SetButtonLabel(openCampaignMapButton, Loc.T("YOL HARİTASI", "ROAD MAP"));
+            SetButtonLabel(openUpgradesButton, Loc.T("AĞACI GELİŞTİR", "UPGRADE TREE"));
+            SetButtonLabel(squadStartBattleButton, Loc.T("SAVAŞ", "BATTLE"));
+            SetButtonLabel(closeSquadSelectButton, Loc.T("GERİ DÖN", "BACK"));
+            SetButtonLabel(closeAviaryButton, Loc.T("GERİ DÖN", "BACK"));
+            SetButtonLabel(closeCampaignMapButton, Loc.T("GERİ DÖN", "BACK"));
+            SetButtonLabel(closeUpgradesButton, Loc.T("GERİ DÖN", "BACK"));
+
+            if (upgradeViewRoot != null)
+            {
+                Transform headerT = upgradeViewRoot.transform.Find("UpgradesHeader");
+                if (headerT != null)
+                {
+                    TextMeshProUGUI headerLbl = headerT.GetComponentInChildren<TextMeshProUGUI>(true);
+                    if (headerLbl != null) headerLbl.text = Loc.T("KUTSAL AĞACI GELİŞTİR", "UPGRADE SACRED TREE");
+                }
+            }
         }
 
         private void HandleMuteStateChanged(bool isMuted)
@@ -549,6 +693,8 @@ namespace AvianBastion.UI
 
         private void RefreshAll()
         {
+            EnsureLanguageToggleButton();
+            RefreshStaticLabels();
             if (metaProgression == null) return;
 
             if (eraTitleText != null)
@@ -559,12 +705,12 @@ namespace AvianBastion.UI
                 eraTitleText.enableAutoSizing = true;
                 eraTitleText.fontSizeMin = 12f;
                 eraTitleText.fontSizeMax = 24f;
-                eraTitleText.text = TurkishText.ToUpper(metaProgression.CurrentEraName);
+                eraTitleText.text = Loc.Upper(Loc.GetEraName(metaProgression.EraIndex));
             }
 
             if (amberAmountText != null)
             {
-                amberAmountText.text = $"{metaProgression.Amber} KEHRİBAR";
+                amberAmountText.text = $"{metaProgression.Amber} {Loc.T("KEHRİBAR", "AMBER")}";
             }
 
             int stage = metaProgression.CurrentStage;
@@ -576,7 +722,7 @@ namespace AvianBastion.UI
 
             if (startStageButtonLabel != null)
             {
-                startStageButtonLabel.text = $"BÖLÜM {stage} • SAVAŞ";
+                startStageButtonLabel.text = Loc.T($"BÖLÜM {stage} • SAVAŞ", $"STAGE {stage} • BATTLE");
             }
 
             if (treeStatsSummaryText != null)
@@ -628,13 +774,13 @@ namespace AvianBastion.UI
                 {
                     RecipeDataSO recipe = mergeResolver != null ? mergeResolver.FindRecipeByIds(bird1.BirdId, bird2.BirdId) : null;
                     string hybridName = (recipe != null && recipe.ResultBird != null)
-                        ? recipe.ResultBird.BirdName
-                        : "İkili Takım";
-                    homeSquadSummaryText.text = $"{bird1.BirdName} + {bird2.BirdName}\nHibrit: {hybridName}";
+                        ? Loc.GetBirdName(recipe.ResultBird)
+                        : Loc.T("İkili Takım", "Duo Squad");
+                    homeSquadSummaryText.text = $"{Loc.GetBirdName(bird1)} + {Loc.GetBirdName(bird2)}\n{Loc.T("Hibrit", "Hybrid")}: {hybridName}";
                 }
                 else if (bird1 != null)
                 {
-                    homeSquadSummaryText.text = $"{bird1.BirdName} (1/2)\n2. Kuşu Seç";
+                    homeSquadSummaryText.text = $"{Loc.GetBirdName(bird1)} (1/2)\n{Loc.T("2. Kuşu Seç", "Pick 2nd Bird")}";
                 }
             }
         }
@@ -648,7 +794,9 @@ namespace AvianBastion.UI
 
             if (squadHeaderText != null)
             {
-                squadHeaderText.text = $"KADRO SEÇİMİ ({squad.Count}/{MetaProgressionManager.MaxSquadBirds} KUŞ)";
+                squadHeaderText.text = Loc.T(
+                    $"KADRO SEÇİMİ ({squad.Count}/{MetaProgressionManager.MaxSquadBirds} KUŞ)",
+                    $"SQUAD LOADOUT ({squad.Count}/{MetaProgressionManager.MaxSquadBirds} BIRDS)");
             }
 
             for (int i = 0; i < squadBirdCards.Count; i++)
@@ -678,7 +826,7 @@ namespace AvianBastion.UI
 
                 if (card.nameText != null)
                 {
-                    card.nameText.text = TurkishText.ToUpper(def.DisplayName);
+                    card.nameText.text = Loc.Upper(Loc.GetBirdNameById(def.BirdId, def.DisplayName));
                     card.nameText.color = unlocked
                         ? new Color32(0x2B, 0x18, 0x10, 0xFF)
                         : new Color(0.32f, 0.30f, 0.30f, 0.90f);
@@ -686,7 +834,9 @@ namespace AvianBastion.UI
 
                 if (card.roleText != null)
                 {
-                    card.roleText.text = unlocked ? def.ElementTitle : $"KİLİTLİ ({def.Cost})";
+                    card.roleText.text = unlocked
+                        ? Loc.GetElementTitle(def.ElementTitle)
+                        : $"{Loc.T("KİLİTLİ", "LOCKED")} ({def.Cost})";
                     card.roleText.color = unlocked
                         ? new Color32(0x52, 0x33, 0x1E, 0xFF)
                         : new Color(0.38f, 0.36f, 0.36f, 0.90f);
@@ -696,17 +846,17 @@ namespace AvianBastion.UI
                 {
                     if (selected)
                     {
-                        card.selectionBadgeText.text = $"★ SEÇİLİ #{slotNum}";
+                        card.selectionBadgeText.text = Loc.T($"★ SEÇİLİ #{slotNum}", $"★ SELECTED #{slotNum}");
                         card.selectionBadgeText.color = new Color(0.09f, 0.44f, 0.16f, 1f);
                     }
                     else if (unlocked)
                     {
-                        card.selectionBadgeText.text = "AÇIK • SEÇ";
+                        card.selectionBadgeText.text = Loc.T("AÇIK • SEÇ", "OPEN • PICK");
                         card.selectionBadgeText.color = new Color(0.16f, 0.48f, 0.24f, 1f);
                     }
                     else
                     {
-                        card.selectionBadgeText.text = "KİLİTLİ";
+                        card.selectionBadgeText.text = Loc.T("KİLİTLİ", "LOCKED");
                         card.selectionBadgeText.color = new Color(0.36f, 0.36f, 0.40f, 1f);
                     }
                 }
@@ -749,12 +899,12 @@ namespace AvianBastion.UI
 
                 if (squadHybridTitleText != null)
                 {
-                    squadHybridTitleText.text = $"AKTİF HİBRİT: {TurkishText.ToUpper(hyb.BirdName)}";
+                    squadHybridTitleText.text = $"{Loc.T("AKTİF HİBRİT", "ACTIVE HYBRID")}: {Loc.Upper(Loc.GetBirdName(hyb))}";
                 }
 
                 if (squadHybridDescText != null)
                 {
-                    squadHybridDescText.text = hyb.Description;
+                    squadHybridDescText.text = Loc.GetBirdDescription(hyb);
                 }
             }
             else
@@ -767,12 +917,12 @@ namespace AvianBastion.UI
 
                 if (squadHybridTitleText != null)
                 {
-                    squadHybridTitleText.text = "TEK KUŞ MODU — 2. KUŞ SEÇİN";
+                    squadHybridTitleText.text = Loc.T("TEK KUŞ MODU — 2. KUŞ SEÇİN", "SOLO MODE — PICK 2ND BIRD");
                 }
 
                 if (squadHybridDescText != null)
                 {
-                    squadHybridDescText.text = "2 farklı kuş seçerek özel hibrit aç.";
+                    squadHybridDescText.text = Loc.T("2 farklı kuş seçerek özel hibrit aç.", "Pick 2 different birds to unlock a unique hybrid.");
                 }
             }
         }
@@ -786,7 +936,9 @@ namespace AvianBastion.UI
             int totalNodes = campaignNodes.Count;
             if (campaignMapHeaderText != null)
             {
-                campaignMapHeaderText.text = $"ORMAN YOL HARİTASI (BÖLÜM {Mathf.Min(maxUnlockedStage, totalNodes)}/{totalNodes})";
+                campaignMapHeaderText.text = Loc.T(
+                    $"ORMAN YOL HARİTASI (BÖLÜM {Mathf.Min(maxUnlockedStage, totalNodes)}/{totalNodes})",
+                    $"FOREST ROAD MAP (STAGE {Mathf.Min(maxUnlockedStage, totalNodes)}/{totalNodes})");
             }
 
             for (int i = 0; i < totalNodes; i++)
@@ -803,7 +955,7 @@ namespace AvianBastion.UI
 
                 if (node.stageTitleText != null)
                 {
-                    node.stageTitleText.text = $"BÖLÜM {stageNum} • {TurkishText.ToUpper(StageManager.GetBiomeName(stageNum))}";
+                    node.stageTitleText.text = $"{Loc.T("BÖLÜM", "STAGE")} {stageNum} • {Loc.Upper(StageManager.GetBiomeName(stageNum))}";
                     node.stageTitleText.color = unlocked
                         ? new Color32(0x2B, 0x18, 0x10, 0xFF)
                         : new Color(0.35f, 0.28f, 0.22f, 0.85f);
@@ -820,7 +972,7 @@ namespace AvianBastion.UI
                     }
                     else
                     {
-                        node.milestoneBadgeText.text = $"+{amberReward} KEHRİBAR • {WaveManager.WavesPerStage} DALGA";
+                        node.milestoneBadgeText.text = $"+{amberReward} {Loc.T("KEHRİBAR", "AMBER")} • {WaveManager.WavesPerStage} {Loc.T("DALGA", "WAVES")}";
                         node.milestoneBadgeText.color = new Color32(0x2B, 0x18, 0x10, 0xFF);
                     }
                 }
@@ -829,17 +981,17 @@ namespace AvianBastion.UI
                 {
                     if (completed)
                     {
-                        node.statusText.text = "TEKRAR OYNA";
+                        node.statusText.text = Loc.T("TEKRAR OYNA", "REPLAY");
                         node.statusText.color = new Color(0.14f, 0.44f, 0.16f, 1f);
                     }
                     else if (isCurrent)
                     {
-                        node.statusText.text = "▶ OYNA";
+                        node.statusText.text = Loc.T("▶ OYNA", "▶ PLAY");
                         node.statusText.color = new Color32(0x2B, 0x18, 0x10, 0xFF);
                     }
                     else
                     {
-                        node.statusText.text = "KİLİTLİ";
+                        node.statusText.text = Loc.T("KİLİTLİ", "LOCKED");
                         node.statusText.color = new Color(0.45f, 0.36f, 0.30f, 1f);
                     }
                 }
@@ -918,7 +1070,7 @@ namespace AvianBastion.UI
             var defs = MetaProgressionManager.BaseBirdProgression;
             if (aviaryHeaderText != null)
             {
-                aviaryHeaderText.text = $"KUTSAL KUŞHANE ({metaProgression.UnlockedBaseBirdCount}/{defs.Length})";
+                aviaryHeaderText.text = $"{Loc.T("KUTSAL KUŞHANE", "SACRED AVIARY")} ({metaProgression.UnlockedBaseBirdCount}/{defs.Length})";
             }
 
             for (int i = 0; i < aviaryEntries.Count; i++)
@@ -969,10 +1121,11 @@ namespace AvianBastion.UI
 
                 if (view.titleText != null)
                 {
-                    string upperName = TurkishText.ToUpper(def.DisplayName);
+                    string upperName = Loc.Upper(Loc.GetBirdNameById(def.BirdId, def.DisplayName));
+                    string elemTitle = Loc.GetElementTitle(def.ElementTitle);
                     view.titleText.text = unlocked
-                        ? $"{upperName} ({def.ElementTitle})"
-                        : $"{upperName} — KİLİTLİ";
+                        ? $"{upperName} ({elemTitle})"
+                        : $"{upperName} — {Loc.T("KİLİTLİ", "LOCKED")}";
                     view.titleText.color = unlocked
                         ? new Color(0.10f, 0.36f, 0.16f, 1f)
                         : (canAfford ? new Color32(0x2B, 0x18, 0x10, 0xFF) : new Color(0.32f, 0.31f, 0.33f, 0.92f));
@@ -980,7 +1133,7 @@ namespace AvianBastion.UI
 
                 if (view.abilityText != null)
                 {
-                    view.abilityText.text = def.ShortAbilityText;
+                    view.abilityText.text = Loc.GetBirdDescriptionById(def.BirdId, def.ShortAbilityText);
                     view.abilityText.color = unlocked
                         ? new Color(0.22f, 0.34f, 0.22f, 1f)
                         : (canAfford ? new Color32(0x52, 0x33, 0x1E, 0xFF) : new Color(0.36f, 0.35f, 0.37f, 0.88f));
@@ -1022,19 +1175,21 @@ namespace AvianBastion.UI
                 {
                     if (unlocked)
                     {
-                        view.unlockButtonLabel.text = "AÇIK";
+                        view.unlockButtonLabel.text = Loc.T("AÇIK", "UNLOCKED");
                         view.unlockButtonLabel.color = Color.white;
                     }
                     else if (isNext)
                     {
-                        view.unlockButtonLabel.text = canAfford ? $"AÇ ({def.Cost})" : $"{def.Cost} KEHRİBAR";
+                        view.unlockButtonLabel.text = canAfford
+                            ? $"{Loc.T("AÇ", "UNLOCK")} ({def.Cost})"
+                            : $"{def.Cost} {Loc.T("KEHRİBAR", "AMBER")}";
                         view.unlockButtonLabel.color = canAfford
                             ? new Color32(0x2B, 0x18, 0x10, 0xFF)
                             : new Color(0.92f, 0.93f, 0.96f, 1f);
                     }
                     else
                     {
-                        view.unlockButtonLabel.text = $"KİLİTLİ\n({def.Cost})";
+                        view.unlockButtonLabel.text = $"{Loc.T("KİLİTLİ", "LOCKED")}\n({def.Cost})";
                         view.unlockButtonLabel.color = new Color(0.88f, 0.89f, 0.93f, 1f);
                     }
                 }
@@ -1047,6 +1202,8 @@ namespace AvianBastion.UI
             if (metaProgression == null) return;
 
             int amber = metaProgression.Amber;
+            string maxLabel = Loc.T("MAKS", "MAX");
+            string amberWord = Loc.T("KEHRİBAR", "AMBER");
 
             if (trunkUpgradeRow != null)
             {
@@ -1054,10 +1211,10 @@ namespace AvianBastion.UI
                 int max = MetaProgressionManager.MaxTreeTrunkLevel;
                 bool isMax = lvl >= max;
                 int cost = metaProgression.TrunkUpgradeCost;
-                if (trunkUpgradeRow.titleText != null) trunkUpgradeRow.titleText.text = $"YUVA GÖVDESİ Lv.{lvl}/{max}";
-                if (trunkUpgradeRow.detailText != null) trunkUpgradeRow.detailText.text = "+25 MAKS CAN";
+                if (trunkUpgradeRow.titleText != null) trunkUpgradeRow.titleText.text = $"{Loc.T("YUVA GÖVDESİ", "NEST TRUNK")} Lv.{lvl}/{max}";
+                if (trunkUpgradeRow.detailText != null) trunkUpgradeRow.detailText.text = Loc.T("+25 MAKS CAN", "+25 MAX HP");
                 if (trunkUpgradeRow.buyButton != null) trunkUpgradeRow.buyButton.interactable = !isMax && amber >= cost;
-                if (trunkUpgradeRow.buyButtonLabel != null) trunkUpgradeRow.buyButtonLabel.text = isMax ? "MAKS" : $"{cost} KEHRİBAR";
+                if (trunkUpgradeRow.buyButtonLabel != null) trunkUpgradeRow.buyButtonLabel.text = isMax ? maxLabel : $"{cost} {amberWord}";
             }
 
             if (fastHatchUpgradeRow != null)
@@ -1066,15 +1223,15 @@ namespace AvianBastion.UI
                 int max = MetaProgressionManager.MaxFastHatchLevel;
                 bool isMax = lvl >= max;
                 int cost = metaProgression.FastHatchUpgradeCost;
-                if (fastHatchUpgradeRow.titleText != null) fastHatchUpgradeRow.titleText.text = $"HIZLI KULUÇKA Lv.{lvl}/{max}";
+                if (fastHatchUpgradeRow.titleText != null) fastHatchUpgradeRow.titleText.text = $"{Loc.T("HIZLI KULUÇKA", "FAST HATCH")} Lv.{lvl}/{max}";
                 if (fastHatchUpgradeRow.detailText != null)
                 {
                     fastHatchUpgradeRow.detailText.text = lvl >= 2
-                        ? "+%8 KULUÇKA DOLUM HIZI"
-                        : "+10 BAŞ. ENERJİ & +%8 DOLUM";
+                        ? Loc.T("+%8 KULUÇKA DOLUM HIZI", "+8% HATCH RECHARGE")
+                        : Loc.T("+10 BAŞ. ENERJİ & +%8 DOLUM", "+10 START ENERGY & +8% RATE");
                 }
                 if (fastHatchUpgradeRow.buyButton != null) fastHatchUpgradeRow.buyButton.interactable = !isMax && amber >= cost;
-                if (fastHatchUpgradeRow.buyButtonLabel != null) fastHatchUpgradeRow.buyButtonLabel.text = isMax ? "MAKS" : $"{cost} KEHRİBAR";
+                if (fastHatchUpgradeRow.buyButtonLabel != null) fastHatchUpgradeRow.buyButtonLabel.text = isMax ? maxLabel : $"{cost} {amberWord}";
             }
 
             if (beehiveUpgradeRow != null)
@@ -1083,16 +1240,18 @@ namespace AvianBastion.UI
                 int max = MetaProgressionManager.MaxBeehiveLevel;
                 bool isMax = lvl >= max;
                 int cost = metaProgression.BeehiveUpgradeCost;
-                if (beehiveUpgradeRow.titleText != null) beehiveUpgradeRow.titleText.text = $"OTOMATİK ARI KOVANI Lv.{lvl}/{max}";
+                if (beehiveUpgradeRow.titleText != null) beehiveUpgradeRow.titleText.text = $"{Loc.T("OTOMATİK ARI KOVANI", "AUTO BEEHIVE")} Lv.{lvl}/{max}";
                 if (beehiveUpgradeRow.detailText != null)
                 {
                     beehiveUpgradeRow.detailText.text = lvl == 0
-                        ? "3.5 SN'DE ARI SÜRÜSÜ ATEŞLER"
-                        : $"{BaseDefenseController.GetBeehiveInterval(lvl):0.0} SN • {24 + (lvl - 1) * 14} VIZZ HASAR";
+                        ? Loc.T("3.5 SN'DE ARI SÜRÜSÜ ATEŞLER", "FIRES BEE SWARM EVERY 3.5S")
+                        : Loc.T(
+                            $"{BaseDefenseController.GetBeehiveInterval(lvl):0.0} SN • {24 + (lvl - 1) * 14} VIZZ HASAR",
+                            $"{BaseDefenseController.GetBeehiveInterval(lvl):0.0}S • {24 + (lvl - 1) * 14} BEE DMG");
                 }
 
                 if (beehiveUpgradeRow.buyButton != null) beehiveUpgradeRow.buyButton.interactable = !isMax && amber >= cost;
-                if (beehiveUpgradeRow.buyButtonLabel != null) beehiveUpgradeRow.buyButtonLabel.text = isMax ? "MAKS" : $"{cost} KEHRİBAR";
+                if (beehiveUpgradeRow.buyButtonLabel != null) beehiveUpgradeRow.buyButtonLabel.text = isMax ? maxLabel : $"{cost} {amberWord}";
             }
 
             if (thornBarricadeUpgradeRow != null)
@@ -1101,17 +1260,19 @@ namespace AvianBastion.UI
                 int max = MetaProgressionManager.MaxThornBarricadeLevel;
                 bool isMax = lvl >= max;
                 int cost = metaProgression.ThornBarricadeUpgradeCost;
-                if (thornBarricadeUpgradeRow.titleText != null) thornBarricadeUpgradeRow.titleText.text = $"DİKENLİ KÖK BARİKATI Lv.{lvl}/{max}";
+                if (thornBarricadeUpgradeRow.titleText != null) thornBarricadeUpgradeRow.titleText.text = $"{Loc.T("DİKENLİ KÖK BARİKATI", "THORN BARRICADE")} Lv.{lvl}/{max}";
                 if (thornBarricadeUpgradeRow.detailText != null)
                 {
                     int hits = BaseDefenseController.GetMaxBarricadeHits(lvl);
                     thornBarricadeUpgradeRow.detailText.text = lvl == 0
-                        ? "İLK DARBELERİ EMER + DİKEN HASARI"
-                        : $"İLK {hits} DARBE • {36 + (lvl - 1) * 22} DİKEN";
+                        ? Loc.T("İLK DARBELERİ EMER + DİKEN HASARI", "BLOCKS FIRST HITS + THORN DMG")
+                        : Loc.T(
+                            $"İLK {hits} DARBE • {36 + (lvl - 1) * 22} DİKEN",
+                            $"FIRST {hits} HITS • {36 + (lvl - 1) * 22} THORN");
                 }
 
                 if (thornBarricadeUpgradeRow.buyButton != null) thornBarricadeUpgradeRow.buyButton.interactable = !isMax && amber >= cost;
-                if (thornBarricadeUpgradeRow.buyButtonLabel != null) thornBarricadeUpgradeRow.buyButtonLabel.text = isMax ? "MAKS" : $"{cost} KEHRİBAR";
+                if (thornBarricadeUpgradeRow.buyButtonLabel != null) thornBarricadeUpgradeRow.buyButtonLabel.text = isMax ? maxLabel : $"{cost} {amberWord}";
             }
 
             if (amberCrystalUpgradeRow != null)
@@ -1120,16 +1281,18 @@ namespace AvianBastion.UI
                 int max = MetaProgressionManager.MaxAmberCrystalLevel;
                 bool isMax = lvl >= max;
                 int cost = metaProgression.AmberCrystalUpgradeCost;
-                if (amberCrystalUpgradeRow.titleText != null) amberCrystalUpgradeRow.titleText.text = $"KEHRİBAR KRİSTAL KULESİ Lv.{lvl}/{max}";
+                if (amberCrystalUpgradeRow.titleText != null) amberCrystalUpgradeRow.titleText.text = $"{Loc.T("KEHRİBAR KRİSTAL KULESİ", "AMBER CRYSTAL SPIRE")} Lv.{lvl}/{max}";
                 if (amberCrystalUpgradeRow.detailText != null)
                 {
                     amberCrystalUpgradeRow.detailText.text = lvl == 0
-                        ? "6 SN'DE EN GÜÇLÜYE IŞIN +1 XP TÜYÜ"
-                        : $"{BaseDefenseController.GetCrystalInterval(lvl):0.0} SN • {36 + (lvl - 1) * 22} HASAR +1 XP";
+                        ? Loc.T("6 SN'DE EN GÜÇLÜYE IŞIN +1 XP TÜYÜ", "ZAPS TOP FOE EVERY 6S +1 XP")
+                        : Loc.T(
+                            $"{BaseDefenseController.GetCrystalInterval(lvl):0.0} SN • {36 + (lvl - 1) * 22} HASAR +1 XP",
+                            $"{BaseDefenseController.GetCrystalInterval(lvl):0.0}S • {36 + (lvl - 1) * 22} DMG +1 XP");
                 }
 
                 if (amberCrystalUpgradeRow.buyButton != null) amberCrystalUpgradeRow.buyButton.interactable = !isMax && amber >= cost;
-                if (amberCrystalUpgradeRow.buyButtonLabel != null) amberCrystalUpgradeRow.buyButtonLabel.text = isMax ? "MAKS" : $"{cost} KEHRİBAR";
+                if (amberCrystalUpgradeRow.buyButtonLabel != null) amberCrystalUpgradeRow.buyButtonLabel.text = isMax ? maxLabel : $"{cost} {amberWord}";
             }
 
             if (windTotemUpgradeRow != null)
@@ -1139,26 +1302,28 @@ namespace AvianBastion.UI
                 bool isMax = lvl >= max;
                 int cost = metaProgression.WindTotemUpgradeCost;
                 int bonusPct = Mathf.RoundToInt(metaProgression.WindTotemAttackSpeedBonus * 100f);
-                if (windTotemUpgradeRow.titleText != null) windTotemUpgradeRow.titleText.text = $"RÜZGÂR TOTEMİ Lv.{lvl}/{max}";
+                if (windTotemUpgradeRow.titleText != null) windTotemUpgradeRow.titleText.text = $"{Loc.T("RÜZGÂR TOTEMİ", "WIND TOTEM")} Lv.{lvl}/{max}";
                 if (windTotemUpgradeRow.detailText != null)
                 {
                     windTotemUpgradeRow.detailText.text = lvl == 0
-                        ? "TÜM KUŞLARA KALICI +%5 SALDIRI HIZI"
-                        : $"AKTİF: +%{bonusPct} HIZ (+%5 / SV)";
+                        ? Loc.T("TÜM KUŞLARA KALICI +%5 SALDIRI HIZI", "ALL BIRDS PERMANENT +5% ATK SPD")
+                        : Loc.T($"AKTİF: +%{bonusPct} HIZ (+%5 / SV)", $"ACTIVE: +{bonusPct}% SPD (+5% / LV)");
                 }
 
                 if (windTotemUpgradeRow.buyButton != null) windTotemUpgradeRow.buyButton.interactable = !isMax && amber >= cost;
-                if (windTotemUpgradeRow.buyButtonLabel != null) windTotemUpgradeRow.buyButtonLabel.text = isMax ? "MAKS" : $"{cost} KEHRİBAR";
+                if (windTotemUpgradeRow.buyButtonLabel != null) windTotemUpgradeRow.buyButtonLabel.text = isMax ? maxLabel : $"{cost} {amberWord}";
             }
 
             if (eraUpgradeRow != null)
             {
                 if (!metaProgression.CanEvolveEra)
                 {
-                    if (eraUpgradeRow.titleText != null) eraUpgradeRow.titleText.text = "SON ÇAĞ AKTİF";
-                    if (eraUpgradeRow.detailText != null) eraUpgradeRow.detailText.text = $"+%{Mathf.RoundToInt(metaProgression.EraStartingDamageBonus * 100f)} TABAN KUŞ HASARI";
+                    if (eraUpgradeRow.titleText != null) eraUpgradeRow.titleText.text = Loc.T("SON ÇAĞ AKTİF", "FINAL ERA ACTIVE");
+                    if (eraUpgradeRow.detailText != null) eraUpgradeRow.detailText.text = Loc.T(
+                        $"+%{Mathf.RoundToInt(metaProgression.EraStartingDamageBonus * 100f)} TABAN KUŞ HASARI",
+                        $"+{Mathf.RoundToInt(metaProgression.EraStartingDamageBonus * 100f)}% BASE BIRD DMG");
                     if (eraUpgradeRow.buyButton != null) eraUpgradeRow.buyButton.interactable = false;
-                    if (eraUpgradeRow.buyButtonLabel != null) eraUpgradeRow.buyButtonLabel.text = "MAKS";
+                    if (eraUpgradeRow.buyButtonLabel != null) eraUpgradeRow.buyButtonLabel.text = maxLabel;
                 }
                 else
                 {
@@ -1167,16 +1332,16 @@ namespace AvianBastion.UI
                     int curTotal = metaProgression.TotalTreeUpgradeLevels;
                     bool meetsReq = metaProgression.MeetsEraLevelRequirement;
 
-                    if (eraUpgradeRow.titleText != null) eraUpgradeRow.titleText.text = "ÇAĞ ATLAMA";
+                    if (eraUpgradeRow.titleText != null) eraUpgradeRow.titleText.text = Loc.T("ÇAĞ ATLAMA", "EVOLVE ERA");
                     if (eraUpgradeRow.detailText != null)
                     {
                         eraUpgradeRow.detailText.text = meetsReq
-                            ? "YENİ ÇAĞ + %12 KALICI HASAR"
-                            : $"KİLİTLİ ({curTotal}/{req} SEVİYE)";
+                            ? Loc.T("YENİ ÇAĞ + %12 KALICI HASAR", "NEW ERA + 12% PERMANENT DMG")
+                            : Loc.T($"KİLİTLİ ({curTotal}/{req} SEVİYE)", $"LOCKED ({curTotal}/{req} LEVELS)");
                     }
 
                     if (eraUpgradeRow.buyButton != null) eraUpgradeRow.buyButton.interactable = meetsReq && amber >= cost;
-                    if (eraUpgradeRow.buyButtonLabel != null) eraUpgradeRow.buyButtonLabel.text = meetsReq ? $"{cost} KEHRİBAR" : $"KİLİTLİ {curTotal}/{req}";
+                    if (eraUpgradeRow.buyButtonLabel != null) eraUpgradeRow.buyButtonLabel.text = meetsReq ? $"{cost} {amberWord}" : $"{Loc.T("KİLİTLİ", "LOCKED")} {curTotal}/{req}";
                 }
             }
         }
