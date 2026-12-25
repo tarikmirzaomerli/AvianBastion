@@ -658,6 +658,7 @@ namespace AvianBastion.UI
                 _languageToggleLabel.text = LocalizationManager.ShortCode;
             }
 
+            SetButtonLabel(openSquadSelectButton, Loc.T("KADRO", "SQUAD"));
             SetButtonLabel(openAviaryButton, Loc.T("KUŞHANE", "AVIARY"));
             SetButtonLabel(openCampaignMapButton, Loc.T("YOL HARİTASI", "ROAD MAP"));
             SetButtonLabel(openUpgradesButton, Loc.T("AĞACI GELİŞTİR", "UPGRADE TREE"));
@@ -669,11 +670,12 @@ namespace AvianBastion.UI
 
             if (upgradeViewRoot != null)
             {
-                Transform headerT = upgradeViewRoot.transform.Find("UpgradesHeader");
+                Transform headerT = upgradeViewRoot.transform.Find("UpgradeHeader");
+                if (headerT == null) headerT = upgradeViewRoot.transform.Find("UpgradesHeader");
                 if (headerT != null)
                 {
                     TextMeshProUGUI headerLbl = headerT.GetComponentInChildren<TextMeshProUGUI>(true);
-                    if (headerLbl != null) headerLbl.text = Loc.T("KUTSAL AĞACI GELİŞTİR", "UPGRADE SACRED TREE");
+                    if (headerLbl != null) headerLbl.text = Loc.T("AĞACI GELİŞTİR", "UPGRADE TREE");
                 }
             }
         }
