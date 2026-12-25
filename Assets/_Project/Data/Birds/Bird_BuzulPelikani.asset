@@ -16,7 +16,7 @@ MonoBehaviour:
   birdName: "Buzul Pelikan\u0131"
   description: "Buz + Toprak: Dev buzul kayalar\u0131yla z\u0131rh k\u0131rar ve dondurur."
   element: 4
-  attackTags: 26
+  attackTags: 10
   baseDamage: 21.5
   attackSpeed: 0.94
   projectileColor: {r: 0.5, g: 0.72, b: 0.86, a: 1}

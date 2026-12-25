@@ -17,7 +17,7 @@ MonoBehaviour:
   archetype: 9
   isBoss: 0
   maxHp: 95
-  moveSpeed: 1.18
+  moveSpeed: 0.84
   baseDamage: 16
   killEnergyReward: 8
   xpReward: 12

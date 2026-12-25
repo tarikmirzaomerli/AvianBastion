@@ -17,7 +17,7 @@ MonoBehaviour:
   description: "Hava Savunmas\u0131: U\xE7an hedeflere +%35 bonus hasar verir, h\u0131zl\u0131 ate\u015F eder ve 2 hedefe y\u0131ld\u0131r\u0131m sektirir."
   element: 2
   attackTags: 4
-  baseDamage: 7.8
+  baseDamage: 9.2
   attackSpeed: 1.85
   projectileColor: {r: 1, g: 0.9, b: 0.2, a: 1}
   accentColor: {r: 1, g: 0.84, b: 0.14, a: 1}

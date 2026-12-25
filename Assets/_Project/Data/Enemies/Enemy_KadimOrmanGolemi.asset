@@ -16,8 +16,8 @@ MonoBehaviour:
   enemyName: Kadim Orman Golemi
   archetype: 3
   isBoss: 1
-  maxHp: 440
-  moveSpeed: 0.33
+  maxHp: 560
+  moveSpeed: 0.37
   baseDamage: 40
   killEnergyReward: 20
   xpReward: 45

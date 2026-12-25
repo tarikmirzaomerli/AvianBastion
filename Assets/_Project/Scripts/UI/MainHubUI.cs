@@ -1143,8 +1143,8 @@ namespace AvianBastion.UI
                 if (windTotemUpgradeRow.detailText != null)
                 {
                     windTotemUpgradeRow.detailText.text = lvl == 0
-                        ? "TÜM KUŞLARA KALICI +%6 SALDIRI HIZI"
-                        : $"AKTİF: +%{bonusPct} HIZ (+%6 / SV)";
+                        ? "TÜM KUŞLARA KALICI +%5 SALDIRI HIZI"
+                        : $"AKTİF: +%{bonusPct} HIZ (+%5 / SV)";
                 }
 
                 if (windTotemUpgradeRow.buyButton != null) windTotemUpgradeRow.buyButton.interactable = !isMax && amber >= cost;

@@ -65,16 +65,16 @@ namespace AvianBastion.EditorTools
             public bool AllUpgradesMaxed => TotalUpgradeLevels >= MaxPossibleUpgradeLevels;
             public int MaxTreeHp => 90 + TreeTrunkLevel * 25;
             public float HatchRegenBonus => FastHatchLevel * 0.08f;
-            public float StartingEnergyBonus => FastHatchLevel * 10f;
-            public float WindTotemSpeedBonus => Mathf.Min(MetaProgressionManager.MaxWindTotemLevel * 0.06f, WindTotemLevel * 0.06f);
+            public float StartingEnergyBonus => Mathf.Min(20f, FastHatchLevel * 10f);
+            public float WindTotemSpeedBonus => Mathf.Min(MetaProgressionManager.MaxWindTotemLevel * 0.05f, WindTotemLevel * 0.05f);
             public float EraDamageBonus => (EraIndex == 0 ? 0f : (EraIndex == 1 ? 0.12f : 0.24f)) + Mathf.Min(0.72f, TotalUpgradeLevels * 0.015f);
 
-            public int TrunkCost => 40 + TreeTrunkLevel * 30;
-            public int FastHatchCost => 45 + FastHatchLevel * 35;
-            public int BeehiveCost => 50 + BeehiveLevel * 45;
-            public int ThornCost => 55 + ThornBarricadeLevel * 45;
-            public int CrystalCost => 70 + AmberCrystalLevel * 55;
-            public int WindCost => 65 + WindTotemLevel * 50;
+            public int TrunkCost => MetaProgressionManager.CalculateTreeUpgradeCost(40, 30, 30, TreeTrunkLevel);
+            public int FastHatchCost => MetaProgressionManager.CalculateTreeUpgradeCost(45, 35, 35, FastHatchLevel);
+            public int BeehiveCost => MetaProgressionManager.CalculateTreeUpgradeCost(50, 45, 40, BeehiveLevel);
+            public int ThornCost => MetaProgressionManager.CalculateTreeUpgradeCost(55, 45, 40, ThornBarricadeLevel);
+            public int CrystalCost => MetaProgressionManager.CalculateTreeUpgradeCost(70, 55, 45, AmberCrystalLevel);
+            public int WindCost => MetaProgressionManager.CalculateTreeUpgradeCost(65, 50, 45, WindTotemLevel);
             public int NextEraCost => EraIndex == 0 ? 80 : (EraIndex == 1 ? 160 : 0);
             public int NextEraReq => EraIndex == 0 ? 2 : (EraIndex == 1 ? 5 : 999);
 
@@ -535,7 +535,7 @@ namespace AvianBastion.EditorTools
                 if (st == 1 || st == 3 || st == 5 || st == 8 || st == 10 || st == 12 || st == 15 || st == 18 || st == 20 || st == 22 || st == 25 || st == 28 || st == 30)
                 {
                     string statusTag = (meta.AllUpgradesMaxed && meta.UnlockedBirds.Count >= 6 && meta.EraIndex >= 2) ? " **(MAKS)**" : "";
-                    sb.AppendLine($"| **Bölüm {st}** | {attempts} | +{earnedHere} (Top. {meta.TotalAmberEarned}) | {meta.Amber}{statusTag} | Çağ {meta.EraIndex + 1} | {meta.UnlockedBirds.Count}/6 | {meta.TreeTrunkLevel}/6 • {meta.FastHatchLevel}/5 • {meta.BeehiveLevel}/6 • {meta.ThornBarricadeLevel}/5 • {meta.AmberCrystalLevel}/6 • {meta.WindTotemLevel}/5 |");
+                    sb.AppendLine($"| **Bölüm {st}** | {attempts} | +{earnedHere} (Top. {meta.TotalAmberEarned}) | {meta.Amber}{statusTag} | Çağ {meta.EraIndex + 1} | {meta.UnlockedBirds.Count}/6 | {meta.TreeTrunkLevel}/{MetaProgressionManager.MaxTreeTrunkLevel} • {meta.FastHatchLevel}/{MetaProgressionManager.MaxFastHatchLevel} • {meta.BeehiveLevel}/{MetaProgressionManager.MaxBeehiveLevel} • {meta.ThornBarricadeLevel}/{MetaProgressionManager.MaxThornBarricadeLevel} • {meta.AmberCrystalLevel}/{MetaProgressionManager.MaxAmberCrystalLevel} • {meta.WindTotemLevel}/{MetaProgressionManager.MaxWindTotemLevel} |");
                 }
             }
 
@@ -1721,7 +1721,7 @@ namespace AvianBastion.EditorTools
             return baseCount + stageExtra + dynExtra;
         }
 
-        private static float CalculateSpeedMultiplier(int stage) => Mathf.Min(1.80f, 1f + Mathf.Max(0, stage - 1) * 0.030f);
+        private static float CalculateSpeedMultiplier(int stage) => Mathf.Min(1.48f, 1f + Mathf.Max(0, stage - 1) * 0.030f);
 
         private static float CalculateHpMultiplier(int stage, int wave, List<SimBird> birds)
         {

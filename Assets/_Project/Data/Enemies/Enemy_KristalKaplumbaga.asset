@@ -22,9 +22,9 @@ MonoBehaviour:
   killEnergyReward: 10
   xpReward: 16
   isFlying: 0
-  isArmored: 0
-  armorDamageReduction: 0
-  armorShatterHitsRequired: 0
+  isArmored: 1
+  armorDamageReduction: 0.45
+  armorShatterHitsRequired: 4
   magicShieldHits: 0
   elementalResistance: 0.3
   sprite: {fileID: 21300000, guid: 5be136fa2a5e370469a773a7d6373725, type: 3}

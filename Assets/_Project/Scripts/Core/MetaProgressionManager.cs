@@ -90,24 +90,35 @@ namespace AvianBastion.Core
         public float TreeBlessingDamageBonus => Mathf.Min(0.72f, TotalTreeUpgradeLevels * 0.015f);
         public float EraStartingDamageBonus => EraDamageBonuses[EraIndex] + TreeBlessingDamageBonus;
 
-        public const int MaxTreeTrunkLevel = 6;
-        public const int MaxFastHatchLevel = 5;
-        public const int MaxBeehiveLevel = 6;
-        public const int MaxThornBarricadeLevel = 5;
-        public const int MaxAmberCrystalLevel = 6;
-        public const int MaxWindTotemLevel = 5;
+        public const int MaxTreeTrunkLevel = 8;
+        public const int MaxFastHatchLevel = 8;
+        public const int MaxBeehiveLevel = 8;
+        public const int MaxThornBarricadeLevel = 8;
+        public const int MaxAmberCrystalLevel = 8;
+        public const int MaxWindTotemLevel = 8;
 
         public int MaxTreeHpBonus => TreeTrunkLevel * 25;
         public float HatchRegenSpeedBonus => FastHatchLevel * 0.08f;
-        public float FastHatchStartingEnergyBonus => FastHatchLevel * 10f;
-        public float WindTotemAttackSpeedBonus => Mathf.Min(MaxWindTotemLevel * 0.06f, WindTotemLevel * 0.06f);
+        public float FastHatchStartingEnergyBonus => Mathf.Min(20f, FastHatchLevel * 10f);
+        public float WindTotemAttackSpeedBonus => Mathf.Min(MaxWindTotemLevel * 0.05f, WindTotemLevel * 0.05f);
 
-        public int TrunkUpgradeCost => 40 + TreeTrunkLevel * 30;
-        public int FastHatchUpgradeCost => 45 + FastHatchLevel * 35;
-        public int BeehiveUpgradeCost => 50 + BeehiveLevel * 45;
-        public int ThornBarricadeUpgradeCost => 55 + ThornBarricadeLevel * 45;
-        public int AmberCrystalUpgradeCost => 70 + AmberCrystalLevel * 55;
-        public int WindTotemUpgradeCost => 65 + WindTotemLevel * 50;
+        public static int CalculateTreeUpgradeCost(int baseCost, int linearStep, int lateRamp, int currentLevel)
+        {
+            int cost = baseCost + currentLevel * linearStep;
+            if (currentLevel >= 4)
+            {
+                int lateTier = currentLevel - 3;
+                cost += lateTier * lateTier * lateRamp;
+            }
+            return cost;
+        }
+
+        public int TrunkUpgradeCost => CalculateTreeUpgradeCost(40, 30, 30, TreeTrunkLevel);
+        public int FastHatchUpgradeCost => CalculateTreeUpgradeCost(45, 35, 35, FastHatchLevel);
+        public int BeehiveUpgradeCost => CalculateTreeUpgradeCost(50, 45, 40, BeehiveLevel);
+        public int ThornBarricadeUpgradeCost => CalculateTreeUpgradeCost(55, 45, 40, ThornBarricadeLevel);
+        public int AmberCrystalUpgradeCost => CalculateTreeUpgradeCost(70, 55, 45, AmberCrystalLevel);
+        public int WindTotemUpgradeCost => CalculateTreeUpgradeCost(65, 50, 45, WindTotemLevel);
         public int NextEraCost => CanEvolveEra ? EraUpgradeCosts[EraIndex + 1] : 0;
         public int NextEraRequiredLevels => CanEvolveEra ? EraRequiredUpgradeTotal[EraIndex + 1] : 0;
 

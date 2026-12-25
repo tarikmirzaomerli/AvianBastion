@@ -449,8 +449,8 @@ namespace AvianBastion.Combat
 
         private float CalculateSpeedMultiplier(int stage)
         {
-            // Balanced 30-Stage Speed Scaling: +3.0% per stage, capped at 1.80x
-            return Mathf.Min(1.80f, 1f + Mathf.Max(0, stage - 1) * 0.030f);
+            // Balanced 30-Stage Speed Scaling: +3.0% per stage, capped at 1.48x so Stages 20-30 stay reactable
+            return Mathf.Min(1.48f, 1f + Mathf.Max(0, stage - 1) * 0.030f);
         }
 
         public static float GetStageBaseHpMultiplier(int stage)
