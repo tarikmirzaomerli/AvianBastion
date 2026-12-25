@@ -254,6 +254,7 @@ namespace AvianBastion.UI
 
             EnsureHatchButtonWired();
             EnsureEnergyUIRefs();
+            EnsureGameOverHubButtonLabel();
             HideGameOver();
             HidePauseModal();
         }
@@ -441,6 +442,7 @@ namespace AvianBastion.UI
 
             EnsureHatchButtonWired();
             EnsureEnergyUIRefs();
+            EnsureGameOverHubButtonLabel();
             HideGameOver();
             HidePauseModal();
             if (discoveryBannerRoot != null) discoveryBannerRoot.SetActive(false);
@@ -481,6 +483,8 @@ namespace AvianBastion.UI
             gameOverCanvasGroup.alpha = 1f;
             gameOverCanvasGroup.interactable = true;
             gameOverCanvasGroup.blocksRaycasts = true;
+
+            EnsureGameOverHubButtonLabel();
 
             if (gameOverSummaryText != null)
             {
@@ -670,7 +674,17 @@ namespace AvianBastion.UI
             Time.timeScale = 1f;
             Time.fixedDeltaTime = 0.02f;
             HideGameOver();
-            stageManager?.EnterMainHubToUpgrades();
+            stageManager?.EnterMainHub();
+        }
+
+        private void EnsureGameOverHubButtonLabel()
+        {
+            if (gameOverHubButton == null) return;
+            TextMeshProUGUI label = gameOverHubButton.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (label != null)
+            {
+                label.text = "ANA ÜS";
+            }
         }
 
         private void HandleRestartClicked()

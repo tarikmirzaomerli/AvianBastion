@@ -624,9 +624,21 @@ namespace AvianBastion.Grid
 
         public NestSlot FindClosestSlot(Vector3 worldPosition, float maxSnapDistance = -1f)
         {
-            float threshold = maxSnapDistance > 0f ? maxSnapDistance : _currentCellStep * 0.65f;
-            float bestDistSqr = threshold * threshold;
+            return FindClosestSlot(worldPosition, draggedBird: null, resolver: null, maxSnapDistance: maxSnapDistance);
+        }
+
+        public NestSlot FindClosestSlot(
+            Vector3 worldPosition,
+            BirdUnit draggedBird,
+            MergeResolver resolver,
+            float maxSnapDistance = -1f)
+        {
+            float threshold = maxSnapDistance > 0f ? maxSnapDistance : _currentCellStep * 0.78f;
+            float thresholdSqr = threshold * threshold;
+            float bestScore = float.MaxValue;
             NestSlot bestSlot = null;
+
+            const float MergePriorityDistanceFactor = 0.82f;
 
             for (int i = 0; i < slots.Count; i++)
             {
@@ -642,9 +654,24 @@ namespace AvianBastion.Grid
 
                 Vector2 diff = (Vector2)slot.transform.position - (Vector2)worldPosition;
                 float distSqr = diff.sqrMagnitude;
-                if (distSqr <= bestDistSqr)
+                if (distSqr > thresholdSqr)
                 {
-                    bestDistSqr = distSqr;
+                    continue;
+                }
+
+                float score = Mathf.Sqrt(distSqr);
+                if (draggedBird != null && resolver != null && draggedBird.CurrentSlot != slot)
+                {
+                    MergeType preview = resolver.EvaluateInteraction(draggedBird, slot, out _);
+                    if (preview == MergeType.LevelUp || preview == MergeType.HybridMix)
+                    {
+                        score *= MergePriorityDistanceFactor;
+                    }
+                }
+
+                if (score < bestScore)
+                {
+                    bestScore = score;
                     bestSlot = slot;
                 }
             }

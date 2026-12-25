@@ -23,7 +23,7 @@ namespace AvianBastion.Grid
         private const float DragScaleMultiplier = 1.15f;
         private const float BulletTimeScale = 0.1f;
         private const float DefaultFixedDeltaTime = 0.02f;
-        private const float TouchDragOffsetY = 0.50f;
+        private const float TouchDragOffsetY = 0.30f;
         private const int NoActivePointer = int.MinValue;
 
         [SerializeField] private BirdUnit birdUnit;
@@ -125,9 +125,9 @@ namespace AvianBastion.Grid
 
         private void FinishDrag()
         {
-            NestSlot targetSlot = _gridManager != null
-                ? _gridManager.FindClosestSlot(transform.position)
-                : null;
+            NestSlot targetSlot = (_hoveredSlot != null && _hoveredSlot.IsUnlocked && _hoveredSlot.gameObject.activeInHierarchy)
+                ? _hoveredSlot
+                : (_gridManager != null ? _gridManager.FindClosestSlot(transform.position, birdUnit, _mergeResolver) : null);
 
             CancelDragVisuals();
 
@@ -196,15 +196,31 @@ namespace AvianBastion.Grid
             float zDistance = Mathf.Abs(cam.transform.position.z);
             Vector3 screenPos = new Vector3(eventData.position.x, eventData.position.y, zDistance);
             Vector3 worldPos = cam.ScreenToWorldPoint(screenPos);
-            float touchOffsetY = eventData.pointerId >= 0 ? TouchDragOffsetY : 0f;
+            float touchOffsetY = IsTouchPointer(eventData) ? TouchDragOffsetY : 0f;
             transform.position = new Vector3(worldPos.x, worldPos.y + touchOffsetY, 0f);
+        }
+
+        private static bool IsTouchPointer(PointerEventData eventData)
+        {
+            if (eventData == null) return false;
+#if ENABLE_INPUT_SYSTEM
+            if (eventData is UnityEngine.InputSystem.UI.ExtendedPointerEventData ext)
+            {
+                return ext.pointerType == UnityEngine.InputSystem.UI.UIPointerType.Touch;
+            }
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            return Input.touchCount > 0;
+#else
+            return false;
+#endif
         }
 
         private void UpdateHoverHighlight()
         {
             if (_gridManager == null) return;
 
-            NestSlot candidate = _gridManager.FindClosestSlot(transform.position);
+            NestSlot candidate = _gridManager.FindClosestSlot(transform.position, birdUnit, _mergeResolver);
             if (_hoveredSlot != null && _hoveredSlot != candidate)
             {
                 // Restore passive drag highlight on previously hovered slot

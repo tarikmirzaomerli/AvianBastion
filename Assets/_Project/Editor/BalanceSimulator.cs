@@ -55,10 +55,18 @@ namespace AvianBastion.EditorTools
             public readonly HashSet<string> UnlockedBirds = new HashSet<string> { MetaProgressionManager.StarterBirdId };
 
             public int TotalUpgradeLevels => TreeTrunkLevel + FastHatchLevel + BeehiveLevel + ThornBarricadeLevel + AmberCrystalLevel + WindTotemLevel;
+            public int MaxPossibleUpgradeLevels =>
+                MetaProgressionManager.MaxTreeTrunkLevel
+                + MetaProgressionManager.MaxFastHatchLevel
+                + MetaProgressionManager.MaxBeehiveLevel
+                + MetaProgressionManager.MaxThornBarricadeLevel
+                + MetaProgressionManager.MaxAmberCrystalLevel
+                + MetaProgressionManager.MaxWindTotemLevel;
+            public bool AllUpgradesMaxed => TotalUpgradeLevels >= MaxPossibleUpgradeLevels;
             public int MaxTreeHp => 90 + TreeTrunkLevel * 25;
             public float HatchRegenBonus => FastHatchLevel * 0.08f;
             public float StartingEnergyBonus => FastHatchLevel * 10f;
-            public float WindTotemSpeedBonus => Mathf.Min(0.46f, WindTotemLevel * 0.05f);
+            public float WindTotemSpeedBonus => Mathf.Min(MetaProgressionManager.MaxWindTotemLevel * 0.06f, WindTotemLevel * 0.06f);
             public float EraDamageBonus => (EraIndex == 0 ? 0f : (EraIndex == 1 ? 0.12f : 0.24f)) + Mathf.Min(0.72f, TotalUpgradeLevels * 0.015f);
 
             public int TrunkCost => 40 + TreeTrunkLevel * 30;
@@ -418,8 +426,38 @@ namespace AvianBastion.EditorTools
             md.Append(progressionMarkdown);
             md.AppendLine();
 
+            // Per-squad wall & easy-stage diagnostics across all 15 squads x 30 stages
+            md.AppendLine("## 5. Kadro Bazlı Duvar (Wall) & Aşırı Kolay Bölüm Analizi (15 Kadro × 30 Bölüm)");
+            md.AppendLine();
+            md.AppendLine("| 2'li Kadro | Duvar Bölümleri (<%35 WR) | Kritik Zor (%35-%50 WR) | Aşırı Kolay (%100 WR, B4+) | En Düşük Bölüm |");
+            md.AppendLine("|---|---|---|---|---|");
+            for (int idx = 0; idx < sortedIndices.Length; idx++)
+            {
+                int sq = sortedIndices[idx];
+                List<string> wallStages = new List<string>();
+                List<string> hardStages = new List<string>();
+                List<string> trivialStages = new List<string>();
+                float minWr = 101f;
+                int minStage = 1;
+
+                for (int st = 1; st <= MaxStage; st++)
+                {
+                    float wr = 100f * results[st, sq].Wins / RunsPerStagePerSquad;
+                    if (wr < minWr) { minWr = wr; minStage = st; }
+                    if (wr < 35f) wallStages.Add($"B{st}(%{wr:F0})");
+                    else if (wr <= 50f) hardStages.Add($"B{st}(%{wr:F0})");
+                    if (st >= 4 && wr >= 99.9f) trivialStages.Add($"B{st}");
+                }
+
+                string wallStr = wallStages.Count > 0 ? string.Join(", ", wallStages) : "Yok";
+                string hardStr = hardStages.Count > 0 ? string.Join(", ", hardStages) : "Yok";
+                string trivStr = trivialStages.Count > 0 ? $"{trivialStages.Count} bölüm ({string.Join(",", trivialStages.Take(6))}{(trivialStages.Count > 6 ? "..." : "")})" : "Yok";
+                md.AppendLine($"| **{squads[sq].Label}** | {wallStr} | {hardStr} | {trivStr} | B{minStage} (%{minWr:F0}) |");
+            }
+            md.AppendLine();
+
             // Balance Findings & Anomalies
-            md.AppendLine("## 5. Tespit Edilen Denge Bulguları & Öneriler");
+            md.AppendLine("## 6. Tespit Edilen Denge Bulguları & Anomaliler");
             md.AppendLine();
             if (anomalies.Count == 0)
             {
@@ -432,7 +470,7 @@ namespace AvianBastion.EditorTools
                     md.AppendLine($"- {anomalies[i]}");
                 }
             }
-            md.AppendLine("- **Hava Direnci, Biriken Zehir & Solar Hibrit Sinerjisi:** Uçan düşmanlar %58 Hava Direnci (non-AntiAir %42 hasar) taşırken `Volt` uçanlara +%45 bonus + 2 hedefe %60 sekme uygular; `Venom` 4 kata kadar biriken gerçek DoT ile tankları eritir; Solar hibritleri (`Güneş Anka`, `Yıldız Şahini`, `Kutup Turnası`) artık ikincil element etkilerini (AoE / Zincir / Buz Alanı) ışın anında tetikler.");
+            md.AppendLine("- **Hava Direnci, Biriken Zehir & Solar Hibrit Sinerjisi:** Uçan düşmanlar %58 Hava Direnci (non-AntiAir %42 hasar) taşırken `Volt` uçanlara +%45 bonus + 2 hedefe %60 sekme uygular; `Venom` 4 kata kadar biriken gerçek DoT ile tankları eritir; Solar hibritleri (`Güneş Anka`, `Yıldız Şahini`, `Kutup Turnası`) ikincil element etkilerini ve `Zincirleme Şok` sekmelerini ışın anında tetikler.");
 
             File.WriteAllText(ReportPath, md.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
             AssetDatabase.Refresh();
@@ -452,6 +490,9 @@ namespace AvianBastion.EditorTools
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("| Bölüm | Deneme | Kazanılan Kehribar | Kalan Kehribar | Çağ | Açık Kuş | Gövde / Kuluçka / Kovan / Diken / Kristal / Totem |");
             sb.AppendLine("|---|---:|---:|---:|---:|---:|---|");
+
+            int firstAllMaxedStage = -1;
+            int firstAllBirdsStage = -1;
 
             for (int st = 1; st <= MaxStage; st++)
             {
@@ -478,11 +519,7 @@ namespace AvianBastion.EditorTools
                     }
                     else
                     {
-                        int full = StageManager.CalculateStageAmberReward(st);
-                        float waveRatio = Mathf.Clamp01((res.ReachedWave - 1f) / 5f);
-                        float killRatio = Mathf.Clamp01(res.Kills / 45f);
-                        float prog = Mathf.Clamp01(waveRatio * 0.65f + killRatio * 0.35f);
-                        int consolation = Mathf.Max(18, Mathf.RoundToInt(full * Mathf.Lerp(0.42f, 0.68f, prog)));
+                        int consolation = StageManager.CalculateDefeatAmberReward(st, res.ReachedWave);
                         meta.Amber += consolation;
                         meta.TotalAmberEarned += consolation;
                         earnedHere += consolation;
@@ -492,11 +529,19 @@ namespace AvianBastion.EditorTools
                     squad = PickBestAvailableSquadForStage(st, meta);
                 }
 
-                if (st == 1 || st == 3 || st == 5 || st == 8 || st == 10 || st == 15 || st == 20 || st == 25 || st == 30)
+                if (firstAllBirdsStage < 0 && meta.UnlockedBirds.Count >= 6) firstAllBirdsStage = st;
+                if (firstAllMaxedStage < 0 && meta.AllUpgradesMaxed && meta.UnlockedBirds.Count >= 6 && meta.EraIndex >= 2) firstAllMaxedStage = st;
+
+                if (st == 1 || st == 3 || st == 5 || st == 8 || st == 10 || st == 12 || st == 15 || st == 18 || st == 20 || st == 22 || st == 25 || st == 28 || st == 30)
                 {
-                    sb.AppendLine($"| **Bölüm {st}** | {attempts} | +{earnedHere} (Top. {meta.TotalAmberEarned}) | {meta.Amber} | Çağ {meta.EraIndex + 1} | {meta.UnlockedBirds.Count}/6 | {meta.TreeTrunkLevel} / {meta.FastHatchLevel} / {meta.BeehiveLevel} / {meta.ThornBarricadeLevel} / {meta.AmberCrystalLevel} / {meta.WindTotemLevel} |");
+                    string statusTag = (meta.AllUpgradesMaxed && meta.UnlockedBirds.Count >= 6 && meta.EraIndex >= 2) ? " **(MAKS)**" : "";
+                    sb.AppendLine($"| **Bölüm {st}** | {attempts} | +{earnedHere} (Top. {meta.TotalAmberEarned}) | {meta.Amber}{statusTag} | Çağ {meta.EraIndex + 1} | {meta.UnlockedBirds.Count}/6 | {meta.TreeTrunkLevel}/6 • {meta.FastHatchLevel}/5 • {meta.BeehiveLevel}/6 • {meta.ThornBarricadeLevel}/5 • {meta.AmberCrystalLevel}/6 • {meta.WindTotemLevel}/5 |");
                 }
             }
+
+            sb.AppendLine();
+            sb.AppendLine($"- **Tüm 6 Kuşun Açıldığı Bölüm:** {(firstAllBirdsStage > 0 ? $"Bölüm {firstAllBirdsStage}" : "Açılmadı")}");
+            sb.AppendLine($"- **Tüm Üs & Çağ & Kuşların MAKS Tavanına Ulaştığı Bölüm:** {(firstAllMaxedStage > 0 ? $"Bölüm {firstAllMaxedStage}" : "Ulaşılmadı")} (Toplam Ağaç Sv. {meta.TotalUpgradeLevels}/{meta.MaxPossibleUpgradeLevels}, B30 Sonu Biriken Fazla Kehribar: **{meta.Amber}**)");
 
             markdownTable = sb.ToString();
             return snapshots;
@@ -563,13 +608,12 @@ namespace AvianBastion.EditorTools
                     }
                 }
 
-                int cap = Mathf.Clamp(2 + currentStage / 3, 2, 10);
-                Consider(0, meta.WindCost, meta.WindTotemLevel, cap);
-                Consider(1, meta.BeehiveCost, meta.BeehiveLevel, cap);
-                Consider(2, meta.CrystalCost, meta.AmberCrystalLevel, cap);
-                Consider(3, meta.ThornCost, meta.ThornBarricadeLevel, Mathf.Min(5, cap));
-                Consider(4, meta.FastHatchCost, meta.FastHatchLevel, cap);
-                Consider(5, meta.TrunkCost, meta.TreeTrunkLevel, cap);
+                Consider(0, meta.WindCost, meta.WindTotemLevel, MetaProgressionManager.MaxWindTotemLevel);
+                Consider(1, meta.BeehiveCost, meta.BeehiveLevel, MetaProgressionManager.MaxBeehiveLevel);
+                Consider(2, meta.CrystalCost, meta.AmberCrystalLevel, MetaProgressionManager.MaxAmberCrystalLevel);
+                Consider(3, meta.ThornCost, meta.ThornBarricadeLevel, MetaProgressionManager.MaxThornBarricadeLevel);
+                Consider(4, meta.FastHatchCost, meta.FastHatchLevel, MetaProgressionManager.MaxFastHatchLevel);
+                Consider(5, meta.TrunkCost, meta.TreeTrunkLevel, MetaProgressionManager.MaxTreeTrunkLevel);
 
                 switch (bestChoice)
                 {
@@ -709,6 +753,72 @@ namespace AvianBastion.EditorTools
             int kills = 0;
             float elapsed = 0f;
             float aiActionTimer = 0.35f;
+            string lastHatchedBirdId = null;
+            int consecutiveSameBirdCount = 0;
+
+            BirdDataSO PickHatchBirdWithAntiStreak()
+            {
+                BirdDataSO chosen;
+                if (squadPool.Count <= 1 || string.IsNullOrEmpty(lastHatchedBirdId))
+                {
+                    chosen = squadPool[rng.Next(0, squadPool.Count)];
+                }
+                else if (consecutiveSameBirdCount >= 3)
+                {
+                    List<BirdDataSO> alts = new List<BirdDataSO>(squadPool.Count);
+                    for (int idx = 0; idx < squadPool.Count; idx++)
+                    {
+                        if (squadPool[idx] != null && !string.Equals(squadPool[idx].BirdId, lastHatchedBirdId, StringComparison.OrdinalIgnoreCase))
+                        {
+                            alts.Add(squadPool[idx]);
+                        }
+                    }
+                    chosen = alts.Count > 0 ? alts[rng.Next(0, alts.Count)] : squadPool[rng.Next(0, squadPool.Count)];
+                }
+                else if (consecutiveSameBirdCount == 2)
+                {
+                    const float sameWeight = 0.35f;
+                    const float otherWeight = 1.0f;
+                    float totalWeight = 0f;
+                    for (int idx = 0; idx < squadPool.Count; idx++)
+                    {
+                        bool isSame = squadPool[idx] != null && string.Equals(squadPool[idx].BirdId, lastHatchedBirdId, StringComparison.OrdinalIgnoreCase);
+                        totalWeight += isSame ? sameWeight : otherWeight;
+                    }
+                    double roll = rng.NextDouble() * totalWeight;
+                    float accum = 0f;
+                    chosen = squadPool[squadPool.Count - 1];
+                    for (int idx = 0; idx < squadPool.Count; idx++)
+                    {
+                        bool isSame = squadPool[idx] != null && string.Equals(squadPool[idx].BirdId, lastHatchedBirdId, StringComparison.OrdinalIgnoreCase);
+                        accum += isSame ? sameWeight : otherWeight;
+                        if (roll <= accum)
+                        {
+                            chosen = squadPool[idx];
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    chosen = squadPool[rng.Next(0, squadPool.Count)];
+                }
+
+                if (chosen != null)
+                {
+                    if (string.Equals(chosen.BirdId, lastHatchedBirdId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        consecutiveSameBirdCount++;
+                    }
+                    else
+                    {
+                        lastHatchedBirdId = chosen.BirdId;
+                        consecutiveSameBirdCount = 1;
+                    }
+                }
+
+                return chosen;
+            }
 
             void GrantXp(int rawXp)
             {
@@ -722,7 +832,9 @@ namespace AvianBastion.EditorTools
                     // Pick best roguelite upgrade card (realistic tactical player choice)
                     if (treeHp < maxTreeHp * 0.58f && rng.NextDouble() < 0.45)
                     {
-                        treeHp = Mathf.Min(maxTreeHp, treeHp + Mathf.RoundToInt(maxTreeHp * 0.35f));
+                        int bonusHp = Mathf.Max(1, Mathf.RoundToInt(maxTreeHp * 0.35f));
+                        maxTreeHp += bonusHp;
+                        treeHp += bonusHp;
                         regenMult *= 1.20f;
                     }
                     else
@@ -914,7 +1026,7 @@ namespace AvianBastion.EditorTools
                     while (energy >= hatchCost && birds.Count < maxSlots)
                     {
                         energy -= hatchCost;
-                        BirdDataSO picked = squadPool[rng.Next(0, squadPool.Count)];
+                        BirdDataSO picked = PickHatchBirdWithAntiStreak();
                         int targetCol = PickWeakestColumn(birds, activeCols, enemies);
                         birds.Add(new SimBird
                         {
@@ -931,7 +1043,7 @@ namespace AvianBastion.EditorTools
                     if (didMerge && energy >= hatchCost && birds.Count < maxSlots)
                     {
                         energy -= hatchCost;
-                        BirdDataSO picked = squadPool[rng.Next(0, squadPool.Count)];
+                        BirdDataSO picked = PickHatchBirdWithAntiStreak();
                         birds.Add(new SimBird { Data = picked, Level = 1, Row = 0, Col = PickWeakestColumn(birds, activeCols, enemies), FireCooldown = 0.25f });
                     }
 
@@ -1146,6 +1258,7 @@ namespace AvianBastion.EditorTools
 
                     bool multi = multishotChance > 0f && rng.NextDouble() < multishotChance;
                     bool kb = knockbackRank > 0 && (b.ShotCounter % 4 == 0);
+                    float kbDist = 0.55f + Mathf.Max(0, knockbackRank - 1) * 0.15f;
 
                     // Solar Beam: hits entire lane + triggers secondary Hybrid effects (FrostPatch / AoE / Chain!)
                     if (b.Data.Element == BirdElement.Solar || (b.Data.AttackTags & BirdAttackTag.SolarBeamCrit) != 0)
@@ -1160,7 +1273,11 @@ namespace AvianBastion.EditorTools
                             {
                                 if (frontHit == null || e.Y < frontHit.Y) frontHit = e;
                                 DamageEnemy(e, beamDmg, b.Data.Element, b.Data.AttackTags);
-                                if (kb && e.Alive) e.Y = Mathf.Min(SpawnY, e.Y + (e.Data.IsBoss ? 0.20f : 0.55f));
+                                if (kb && e.Alive)
+                                {
+                                    float push = (e.Data.IsBoss ? kbDist * 0.36f : kbDist) * (e.IsFlying ? EnemyBase.FlyingKnockbackMultiplier : 1f);
+                                    e.Y = Mathf.Min(SpawnY, e.Y + push);
+                                }
                             }
                         }
 
@@ -1203,6 +1320,20 @@ namespace AvianBastion.EditorTools
                                     }
                                 }
                             }
+                            else if (extraBounces > 0)
+                            {
+                                float chainDmg = beamDmg * 0.50f;
+                                int chained = 0;
+                                for (int eIdx = 0; eIdx < enemies.Count && chained < extraBounces; eIdx++)
+                                {
+                                    SimEnemy other = enemies[eIdx];
+                                    if (other.Alive && other.Lane != b.Col && other.Y >= anchorY - 0.15f && Mathf.Abs(other.Y - anchorY) <= 2.35f && Mathf.Abs(other.Lane - b.Col) <= 2)
+                                    {
+                                        DamageEnemy(other, chainDmg, BirdElement.Lightning, b.Data.AttackTags);
+                                        chained++;
+                                    }
+                                }
+                            }
                         }
                         continue;
                     }
@@ -1227,7 +1358,11 @@ namespace AvianBastion.EditorTools
                         float impactY = primary.Y;
                         int impactLane = primary.Lane;
                         DamageEnemy(primary, baseDmg, b.Data.Element, b.Data.AttackTags);
-                        if (kb && primary.Alive) primary.Y = Mathf.Min(SpawnY, primary.Y + (primary.Data.IsBoss ? 0.20f : 0.55f));
+                        if (kb && primary.Alive)
+                        {
+                            float push = (primary.Data.IsBoss ? kbDist * 0.36f : kbDist) * (primary.IsFlying ? EnemyBase.FlyingKnockbackMultiplier : 1f);
+                            primary.Y = Mathf.Min(SpawnY, primary.Y + push);
+                        }
 
                         // PiercingSlow hits 2nd enemy behind primary in same lane
                         if ((b.Data.AttackTags & BirdAttackTag.PiercingSlow) != 0)

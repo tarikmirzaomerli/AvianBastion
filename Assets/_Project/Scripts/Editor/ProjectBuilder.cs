@@ -1621,7 +1621,7 @@ namespace AvianBastion.EditorTools
             restartRect.offsetMin = Vector2.zero;
             restartRect.offsetMax = Vector2.zero;
 
-            Button gameOverHubButton = CreateDoodleButton("GameOverHubButton", gameOverCard.transform, uiArt.WoodButton, font, "AĞACI GELİŞTİR (ANA ÜS)", 30f, InkBrown, out TextMeshProUGUI goHubLbl);
+            Button gameOverHubButton = CreateDoodleButton("GameOverHubButton", gameOverCard.transform, uiArt.WoodButton, font, "ANA ÜS", 32f, InkBrown, out TextMeshProUGUI goHubLbl);
             goHubLbl.enableAutoSizing = true;
             goHubLbl.fontSizeMin = 20f;
             goHubLbl.fontSizeMax = 30f;
