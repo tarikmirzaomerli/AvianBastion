@@ -52,6 +52,7 @@ namespace AvianBastion.Grid
         private SpriteRenderer _contactShadowRenderer;
         private static Sprite _sharedStarSprite;
         private static Sprite _sharedIceBlockSprite;
+        private static Sprite _sharedLevelPillSprite;
 
         // 6-frame procedural animation state (Idle loop, Attack anticipation/lunge/recoil, Merge spin+glow)
         private const float AttackAnimDuration = 0.24f;
@@ -76,6 +77,7 @@ namespace AvianBastion.Grid
         {
             _sharedStarSprite = null;
             _sharedIceBlockSprite = null;
+            _sharedLevelPillSprite = null;
         }
 
         public void ConfigureVisualReferences(
@@ -291,11 +293,12 @@ namespace AvianBastion.Grid
                 finalPose = ProceduralAnimationController.EvaluateOneShot(AnimClip6Id.BirdMerge, progress, out _);
             }
 
+            float levelVisualScale = GetLevelVisualScaleMultiplier();
             iconRenderer.transform.localPosition = _iconBaseLocalPos + finalPose.PositionOffset;
             iconRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, _isDragging ? 0f : finalPose.RotationZ);
             iconRenderer.transform.localScale = new Vector3(
-                _iconBaseLocalScale.x * finalPose.ScaleMultiplier.x,
-                _iconBaseLocalScale.y * finalPose.ScaleMultiplier.y,
+                _iconBaseLocalScale.x * levelVisualScale * finalPose.ScaleMultiplier.x,
+                _iconBaseLocalScale.y * levelVisualScale * finalPose.ScaleMultiplier.y,
                 _iconBaseLocalScale.z);
 
             // Subtle golden glow flash during 6-frame Merge spin leap
@@ -763,6 +766,52 @@ namespace AvianBastion.Grid
             SetSortingOrder(DefaultBaseSortingOrder);
         }
 
+        private float GetLevelVisualScaleMultiplier()
+        {
+            // Gradual visual growth by level without overflowing slot bounds:
+            // Lv.1: 1.00x, Lv.2: 1.05x, Lv.3: 1.10x, Lv.4: 1.15x, Lv.5: 1.20x
+            return 1f + Mathf.Clamp(_level - 1, 0, 4) * 0.05f;
+        }
+
+        private void GetLevelBadgeStyle(out string badgeLabel, out Color pillBgColor, out Color borderColor, out Color textColor)
+        {
+            if (_level >= 5)
+            {
+                badgeLabel = "MAX ★";
+                pillBgColor = new Color32(0x7A, 0x1E, 0x12, 248); // Deep crimson-bronze
+                borderColor = new Color32(0xFF, 0xD2, 0x3F, 255); // Bright gold rim
+                textColor = new Color32(0xFF, 0xE6, 0x52, 255);   // Bright gold
+            }
+            else if (_level == 4)
+            {
+                badgeLabel = "Lv.4 ★★★";
+                pillBgColor = new Color32(0x4A, 0x1C, 0x6B, 246); // Deep purple
+                borderColor = new Color32(0xEB, 0xB0, 0xFF, 255); // Lilac-gold rim
+                textColor = new Color32(0xF8, 0xD2, 0xFF, 255);   // Bright lilac-gold
+            }
+            else if (_level == 3)
+            {
+                badgeLabel = "Lv.3 ★★";
+                pillBgColor = new Color32(0x12, 0x3B, 0x6E, 246); // Deep sapphire blue
+                borderColor = new Color32(0x66, 0xD4, 0xFF, 255); // Crisp ice-blue rim
+                textColor = new Color32(0x8A, 0xEA, 0xFF, 255);   // Bright ice blue
+            }
+            else if (_level == 2)
+            {
+                badgeLabel = "Lv.2 ★";
+                pillBgColor = new Color32(0x14, 0x4A, 0x24, 246); // Deep emerald green
+                borderColor = new Color32(0x62, 0xEA, 0x82, 255); // Crisp emerald rim
+                textColor = new Color32(0x8A, 0xFF, 0xA4, 255);   // Bright light green
+            }
+            else
+            {
+                badgeLabel = "Lv.1";
+                pillBgColor = new Color32(0x24, 0x1A, 0x14, 242); // Dark wood / charcoal
+                borderColor = new Color32(0xC8, 0xB2, 0x98, 245); // Warm parchment rim
+                textColor = new Color32(0xFF, 0xFF, 0xFF, 255);   // Crisp white
+            }
+        }
+
         public void RefreshVisuals()
         {
             if (_data == null)
@@ -776,20 +825,40 @@ namespace AvianBastion.Grid
             {
                 iconRenderer.sprite = _data.Sprite;
                 iconRenderer.color = StageManager.ActiveBiomeCharacterTint;
+                if (_capturedIconBase)
+                {
+                    float levelScale = GetLevelVisualScaleMultiplier();
+                    iconRenderer.transform.localScale = new Vector3(
+                        _iconBaseLocalScale.x * levelScale,
+                        _iconBaseLocalScale.y * levelScale,
+                        _iconBaseLocalScale.z);
+                }
             }
 
             if (levelText != null)
             {
+                GetLevelBadgeStyle(out string badgeLabel, out Color pillBgColor, out Color borderColor, out Color textColor);
+
                 levelText.gameObject.SetActive(true);
-                levelText.text = $"Lv.{_level}";
+                levelText.text = badgeLabel;
+                levelText.fontStyle = FontStyles.Bold;
                 levelText.alignment = TextAlignmentOptions.Center;
+                levelText.textWrappingMode = TextWrappingModes.NoWrap;
                 levelText.overflowMode = TextOverflowModes.Overflow;
-                levelText.color = _level >= 2
-                    ? new Color(1.00f, 0.91f, 0.36f, 1f)
-                    : new Color(1.00f, 0.98f, 0.90f, 1f);
-                levelText.outlineWidth = 0.28f;
-                levelText.outlineColor = new Color32(18, 10, 6, 255);
-                EnsureLevelBadgePill();
+                levelText.enableAutoSizing = true;
+                levelText.fontSizeMin = 20f;
+                levelText.fontSizeMax = 29f;
+                levelText.color = textColor;
+                levelText.outlineWidth = 0.34f;
+                levelText.outlineColor = new Color32(14, 8, 4, 255);
+
+                RectTransform textRect = levelText.rectTransform;
+                textRect.anchorMin = new Vector2(0.05f, -0.04f);
+                textRect.anchorMax = new Vector2(0.95f, 0.30f);
+                textRect.offsetMin = Vector2.zero;
+                textRect.offsetMax = Vector2.zero;
+
+                EnsureLevelBadgePill(pillBgColor, borderColor);
             }
 
             if (nameText != null)
@@ -799,25 +868,87 @@ namespace AvianBastion.Grid
             }
         }
 
-        private void EnsureLevelBadgePill()
+        private void EnsureLevelBadgePill(Color bgColor, Color borderColor)
         {
             if (levelText == null || labelCanvas == null) return;
+
             Transform existing = labelCanvas.transform.Find("LevelPillBackdrop");
-            if (existing != null) return;
+            GameObject pillObj;
+            Image pillImg;
 
-            GameObject pillObj = new GameObject("LevelPillBackdrop");
-            pillObj.transform.SetParent(labelCanvas.transform, false);
-            pillObj.transform.SetAsFirstSibling();
+            if (existing != null)
+            {
+                pillObj = existing.gameObject;
+                pillImg = pillObj.GetComponent<Image>();
+                if (pillImg == null)
+                {
+                    pillImg = pillObj.AddComponent<Image>();
+                }
+            }
+            else
+            {
+                pillObj = new GameObject("LevelPillBackdrop");
+                pillObj.transform.SetParent(labelCanvas.transform, false);
+                pillObj.transform.SetAsFirstSibling();
+                pillImg = pillObj.AddComponent<Image>();
+            }
 
-            Image pillImg = pillObj.AddComponent<Image>();
-            pillImg.color = new Color(0.08f, 0.05f, 0.03f, 0.84f);
+            pillImg.sprite = GetOrCreateLevelPillSprite();
+            pillImg.type = Image.Type.Sliced;
+            pillImg.color = bgColor;
             pillImg.raycastTarget = false;
 
             RectTransform pillRect = pillImg.rectTransform;
-            pillRect.anchorMin = new Vector2(0.18f, 0.00f);
-            pillRect.anchorMax = new Vector2(0.82f, 0.27f);
+            pillRect.anchorMin = new Vector2(0.03f, -0.04f);
+            pillRect.anchorMax = new Vector2(0.97f, 0.30f);
             pillRect.offsetMin = Vector2.zero;
             pillRect.offsetMax = Vector2.zero;
+
+            Outline borderOutline = pillObj.GetComponent<Outline>();
+            if (borderOutline == null)
+            {
+                borderOutline = pillObj.AddComponent<Outline>();
+            }
+
+            borderOutline.effectColor = borderColor;
+            borderOutline.effectDistance = new Vector2(2.6f, -2.6f);
+            borderOutline.useGraphicAlpha = true;
+        }
+
+        private static Sprite GetOrCreateLevelPillSprite()
+        {
+            if (_sharedLevelPillSprite != null) return _sharedLevelPillSprite;
+
+            const int w = 64;
+            const int h = 32;
+            const float radius = 12f;
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            Color32[] px = new Color32[w * h];
+
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float dx = Mathf.Max(0f, Mathf.Abs((x + 0.5f) - w * 0.5f) - (w * 0.5f - radius));
+                    float dy = Mathf.Max(0f, Mathf.Abs((y + 0.5f) - h * 0.5f) - (h * 0.5f - radius));
+                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                    float alpha = Mathf.Clamp01((radius - dist) * 1.5f);
+                    px[y * w + x] = new Color(1f, 1f, 1f, alpha);
+                }
+            }
+
+            tex.SetPixels32(px);
+            tex.Apply();
+            _sharedLevelPillSprite = Sprite.Create(
+                tex,
+                new Rect(0, 0, w, h),
+                new Vector2(0.5f, 0.5f),
+                64f,
+                0,
+                SpriteMeshType.FullRect,
+                new Vector4(14f, 10f, 14f, 10f));
+            return _sharedLevelPillSprite;
         }
 
         public void PlayPopAnimation(float peakMultiplier = 1.2f)

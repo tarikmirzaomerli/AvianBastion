@@ -228,6 +228,8 @@ namespace AvianBastion.Core
             {
                 mainHubUI.Show();
             }
+
+            TutorialManager.EnsureExists().NotifyMainHubEntered();
         }
 
         public void EnterMainHubToUpgrades()
@@ -323,6 +325,8 @@ namespace AvianBastion.Core
             {
                 waveManager.BeginStage(_activeStageNumber);
             }
+
+            TutorialManager.EnsureExists().NotifyStageStarted(_activeStageNumber);
         }
 
         public void RetryCurrentStage()

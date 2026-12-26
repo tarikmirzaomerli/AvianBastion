@@ -130,6 +130,19 @@ namespace AvianBastion.UI
         private Button _languageToggleButton;
         private TextMeshProUGUI _languageToggleLabel;
 
+        public Button OpenAviaryButton => openAviaryButton;
+        public Button OpenUpgradesButton => openUpgradesButton;
+        public Button OpenSquadSelectButton => openSquadSelectButton;
+        public bool IsHomeViewActive =>
+            panelRoot != null
+            && panelRoot.activeInHierarchy
+            && homeViewRoot != null
+            && homeViewRoot.activeInHierarchy;
+
+        public event Action OnAviaryOpened;
+        public event Action OnUpgradesOpened;
+        public event Action OnSquadOpened;
+
         public void ConfigureReferences(
             StageManager stageMgr,
             MetaProgressionManager metaMgr,
@@ -403,6 +416,7 @@ namespace AvianBastion.UI
             if (campaignMapViewRoot != null) campaignMapViewRoot.SetActive(false);
             if (upgradeViewRoot != null) upgradeViewRoot.SetActive(false);
             RefreshSquadSelection();
+            OnSquadOpened?.Invoke();
         }
 
         private void ShowAviaryView()
@@ -413,6 +427,7 @@ namespace AvianBastion.UI
             if (campaignMapViewRoot != null) campaignMapViewRoot.SetActive(false);
             if (upgradeViewRoot != null) upgradeViewRoot.SetActive(false);
             RefreshAviary();
+            OnAviaryOpened?.Invoke();
         }
 
         private void ShowCampaignMapView()
@@ -433,6 +448,7 @@ namespace AvianBastion.UI
             if (campaignMapViewRoot != null) campaignMapViewRoot.SetActive(false);
             if (upgradeViewRoot != null) upgradeViewRoot.SetActive(true);
             RefreshUpgradeRows();
+            OnUpgradesOpened?.Invoke();
         }
 
         private void BindButtons()

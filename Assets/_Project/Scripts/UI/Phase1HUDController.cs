@@ -88,6 +88,11 @@ namespace AvianBastion.UI
         private Button _pauseLanguageButton;
         private TextMeshProUGUI _pauseLanguageLabel;
 
+        public Button HatchButton => hatchButton;
+        public bool IsAnyModalOpen =>
+            (pausePanelRoot != null && pausePanelRoot.activeInHierarchy)
+            || (gameOverPanelRoot != null && gameOverPanelRoot.activeInHierarchy);
+
         public void ConfigureReferences(
             StageManager stageMgr,
             GridManager manager,
