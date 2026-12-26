@@ -20,7 +20,7 @@
       <div id="loading-percent">0%</div>
     </div>
 
-    <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+    <script src="Build/{{{ LOADER_FILENAME }}}?v={{{ PRODUCT_VERSION }}}"></script>
     <script>
       const canvas = document.querySelector("#unity-canvas");
       const overlay = document.querySelector("#loading-overlay");
@@ -39,11 +39,11 @@
         primaryDataUrls: {{{ JSON.stringify(PRIMARY_DATA_FILES) }}},
         secondaryDataUrls: {{{ JSON.stringify(SECONDARY_DATA_FILES) }}},
 #else
-        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+        dataUrl: "Build/{{{ DATA_FILENAME }}}?v={{{ PRODUCT_VERSION }}}",
 #endif
-        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}?v={{{ PRODUCT_VERSION }}}",
 #if USE_WASM
-        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+        codeUrl: "Build/{{{ CODE_FILENAME }}}?v={{{ PRODUCT_VERSION }}}",
 #endif
 #if SYMBOLS_FILENAME
         symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",

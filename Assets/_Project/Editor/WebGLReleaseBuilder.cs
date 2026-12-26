@@ -11,12 +11,11 @@ namespace AvianBastion.EditorTools
     /// <summary>
     /// Clean WebGL release builder & itch.io zip packager.
     /// Outputs to Builds/WebGL and zips root files (index.html, Build/, TemplateData/)
-    /// into Builds/AvianBastion_WebGL_v1.0.zip.
+    /// into Builds/AvianBastion_WebGL_v{PlayerSettings.bundleVersion}.zip.
     /// </summary>
     public static class WebGLReleaseBuilder
     {
         private const string BuildOutputDir = "Builds/WebGL";
-        private const string ZipOutputPath = "Builds/AvianBastion_WebGL_v1.0.zip";
         private const string MainScenePath = "Assets/_Project/Scenes/Phase1_Prototype.unity";
 
         [MenuItem("AvianBastion/Build WebGL Release (itch.io)")]
@@ -63,14 +62,17 @@ namespace AvianBastion.EditorTools
                 throw new Exception($"[WebGLReleaseBuilder] WebGL build failed: {report.summary.result} ({report.summary.totalErrors} errors)");
             }
 
-            if (File.Exists(ZipOutputPath))
+            string version = string.IsNullOrWhiteSpace(PlayerSettings.bundleVersion) ? "1.0" : PlayerSettings.bundleVersion.Trim();
+            string zipOutputPath = $"Builds/AvianBastion_WebGL_v{version}.zip";
+
+            if (File.Exists(zipOutputPath))
             {
-                File.Delete(ZipOutputPath);
+                File.Delete(zipOutputPath);
             }
 
             // Zip contents directly at root (index.html, Build/, TemplateData/) with no extra wrapper folder
-            ZipFile.CreateFromDirectory(BuildOutputDir, ZipOutputPath, System.IO.Compression.CompressionLevel.Optimal, includeBaseDirectory: false);
-            Debug.Log($"[WebGLReleaseBuilder] WebGL build & zip complete: {ZipOutputPath} ({new FileInfo(ZipOutputPath).Length / (1024f * 1024f):F2} MB)");
+            ZipFile.CreateFromDirectory(BuildOutputDir, zipOutputPath, System.IO.Compression.CompressionLevel.Optimal, includeBaseDirectory: false);
+            Debug.Log($"[WebGLReleaseBuilder] WebGL build & zip complete: {zipOutputPath} ({new FileInfo(zipOutputPath).Length / (1024f * 1024f):F2} MB)");
         }
     }
 }
