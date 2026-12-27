@@ -67,8 +67,8 @@ namespace AvianBastion.UI
         private float _animTime;
         private bool _subscribedToHub;
 
-        public static bool IsCombatTutorialCompleted => PlayerPrefs.GetInt(CombatTutorialPrefsKey, 0) == 1;
-        public static bool IsHubTutorialCompleted => PlayerPrefs.GetInt(HubTutorialPrefsKey, 0) == 1;
+        public static bool IsCombatTutorialCompleted => PersistentStorage.GetInt(CombatTutorialPrefsKey, 0) == 1;
+        public static bool IsHubTutorialCompleted => PersistentStorage.GetInt(HubTutorialPrefsKey, 0) == 1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -523,14 +523,12 @@ namespace AvianBastion.UI
 
         private void MarkCombatCompleted()
         {
-            PlayerPrefs.SetInt(CombatTutorialPrefsKey, 1);
-            PlayerPrefs.Save();
+            PersistentStorage.SetInt(CombatTutorialPrefsKey, 1);
         }
 
         private void MarkHubCompleted()
         {
-            PlayerPrefs.SetInt(HubTutorialPrefsKey, 1);
-            PlayerPrefs.Save();
+            PersistentStorage.SetInt(HubTutorialPrefsKey, 1);
         }
 
         private bool IsAnyBirdBeingDragged()

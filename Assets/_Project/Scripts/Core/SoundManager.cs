@@ -12,7 +12,7 @@ namespace AvianBastion.Core
     /// </summary>
     public class SoundManager : MonoBehaviour
     {
-        private const string MutePrefsKey = "AvianBastion_AudioMuted_v1";
+        internal const string MutePrefsKey = "AvianBastion_AudioMuted_v1";
         private const int PriorityPoolSize = 4;
         private const int CombatPoolSize = 4;
         private const float DefaultBgmVolume = 0.15f;
@@ -163,7 +163,7 @@ namespace AvianBastion.Core
             Instance = this;
             bgmVolume = DefaultBgmVolume;
             sfxMasterVolume = DefaultSfxMasterVolume;
-            _isMuted = PlayerPrefs.GetInt(MutePrefsKey, 0) == 1;
+            _isMuted = PersistentStorage.GetInt(MutePrefsKey, 0) == 1;
             InitializeAudioSources();
         }
 
@@ -224,8 +224,7 @@ namespace AvianBastion.Core
             if (_isMuted == muted) return;
 
             _isMuted = muted;
-            PlayerPrefs.SetInt(MutePrefsKey, _isMuted ? 1 : 0);
-            PlayerPrefs.Save();
+            PersistentStorage.SetInt(MutePrefsKey, _isMuted ? 1 : 0);
 
             ApplyMuteToSources();
             if (!_isMuted)

@@ -10,7 +10,7 @@ namespace AvianBastion.Core
     /// </summary>
     public static class SpeciesDiscoveryBook
     {
-        private const string PlayerPrefsKey = "AvianBastion_DiscoveryBook_v1";
+        internal const string PlayerPrefsKey = "AvianBastion_DiscoveryBook_v1";
 
         [Serializable]
         private class DiscoverySaveData
@@ -81,8 +81,7 @@ namespace AvianBastion.Core
         {
             EnsureLoaded();
             _discoveredIds.Clear();
-            PlayerPrefs.DeleteKey(PlayerPrefsKey);
-            PlayerPrefs.Save();
+            PersistentStorage.DeleteKey(PlayerPrefsKey);
         }
 
         private static void EnsureLoaded()
@@ -94,7 +93,7 @@ namespace AvianBastion.Core
 
             _discoveredIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            string rawJson = PlayerPrefs.GetString(PlayerPrefsKey, string.Empty);
+            string rawJson = PersistentStorage.GetString(PlayerPrefsKey, string.Empty);
             if (!string.IsNullOrEmpty(rawJson))
             {
                 try
@@ -128,8 +127,7 @@ namespace AvianBastion.Core
             };
 
             string json = JsonUtility.ToJson(data);
-            PlayerPrefs.SetString(PlayerPrefsKey, json);
-            PlayerPrefs.Save();
+            PersistentStorage.SetString(PlayerPrefsKey, json);
         }
     }
 }

@@ -18,7 +18,7 @@ namespace AvianBastion.Core
     /// </summary>
     public static class LocalizationManager
     {
-        private const string LanguagePrefsKey = "AvianBastion_Language_v1";
+        internal const string LanguagePrefsKey = "AvianBastion_Language_v1";
 
         private static bool _initialized;
         private static GameLanguage _currentLanguage = GameLanguage.English;
@@ -50,9 +50,9 @@ namespace AvianBastion.Core
             if (_initialized) return;
             _initialized = true;
 
-            if (PlayerPrefs.HasKey(LanguagePrefsKey))
+            if (PersistentStorage.HasKey(LanguagePrefsKey))
             {
-                int saved = PlayerPrefs.GetInt(LanguagePrefsKey, (int)GameLanguage.English);
+                int saved = PersistentStorage.GetInt(LanguagePrefsKey, (int)GameLanguage.English);
                 _currentLanguage = saved == (int)GameLanguage.Turkish
                     ? GameLanguage.Turkish
                     : GameLanguage.English;
@@ -71,8 +71,7 @@ namespace AvianBastion.Core
             if (_currentLanguage == language) return;
 
             _currentLanguage = language;
-            PlayerPrefs.SetInt(LanguagePrefsKey, (int)_currentLanguage);
-            PlayerPrefs.Save();
+            PersistentStorage.SetInt(LanguagePrefsKey, (int)_currentLanguage);
             OnLanguageChanged?.Invoke(_currentLanguage);
         }
 

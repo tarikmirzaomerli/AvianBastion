@@ -522,6 +522,12 @@ namespace AvianBastion.Core
 
         public void ResetAllMetaProgress()
         {
+            PersistentStorage.DeleteKey(SaveKey);
+            PersistentStorage.DeleteKey(SpeciesDiscoveryBook.PlayerPrefsKey);
+            PersistentStorage.DeleteKey(LocalizationManager.LanguagePrefsKey);
+            PersistentStorage.DeleteKey(SoundManager.MutePrefsKey);
+            PersistentStorage.DeleteKey("AvianBastion_TutCombat_v1");
+            PersistentStorage.DeleteKey("AvianBastion_TutHub_v1");
             PlayerPrefs.DeleteAll();
             PlayerPrefs.Save();
             SpeciesDiscoveryBook.ResetAll();
@@ -536,7 +542,7 @@ namespace AvianBastion.Core
                 return _data;
             }
 
-            string json = PlayerPrefs.GetString(SaveKey, string.Empty);
+            string json = PersistentStorage.GetStringWithSource(SaveKey, string.Empty, out string loadSource);
             if (!string.IsNullOrEmpty(json))
             {
                 try
@@ -552,6 +558,7 @@ namespace AvianBastion.Core
             if (_data == null)
             {
                 _data = new MetaSaveData();
+                loadSource = "default";
             }
 
             _data.currentStage = Mathf.Max(1, _data.currentStage);
@@ -578,6 +585,7 @@ namespace AvianBastion.Core
             }
 
             SanitizeSelectedSquad(_data);
+            Debug.Log($"[PersistentStorage] Loaded stage={_data.currentStage} amber={_data.amber} source={loadSource}");
             return _data;
         }
 
@@ -637,8 +645,7 @@ namespace AvianBastion.Core
         private void SaveAndNotify()
         {
             string json = JsonUtility.ToJson(_data);
-            PlayerPrefs.SetString(SaveKey, json);
-            PlayerPrefs.Save();
+            PersistentStorage.SetString(SaveKey, json);
             GameEvents.RaiseMetaProgressChanged();
         }
     }
